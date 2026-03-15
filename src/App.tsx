@@ -3,6 +3,9 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { ThemeProvider } from "@/contexts/ThemeContext";
+import { LanguageProvider } from "@/contexts/LanguageContext";
+import { UserProvider } from "@/contexts/UserContext";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Index from "./pages/Index";
@@ -12,28 +15,56 @@ import Practice from "./pages/Practice";
 import Testimonials from "./pages/Testimonials";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
+import Vocabulary from "./pages/Vocabulary";
+import Grammar from "./pages/Grammar";
+import Calculators from "./pages/Calculators";
+import SpeakingGenerator from "./pages/SpeakingGenerator";
+import ModelAnswers from "./pages/ModelAnswers";
+import DailyChallenge from "./pages/DailyChallenge";
+import Leaderboard from "./pages/Leaderboard";
+import StudyPlanner from "./pages/StudyPlanner";
+import MistakeAnalysis from "./pages/MistakeAnalysis";
+import Dashboard from "./pages/Dashboard";
+import Login from "./pages/Login";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Navbar />
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/tools" element={<Tools />} />
-          <Route path="/practice" element={<Practice />} />
-          <Route path="/testimonials" element={<Testimonials />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-        <Footer />
-      </BrowserRouter>
-    </TooltipProvider>
+    <ThemeProvider>
+      <LanguageProvider>
+        <UserProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <Navbar />
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/tools" element={<Tools />} />
+                <Route path="/practice" element={<Practice />} />
+                <Route path="/testimonials" element={<Testimonials />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/vocabulary" element={<Vocabulary />} />
+                <Route path="/grammar" element={<Grammar />} />
+                <Route path="/calculators" element={<Calculators />} />
+                <Route path="/speaking-generator" element={<SpeakingGenerator />} />
+                <Route path="/model-answers" element={<ModelAnswers />} />
+                <Route path="/daily-challenge" element={<DailyChallenge />} />
+                <Route path="/leaderboard" element={<Leaderboard />} />
+                <Route path="/study-planner" element={<StudyPlanner />} />
+                <Route path="/mistake-analysis" element={<MistakeAnalysis />} />
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+              <Footer />
+            </BrowserRouter>
+          </TooltipProvider>
+        </UserProvider>
+      </LanguageProvider>
+    </ThemeProvider>
   </QueryClientProvider>
 );
 

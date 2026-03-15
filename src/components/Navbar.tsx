@@ -1,20 +1,39 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X, Target } from "lucide-react";
+import { Menu, X, Target, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-
-const navLinks = [
-  { label: "Home", path: "/" },
-  { label: "About", path: "/about" },
-  { label: "Tools", path: "/tools" },
-  { label: "Practice", path: "/practice" },
-  { label: "Testimonials", path: "/testimonials" },
-  { label: "Contact", path: "/contact" },
-];
+import ThemeLangSwitcher from "./ThemeLangSwitcher";
+import { useUser } from "@/contexts/UserContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const { user, logout } = useUser();
+  const { t } = useLanguage();
+
+  const navLinks = [
+    { label: t("nav.home"), path: "/" },
+    { label: t("nav.about"), path: "/about" },
+    { label: t("nav.tools"), path: "/tools" },
+    { label: t("nav.practice"), path: "/practice" },
+    { label: t("nav.vocabulary"), path: "/vocabulary" },
+    { label: t("nav.grammar"), path: "/grammar" },
+    { label: t("nav.daily"), path: "/daily-challenge" },
+    { label: t("nav.testimonials"), path: "/testimonials" },
+    { label: t("nav.contact"), path: "/contact" },
+  ];
+
+  const moreLinks = [
+    { label: t("nav.calculators"), path: "/calculators" },
+    { label: t("nav.speaking_gen"), path: "/speaking-generator" },
+    { label: t("nav.models"), path: "/model-answers" },
+    { label: t("nav.leaderboard"), path: "/leaderboard" },
+    { label: t("nav.planner"), path: "/study-planner" },
+    { label: t("nav.analysis"), path: "/mistake-analysis" },
+  ];
+
+  const allLinks = [...navLinks, ...moreLinks];
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 glass">
@@ -29,12 +48,12 @@ const Navbar = () => {
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden md:flex items-center gap-1">
-          {navLinks.map((link) => (
+        <div className="hidden lg:flex items-center gap-1">
+          {navLinks.slice(0, 6).map((link) => (
             <Link
               key={link.path}
               to={link.path}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
                 location.pathname === link.path
                   ? "bg-primary text-primary-foreground"
                   : "text-foreground/70 hover:text-foreground hover:bg-muted"
@@ -43,21 +62,48 @@ const Navbar = () => {
               {link.label}
             </Link>
           ))}
-          <Link
-            to="/contact"
-            className="ml-2 px-5 py-2 rounded-lg bg-accent text-accent-foreground text-sm font-semibold hover:bg-accent/90 transition-colors"
-          >
-            Start Learning
-          </Link>
+          {/* More dropdown */}
+          <div className="relative group">
+            <button className="px-3 py-2 rounded-lg text-xs font-medium text-foreground/70 hover:text-foreground hover:bg-muted transition-colors flex items-center gap-1">
+              More <ChevronDown className="w-3 h-3" />
+            </button>
+            <div className="absolute right-0 top-full mt-1 w-52 rounded-xl border border-border bg-card shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+              <div className="p-2">
+                {[...navLinks.slice(6), ...moreLinks].map(link => (
+                  <Link key={link.path} to={link.path}
+                    className={`block px-3 py-2 rounded-lg text-sm transition-colors ${location.pathname === link.path ? "bg-primary text-primary-foreground" : "text-foreground/70 hover:bg-muted"}`}
+                  >{link.label}</Link>
+                ))}
+              </div>
+            </div>
+          </div>
+          <ThemeLangSwitcher />
+          {user ? (
+            <div className="flex items-center gap-2 ml-2">
+              <Link to="/dashboard" className="px-3 py-2 rounded-lg text-xs font-semibold bg-accent text-accent-foreground hover:bg-accent/90 transition-colors">
+                {t("nav.dashboard")}
+              </Link>
+              <button onClick={logout} className="px-3 py-2 rounded-lg text-xs font-medium text-foreground/70 hover:bg-muted transition-colors">
+                Logout
+              </button>
+            </div>
+          ) : (
+            <Link to="/login" className="ml-2 px-4 py-2 rounded-lg bg-accent text-accent-foreground text-xs font-semibold hover:bg-accent/90 transition-colors">
+              {t("nav.start")}
+            </Link>
+          )}
         </div>
 
         {/* Mobile toggle */}
-        <button
-          className="md:hidden p-2 rounded-lg hover:bg-muted transition-colors"
-          onClick={() => setMobileOpen(!mobileOpen)}
-        >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        <div className="flex items-center gap-2 lg:hidden">
+          <ThemeLangSwitcher />
+          <button
+            className="p-2 rounded-lg hover:bg-muted transition-colors"
+            onClick={() => setMobileOpen(!mobileOpen)}
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile menu */}
@@ -67,10 +113,10 @@ const Navbar = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden glass border-t border-border overflow-hidden"
+            className="lg:hidden glass border-t border-border overflow-hidden"
           >
-            <div className="container mx-auto py-4 flex flex-col gap-1">
-              {navLinks.map((link) => (
+            <div className="container mx-auto py-4 flex flex-col gap-1 max-h-[70vh] overflow-y-auto">
+              {allLinks.map((link) => (
                 <Link
                   key={link.path}
                   to={link.path}
@@ -84,13 +130,20 @@ const Navbar = () => {
                   {link.label}
                 </Link>
               ))}
-              <Link
-                to="/contact"
-                onClick={() => setMobileOpen(false)}
-                className="mt-2 px-4 py-3 rounded-lg bg-accent text-accent-foreground text-sm font-semibold text-center"
-              >
-                Start Learning
-              </Link>
+              {user ? (
+                <>
+                  <Link to="/dashboard" onClick={() => setMobileOpen(false)}
+                    className="px-4 py-3 rounded-lg text-sm font-semibold bg-accent text-accent-foreground text-center mt-2"
+                  >{t("nav.dashboard")}</Link>
+                  <button onClick={() => { logout(); setMobileOpen(false); }}
+                    className="px-4 py-3 rounded-lg text-sm font-medium text-foreground/70 hover:bg-muted text-center"
+                  >Logout</button>
+                </>
+              ) : (
+                <Link to="/login" onClick={() => setMobileOpen(false)}
+                  className="mt-2 px-4 py-3 rounded-lg bg-accent text-accent-foreground text-sm font-semibold text-center"
+                >{t("nav.start")}</Link>
+              )}
             </div>
           </motion.div>
         )}
