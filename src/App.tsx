@@ -12,6 +12,7 @@ import Index from "./pages/Index";
 import About from "./pages/About";
 import Tools from "./pages/Tools";
 import Practice from "./pages/Practice";
+import ListeningTest from "./pages/ListeningTest";
 import Testimonials from "./pages/Testimonials";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
@@ -44,6 +45,7 @@ const App = () => (
                 <Route path="/about" element={<About />} />
                 <Route path="/tools" element={<Tools />} />
                 <Route path="/practice" element={<Practice />} />
+                <Route path="/listening-test" element={<ListeningTest />} />
                 <Route path="/testimonials" element={<Testimonials />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="/vocabulary" element={<Vocabulary />} />
