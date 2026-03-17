@@ -13,6 +13,7 @@ import About from "./pages/About";
 import Tools from "./pages/Tools";
 import Practice from "./pages/Practice";
 import ListeningTest from "./pages/ListeningTest";
+import ReadingTest from "./pages/ReadingTest";
 import Testimonials from "./pages/Testimonials";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
