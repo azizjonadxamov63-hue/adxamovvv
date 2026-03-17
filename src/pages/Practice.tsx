@@ -25,109 +25,39 @@ const ListeningTab = () => {
   const navigate = useNavigate();
   return (
     <div className="space-y-6">
-      {/* Launch full authentic listening test */}
-      <div className="p-6 rounded-2xl border border-border bg-card">
-        <h3 className="font-heading font-semibold text-lg mb-4">Authentic IELTS Listening Test</h3>
-        <p className="text-sm text-muted-foreground mb-4">
-          Take a full Cambridge-style IELTS Listening test with real question types, audio controls, answer sheets, and scoring.
+      <div className="p-6 rounded-2xl border border-border bg-card text-center">
+        <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
+          <Headphones className="w-8 h-8 text-primary" />
+        </div>
+        <h3 className="font-heading font-semibold text-xl mb-2">Authentic IELTS Listening Test</h3>
+        <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
+          Take a full Cambridge-style IELTS Listening test with real audio, question types, answer sheets, and scoring.
         </p>
         <button
           onClick={() => navigate("/listening-test")}
-          className="px-6 py-3 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors flex items-center gap-2"
+          className="px-8 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors inline-flex items-center gap-2"
         >
           <Play className="w-4 h-4" /> Start Full Listening Test
         </button>
-      </div>
-
-      {/* Keep the original quick practice UI */}
-      <div className="p-6 rounded-2xl border border-border bg-card">
-        <h3 className="font-heading font-semibold text-lg mb-4">Quick Listening Practice</h3>
-        <div className="flex flex-wrap gap-2 mb-6">
-          {["Section 1", "Section 2", "Section 3", "Section 4"].map((s, i) => (
-            <button key={s} className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${i === 0 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}>{s}</button>
-          ))}
-        </div>
-        <div className="p-4 rounded-xl bg-muted mb-4">
-          <div className="flex items-center gap-4">
-            <button className="w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/90 transition-colors">
-              <Play className="w-5 h-5 ml-0.5" />
-            </button>
-            <div className="flex-1">
-              <div className="h-2 rounded-full bg-border overflow-hidden">
-                <div className="h-full w-1/3 bg-primary rounded-full" />
-              </div>
-              <div className="flex justify-between mt-1 text-xs text-muted-foreground">
-                <span>3:24</span><span>10:00</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="space-y-3">
-          {[1,2,3,4,5].map(i => (
-            <div key={i} className="flex items-center gap-3">
-              <span className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center text-sm font-bold">{i}</span>
-              <input type="text" placeholder={`Answer ${i}`} className="flex-1 px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
-            </div>
-          ))}
-        </div>
-        <div className="flex items-center gap-3 mt-6">
-          <button className="px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">Submit Answers</button>
-          <button className="px-6 py-2.5 rounded-lg border border-border text-sm font-medium hover:bg-muted transition-colors">View Transcript</button>
-        </div>
       </div>
     </div>
   );
 };
 
 const ReadingTab = () => {
-  const [highlighted, setHighlighted] = useState(false);
   return (
     <div className="space-y-6">
-      <div className="p-6 rounded-2xl border border-border bg-card">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-heading font-semibold text-lg">Academic Reading Passage</h3>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Clock className="w-4 h-4" /> <span>20:00 remaining</span>
-          </div>
+      <div className="p-8 rounded-2xl border border-border bg-card text-center">
+        <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
+          <BookOpen className="w-8 h-8 text-primary" />
         </div>
-        <div className="flex gap-2 mb-4">
-          <button onClick={() => setHighlighted(!highlighted)} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${highlighted ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
-            Highlight Mode
-          </button>
-          <button className="px-3 py-1.5 rounded-lg text-xs font-medium bg-muted text-muted-foreground">Underline Keywords</button>
+        <h3 className="font-heading font-semibold text-xl mb-2">Academic Reading Practice</h3>
+        <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">
+          Full IELTS Academic Reading tests with passages, question types (True/False/Not Given, Matching Headings, Multiple Choice, Sentence Completion), and scoring are coming soon.
+        </p>
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-muted text-muted-foreground text-sm font-medium">
+          <Clock className="w-4 h-4" /> Coming Soon
         </div>
-        <div className={`p-4 rounded-xl bg-muted text-sm leading-relaxed mb-6 ${highlighted ? "selection:bg-primary/30" : ""}`}>
-          <p className="mb-3">
-            <strong>The Impact of Urbanization on Wildlife</strong>
-          </p>
-          <p className="mb-3">
-            As cities expand at an unprecedented rate, natural habitats are being transformed into urban landscapes. This process, known as urbanization, has profound effects on local wildlife populations. Species that once thrived in forests and grasslands must now adapt to concrete jungles or face displacement.
-          </p>
-          <p>
-            Research conducted across multiple continents has shown that while some species — such as pigeons, rats, and certain insects — have adapted remarkably well to urban environments, many others have seen dramatic population declines. The fragmentation of habitats creates isolated populations that struggle to maintain genetic diversity.
-          </p>
-        </div>
-        <div className="space-y-3">
-          <div className="text-sm font-semibold mb-2">Questions 1-3: TRUE / FALSE / NOT GIVEN</div>
-          {[
-            "Urbanization only affects mammals.",
-            "Some species have adapted well to urban environments.",
-            "Habitat fragmentation reduces genetic diversity."
-          ].map((q, i) => (
-            <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-background border border-border">
-              <span className="w-6 h-6 rounded bg-muted flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</span>
-              <div className="flex-1">
-                <p className="text-sm mb-2">{q}</p>
-                <div className="flex gap-2">
-                  {["TRUE", "FALSE", "NOT GIVEN"].map(opt => (
-                    <button key={opt} className="px-3 py-1 rounded text-xs font-medium border border-border hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors">{opt}</button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-        <button className="mt-6 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">Submit & Check Score</button>
       </div>
     </div>
   );

@@ -63,13 +63,13 @@ const Footer = () => {
           <div>
             <h4 className="font-heading font-semibold mb-4">Get in Touch</h4>
             <div className="flex flex-col gap-3">
-              <a href="mailto:azizjonadxamov@gmail.com" className="flex items-center gap-2 text-sm text-accent-foreground/60 hover:text-primary transition-colors">
+              <a href="mailto:azizjonadxamov63@gmail.com" className="flex items-center gap-2 text-sm text-accent-foreground/60 hover:text-primary transition-colors">
                 <Mail className="w-4 h-4" />
-                azizjonadxamov@gmail.com
+                azizjonadxamov63@gmail.com
               </a>
-              <a href="tel:+998903471313" className="flex items-center gap-2 text-sm text-accent-foreground/60 hover:text-primary transition-colors">
+              <a href="tel:+998903471310" className="flex items-center gap-2 text-sm text-accent-foreground/60 hover:text-primary transition-colors">
                 <Phone className="w-4 h-4" />
-                +998 90 347 13 13
+                +998 90 347 13 10
               </a>
             </div>
             <div className="mt-6">
