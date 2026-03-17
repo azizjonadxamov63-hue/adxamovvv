@@ -45,54 +45,19 @@ const ListeningTab = () => {
 };
 
 const ReadingTab = () => {
-  const [highlighted, setHighlighted] = useState(false);
   return (
     <div className="space-y-6">
-      <div className="p-6 rounded-2xl border border-border bg-card">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-heading font-semibold text-lg">Academic Reading Passage</h3>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Clock className="w-4 h-4" /> <span>20:00 remaining</span>
-          </div>
+      <div className="p-8 rounded-2xl border border-border bg-card text-center">
+        <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
+          <BookOpen className="w-8 h-8 text-primary" />
         </div>
-        <div className="flex gap-2 mb-4">
-          <button onClick={() => setHighlighted(!highlighted)} className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${highlighted ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
-            Highlight Mode
-          </button>
-          <button className="px-3 py-1.5 rounded-lg text-xs font-medium bg-muted text-muted-foreground">Underline Keywords</button>
+        <h3 className="font-heading font-semibold text-xl mb-2">Academic Reading Practice</h3>
+        <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">
+          Full IELTS Academic Reading tests with passages, question types (True/False/Not Given, Matching Headings, Multiple Choice, Sentence Completion), and scoring are coming soon.
+        </p>
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-muted text-muted-foreground text-sm font-medium">
+          <Clock className="w-4 h-4" /> Coming Soon
         </div>
-        <div className={`p-4 rounded-xl bg-muted text-sm leading-relaxed mb-6 ${highlighted ? "selection:bg-primary/30" : ""}`}>
-          <p className="mb-3">
-            <strong>The Impact of Urbanization on Wildlife</strong>
-          </p>
-          <p className="mb-3">
-            As cities expand at an unprecedented rate, natural habitats are being transformed into urban landscapes. This process, known as urbanization, has profound effects on local wildlife populations. Species that once thrived in forests and grasslands must now adapt to concrete jungles or face displacement.
-          </p>
-          <p>
-            Research conducted across multiple continents has shown that while some species — such as pigeons, rats, and certain insects — have adapted remarkably well to urban environments, many others have seen dramatic population declines. The fragmentation of habitats creates isolated populations that struggle to maintain genetic diversity.
-          </p>
-        </div>
-        <div className="space-y-3">
-          <div className="text-sm font-semibold mb-2">Questions 1-3: TRUE / FALSE / NOT GIVEN</div>
-          {[
-            "Urbanization only affects mammals.",
-            "Some species have adapted well to urban environments.",
-            "Habitat fragmentation reduces genetic diversity."
-          ].map((q, i) => (
-            <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-background border border-border">
-              <span className="w-6 h-6 rounded bg-muted flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</span>
-              <div className="flex-1">
-                <p className="text-sm mb-2">{q}</p>
-                <div className="flex gap-2">
-                  {["TRUE", "FALSE", "NOT GIVEN"].map(opt => (
-                    <button key={opt} className="px-3 py-1 rounded text-xs font-medium border border-border hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors">{opt}</button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-        <button className="mt-6 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">Submit & Check Score</button>
       </div>
     </div>
   );
