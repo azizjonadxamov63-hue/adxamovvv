@@ -44,8 +44,8 @@ const Contact = () => {
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto -mt-16">
             {[
-              { icon: Mail, label: "Email", value: "azizjonadxamov@gmail.com", href: "mailto:azizjonadxamov@gmail.com" },
-              { icon: Phone, label: "Phone", value: "+998 90 347 13 13", href: "tel:+998903471313" },
+              { icon: Mail, label: "Email", value: "azizjonadxamov63@gmail.com", href: "mailto:azizjonadxamov63@gmail.com" },
+              { icon: Phone, label: "Phone", value: "+998 90 347 13 10", href: "tel:+998903471310" },
               { icon: Instagram, label: "Instagram", value: "@adxamovv_7", href: "https://instagram.com/adxamovv_7" },
               { icon: Send, label: "Telegram", value: "@adxamovv7", href: "https://t.me/adxamovv7" },
             ].map((item, i) => (
