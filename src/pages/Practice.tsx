@@ -1,17 +1,12 @@
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { jsPDF } from "jspdf";
 import {
-  Headphones, BookOpen, Pen, MessageCircle, Timer, Play,
-  ChevronRight, CheckCircle, BookMarked, BarChart3, ArrowRight, Clock
+  Headphones, BookOpen, Pen, MessageCircle, Play, Pause, Square,
+  ChevronRight, CheckCircle, BookMarked, BarChart3, Clock, Download, Mic, RotateCcw
 } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
-
-const stagger = {
-  initial: { opacity: 0, y: 20 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true },
-};
 
 const tabs = [
   { id: "listening", label: "Listening", icon: Headphones },
@@ -45,19 +40,23 @@ const ListeningTab = () => {
 };
 
 const ReadingTab = () => {
+  const navigate = useNavigate();
   return (
     <div className="space-y-6">
-      <div className="p-8 rounded-2xl border border-border bg-card text-center">
+      <div className="p-6 rounded-2xl border border-border bg-card text-center">
         <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
           <BookOpen className="w-8 h-8 text-primary" />
         </div>
-        <h3 className="font-heading font-semibold text-xl mb-2">Academic Reading Practice</h3>
-        <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">
-          Full IELTS Academic Reading tests with passages, question types (True/False/Not Given, Matching Headings, Multiple Choice, Sentence Completion), and scoring are coming soon.
+        <h3 className="font-heading font-semibold text-xl mb-2">Authentic IELTS Reading Test</h3>
+        <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
+          Take a full IELTS Academic Reading test with passages, all question types, timer, and scoring.
         </p>
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-muted text-muted-foreground text-sm font-medium">
-          <Clock className="w-4 h-4" /> Coming Soon
-        </div>
+        <button
+          onClick={() => navigate("/reading-test")}
+          className="px-8 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors inline-flex items-center gap-2"
+        >
+          <Play className="w-4 h-4" /> Start Full Reading Test
+        </button>
       </div>
     </div>
   );
@@ -65,6 +64,38 @@ const ReadingTab = () => {
 
 const WritingTab = () => {
   const [text, setText] = useState("");
+
+  const handleExportPDF = () => {
+    if (!text.trim()) return;
+    const doc = new jsPDF();
+    doc.setFontSize(16);
+    doc.setFont("helvetica", "bold");
+    doc.text("IELTS Writing Task 2", 105, 20, { align: "center" });
+
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "italic");
+    doc.setTextColor(100);
+    doc.text("Some people believe that technology has made our lives more complicated.", 20, 32);
+    doc.text("Others argue it has made life simpler. Discuss both views and give your own opinion.", 20, 38);
+
+    doc.setDrawColor(200);
+    doc.line(20, 44, 190, 44);
+
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(30);
+    const lines = doc.splitTextToSize(text, 170);
+    doc.text(lines, 20, 54);
+
+    const wordCount = text.split(/\s+/).filter(Boolean).length;
+    doc.setFontSize(9);
+    doc.setTextColor(120);
+    doc.text(`Word count: ${wordCount}`, 20, 285);
+    doc.text(`Exported: ${new Date().toLocaleString()}`, 190, 285, { align: "right" });
+
+    doc.save("IELTS_Writing_Task2.pdf");
+  };
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -85,7 +116,13 @@ const WritingTab = () => {
           <div className="flex items-center justify-between mt-3">
             <span className="text-sm text-muted-foreground">Words: {text.split(/\s+/).filter(Boolean).length}</span>
             <div className="flex gap-2">
-              <button className="px-4 py-2 rounded-lg border border-border text-sm font-medium hover:bg-muted transition-colors">Save Draft</button>
+              <button
+                onClick={handleExportPDF}
+                disabled={!text.trim()}
+                className="px-4 py-2 rounded-lg border border-border text-sm font-medium hover:bg-muted transition-colors inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <Download className="w-4 h-4" /> Save as PDF
+              </button>
               <button className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">Submit</button>
             </div>
           </div>
@@ -105,71 +142,145 @@ const WritingTab = () => {
               </div>
             ))}
           </div>
-          <h4 className="font-heading font-semibold mt-6 mb-3">Sample High-Band Essay Preview</h4>
-          <div className="p-3 rounded-lg bg-muted text-sm text-muted-foreground italic">
-            "In today's rapidly evolving world, the influence of technology on daily life has become a subject of considerable debate..."
-          </div>
         </div>
       </div>
     </div>
   );
 };
 
-const SpeakingTab = () => (
-  <div className="space-y-6">
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div className="p-6 rounded-2xl border border-border bg-card">
-        <h3 className="font-heading font-semibold text-lg mb-4">Part 2: Cue Card</h3>
-        <div className="p-4 rounded-xl bg-muted mb-4">
-          <p className="font-medium text-sm mb-2">Describe a place you would like to visit in the future.</p>
-          <p className="text-sm text-muted-foreground">You should say:</p>
-          <ul className="text-sm text-muted-foreground mt-1 space-y-1 pl-4 list-disc">
-            <li>where it is</li>
-            <li>how you know about it</li>
-            <li>what you would like to do there</li>
-            <li>and explain why you want to visit this place</li>
-          </ul>
-        </div>
-        <div className="flex items-center gap-4 mb-4">
-          <div className="text-center">
-            <div className="text-3xl font-heading font-bold text-primary">2:00</div>
-            <div className="text-xs text-muted-foreground">Speaking Time</div>
+const SpeakingTab = () => {
+  const [isRecording, setIsRecording] = useState(false);
+  const [audioURL, setAudioURL] = useState<string | null>(null);
+  const [recordingTime, setRecordingTime] = useState(0);
+  const [permissionError, setPermissionError] = useState<string | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const startRecording = useCallback(async () => {
+    try {
+      setPermissionError(null);
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = mediaRecorder;
+      chunksRef.current = [];
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunksRef.current.push(e.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
+        setAudioURL(URL.createObjectURL(blob));
+        stream.getTracks().forEach((t) => t.stop());
+      };
+
+      mediaRecorder.start();
+      setIsRecording(true);
+      setAudioURL(null);
+      setRecordingTime(0);
+      timerRef.current = setInterval(() => setRecordingTime((t) => t + 1), 1000);
+    } catch {
+      setPermissionError("Microphone access denied. Please allow microphone permission in your browser settings.");
+    }
+  }, []);
+
+  const stopRecording = useCallback(() => {
+    mediaRecorderRef.current?.stop();
+    setIsRecording(false);
+    if (timerRef.current) clearInterval(timerRef.current);
+  }, []);
+
+  const resetRecording = () => {
+    setAudioURL(null);
+    setRecordingTime(0);
+  };
+
+  const formatTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="p-6 rounded-2xl border border-border bg-card">
+          <h3 className="font-heading font-semibold text-lg mb-4">Part 2: Cue Card</h3>
+          <div className="p-4 rounded-xl bg-muted mb-4">
+            <p className="font-medium text-sm mb-2">Describe a place you would like to visit in the future.</p>
+            <p className="text-sm text-muted-foreground">You should say:</p>
+            <ul className="text-sm text-muted-foreground mt-1 space-y-1 pl-4 list-disc">
+              <li>where it is</li>
+              <li>how you know about it</li>
+              <li>what you would like to do there</li>
+              <li>and explain why you want to visit this place</li>
+            </ul>
           </div>
-          <div className="flex gap-2">
-            <button className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors flex items-center gap-1">
-              <Play className="w-4 h-4" /> Start Timer
-            </button>
+
+          {/* Recording controls */}
+          <div className="p-4 rounded-xl border border-border bg-background space-y-4">
+            <div className="flex items-center justify-center gap-3">
+              {isRecording && <div className="w-3 h-3 rounded-full bg-destructive animate-pulse" />}
+              <span className="text-2xl font-heading font-bold text-primary">{formatTime(recordingTime)}</span>
+            </div>
+
+            <div className="flex items-center justify-center gap-3">
+              {!isRecording ? (
+                <button
+                  onClick={startRecording}
+                  className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors inline-flex items-center gap-2"
+                >
+                  <Mic className="w-4 h-4" /> Start Recording
+                </button>
+              ) : (
+                <button
+                  onClick={stopRecording}
+                  className="px-5 py-2.5 rounded-xl bg-destructive text-destructive-foreground text-sm font-semibold hover:bg-destructive/90 transition-colors inline-flex items-center gap-2"
+                >
+                  <Square className="w-4 h-4" /> Stop
+                </button>
+              )}
+              {audioURL && (
+                <button
+                  onClick={resetRecording}
+                  className="px-4 py-2.5 rounded-xl border border-border text-sm font-medium hover:bg-muted transition-colors inline-flex items-center gap-1.5"
+                >
+                  <RotateCcw className="w-4 h-4" /> Reset
+                </button>
+              )}
+            </div>
+
+            {permissionError && (
+              <p className="text-xs text-destructive text-center">{permissionError}</p>
+            )}
+
+            {audioURL && (
+              <audio controls src={audioURL} className="w-full mt-2" />
+            )}
           </div>
         </div>
-        {/* Recording UI concept */}
-        <div className="p-4 rounded-xl border border-border bg-background flex items-center justify-center gap-3">
-          <div className="w-3 h-3 rounded-full bg-primary animate-pulse" />
-          <span className="text-sm text-muted-foreground">Ready to record your answer</span>
-        </div>
-      </div>
-      <div className="p-6 rounded-2xl border border-border bg-card">
-        <h3 className="font-heading font-semibold text-lg mb-4">Part 1 Questions</h3>
-        <div className="space-y-2 mb-6">
-          {["Do you prefer living in a city or countryside?", "What kind of weather do you like?", "How often do you use public transport?", "Tell me about your hometown.", "What do you do in your free time?"].map((q, i) => (
-            <div key={i} className="p-3 rounded-lg bg-muted text-sm flex items-start gap-2">
-              <ChevronRight className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-              {q}
-            </div>
-          ))}
-        </div>
-        <h3 className="font-heading font-semibold text-lg mb-4">Speaking Tips</h3>
-        <div className="space-y-2">
-          {["Use a range of vocabulary and idioms naturally", "Develop your answers — don't give one-word responses", "Practice speaking for 2 minutes on any topic", "Record yourself and listen for errors"].map((tip, i) => (
-            <div key={i} className="flex items-start gap-2 text-sm">
-              <CheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-              <span>{tip}</span>
-            </div>
-          ))}
+
+        <div className="p-6 rounded-2xl border border-border bg-card">
+          <h3 className="font-heading font-semibold text-lg mb-4">Part 1 Questions</h3>
+          <div className="space-y-2 mb-6">
+            {["Do you prefer living in a city or countryside?", "What kind of weather do you like?", "How often do you use public transport?", "Tell me about your hometown.", "What do you do in your free time?"].map((q, i) => (
+              <div key={i} className="p-3 rounded-lg bg-muted text-sm flex items-start gap-2">
+                <ChevronRight className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                {q}
+              </div>
+            ))}
+          </div>
+          <h3 className="font-heading font-semibold text-lg mb-4">Speaking Tips</h3>
+          <div className="space-y-2">
+            {["Use a range of vocabulary and idioms naturally", "Develop your answers — don't give one-word responses", "Practice speaking for 2 minutes on any topic", "Record yourself and listen for errors"].map((tip, i) => (
+              <div key={i} className="flex items-start gap-2 text-sm">
+                <CheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                <span>{tip}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 const CambridgeTab = () => (
   <div className="space-y-4">
@@ -239,7 +350,6 @@ const Practice = () => {
             subtitle="Practice all four skills with Cambridge-style materials in a focused, exam-like environment."
           />
 
-          {/* Tab navigation */}
           <div className="flex flex-wrap gap-2 mb-8 justify-center">
             {tabs.map((tab) => (
               <button
@@ -257,7 +367,6 @@ const Practice = () => {
             ))}
           </div>
 
-          {/* Tab content */}
           <motion.div
             key={activeTab}
             initial={{ opacity: 0, y: 10 }}
