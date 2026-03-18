@@ -98,24 +98,8 @@ const Tools = () => {
             <motion.div {...stagger} transition={{ delay: 0.1 }}><StudyPlanner /></motion.div>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-16">
-            <motion.div {...stagger} transition={{ delay: 0.2 }}><VocabBuilder /></motion.div>
-            <motion.div {...stagger} transition={{ delay: 0.3 }}>
-              <div className="p-6 rounded-2xl border border-border bg-card h-full">
-                <h3 className="font-heading font-semibold text-lg mb-4 flex items-center gap-2">
-                  <Pen className="w-5 h-5 text-primary" /> Essay Idea Generator
-                </h3>
-                <div className="space-y-3">
-                  {[
-                    "Some people think that governments should invest more in public transport. Do you agree or disagree?",
-                    "The rise of technology has made face-to-face communication less common. Is this a positive or negative development?",
-                    "In many countries, children are becoming overweight. What are the causes and solutions?",
-                  ].map((topic, i) => (
-                    <div key={i} className="p-3 rounded-lg bg-muted text-sm leading-relaxed">
-                      <span className="font-medium text-primary">Topic {i + 1}:</span> {topic}
-                    </div>
-                  ))}
-                </div>
-              </div>
+            <motion.div {...stagger} transition={{ delay: 0.2 }}>
+              <EssayIdeaGenerator />
             </motion.div>
           </div>
 

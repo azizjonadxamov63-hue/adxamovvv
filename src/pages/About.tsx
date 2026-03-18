@@ -99,7 +99,7 @@ const About = () => {
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { icon: Award, label: "IELTS Band 9.0", desc: "Achieved the highest possible score" },
+              { icon: Award, label: "Builder Sites", desc: "This site also created by himself" },
               { icon: Users, label: "500+ Students", desc: "Successfully mentored and guided" },
               { icon: TrendingUp, label: "95% Success Rate", desc: "Students achieving 7.0+ bands" },
               { icon: BookOpen, label: "Expert Content", desc: "Curated strategies and materials" },
