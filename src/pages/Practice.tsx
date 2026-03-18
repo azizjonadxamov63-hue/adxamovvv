@@ -13,7 +13,6 @@ const tabs = [
   { id: "reading", label: "Reading", icon: BookOpen },
   { id: "writing", label: "Writing", icon: Pen },
   { id: "speaking", label: "Speaking", icon: MessageCircle },
-  { id: "cambridge", label: "Cambridge", icon: BookMarked },
 ];
 
 const ListeningTab = () => {
