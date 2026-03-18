@@ -321,7 +321,7 @@ const Practice = () => {
             {activeTab === "reading" && <ReadingTab />}
             {activeTab === "writing" && <WritingTab />}
             {activeTab === "speaking" && <SpeakingTab />}
-            {activeTab === "cambridge" && <CambridgeTab />}
+            
           </motion.div>
         </div>
       </section>
