@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { jsPDF } from "jspdf";
 import {
   Headphones, BookOpen, Pen, MessageCircle, Play, Pause, Square,
-  ChevronRight, CheckCircle, BookMarked, BarChart3, Clock, Download, Mic, RotateCcw
+  ChevronRight, CheckCircle, Clock, Download, Mic, RotateCcw, ChevronDown
 } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 
@@ -13,7 +13,6 @@ const tabs = [
   { id: "reading", label: "Reading", icon: BookOpen },
   { id: "writing", label: "Writing", icon: Pen },
   { id: "speaking", label: "Speaking", icon: MessageCircle },
-  { id: "cambridge", label: "Cambridge", icon: BookMarked },
 ];
 
 const ListeningTab = () => {
@@ -153,9 +152,28 @@ const SpeakingTab = () => {
   const [audioURL, setAudioURL] = useState<string | null>(null);
   const [recordingTime, setRecordingTime] = useState(0);
   const [permissionError, setPermissionError] = useState<string | null>(null);
+  const [expandedPart1, setExpandedPart1] = useState<number | null>(null);
+  const [expandedPart3, setExpandedPart3] = useState<number | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const part1Topics = [
+    { title: "Weather", questions: ["Do you like the weather in your country?", "What kind of weather do you enjoy most?", "How does weather influence your mood?", "Does weather affect your daily routine?", "What type of weather is common in your area?", "Do you prefer hot or cold weather?", "Has the weather changed in recent years?"] },
+    { title: "Hometown", questions: ["Where is your hometown?", "What do you like most about your hometown?", "Has your hometown changed much over the years?", "Would you recommend tourists to visit your hometown?", "Is your hometown a good place for young people?", "What is the best thing about living there?", "Do you plan to live there in the future?"] },
+    { title: "Free Time", questions: ["What do you usually do in your free time?", "Has your free time changed compared to when you were younger?", "Do you think people today have enough free time?", "Do you prefer spending free time alone or with others?", "What new hobby would you like to try?", "How do people in your country spend weekends?"] },
+    { title: "Transport", questions: ["How do you usually travel to work or school?", "Do you prefer public or private transport?", "What is the most common transport in your city?", "Have you ever used a bicycle for daily travel?", "Do you think public transport should be free?", "How has transport changed in your country?"] },
+    { title: "Food & Cooking", questions: ["Do you enjoy cooking?", "What is your favorite dish?", "Do you prefer eating at home or in restaurants?", "Have you ever tried cooking a foreign dish?", "What food is popular in your country?", "Do you think cooking skills are important?", "How often do you eat fast food?"] },
+    { title: "Music", questions: ["What type of music do you like?", "Do you play any musical instrument?", "How often do you listen to music?", "Has your taste in music changed over time?", "Do you prefer listening to music alone or with friends?", "Is music important in your culture?"] },
+  ];
+
+  const part3Topics = [
+    { title: "Weather & Climate", questions: ["How does weather affect people's behavior and lifestyle?", "Do you think climate change is the biggest challenge today?", "Should governments invest more in weather forecasting technology?", "How can extreme weather affect a country's economy?", "Why do some people enjoy extreme weather conditions?", "Is weather forecasting more important today than in the past?"] },
+    { title: "Urbanization", questions: ["Why are more people moving to cities?", "What are the main problems caused by urbanization?", "Do you think governments should limit city growth?", "How can cities become more livable in the future?", "Is it better to grow up in a city or the countryside?", "What role does technology play in modern urban planning?"] },
+    { title: "Technology & Society", questions: ["How has technology changed the way people communicate?", "Do you think technology makes people less social?", "Should children be limited in their use of technology?", "What are the risks of relying too much on technology?", "How will artificial intelligence affect employment?", "Is technology making education better or worse?"] },
+    { title: "Health & Lifestyle", questions: ["Why do many people have unhealthy lifestyles today?", "Should governments be responsible for people's health?", "How can communities encourage healthier habits?", "Is mental health given enough attention in your country?", "Do you think traditional medicine is still relevant?", "What changes could make healthcare more accessible?"] },
+    { title: "Education", questions: ["Is the current education system effective in your country?", "Should universities focus more on practical skills?", "How has online learning changed education?", "Do you think everyone should have access to free education?", "What qualities make a good teacher?", "How important is lifelong learning in today's world?"] },
+  ];
 
   const startRecording = useCallback(async () => {
     try {
@@ -201,6 +219,7 @@ const SpeakingTab = () => {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Left column: Cue Card + Recording */}
         <div className="p-6 rounded-2xl border border-border bg-card">
           <h3 className="font-heading font-semibold text-lg mb-4">Part 2: Cue Card</h3>
           <div className="p-4 rounded-xl bg-muted mb-4">
@@ -214,129 +233,113 @@ const SpeakingTab = () => {
             </ul>
           </div>
 
-          {/* Recording controls */}
           <div className="p-4 rounded-xl border border-border bg-background space-y-4">
             <div className="flex items-center justify-center gap-3">
               {isRecording && <div className="w-3 h-3 rounded-full bg-destructive animate-pulse" />}
               <span className="text-2xl font-heading font-bold text-primary">{formatTime(recordingTime)}</span>
             </div>
-
             <div className="flex items-center justify-center gap-3">
               {!isRecording ? (
-                <button
-                  onClick={startRecording}
-                  className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors inline-flex items-center gap-2"
-                >
+                <button onClick={startRecording} className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors inline-flex items-center gap-2">
                   <Mic className="w-4 h-4" /> Start Recording
                 </button>
               ) : (
-                <button
-                  onClick={stopRecording}
-                  className="px-5 py-2.5 rounded-xl bg-destructive text-destructive-foreground text-sm font-semibold hover:bg-destructive/90 transition-colors inline-flex items-center gap-2"
-                >
+                <button onClick={stopRecording} className="px-5 py-2.5 rounded-xl bg-destructive text-destructive-foreground text-sm font-semibold hover:bg-destructive/90 transition-colors inline-flex items-center gap-2">
                   <Square className="w-4 h-4" /> Stop
                 </button>
               )}
               {audioURL && (
-                <button
-                  onClick={resetRecording}
-                  className="px-4 py-2.5 rounded-xl border border-border text-sm font-medium hover:bg-muted transition-colors inline-flex items-center gap-1.5"
-                >
+                <button onClick={resetRecording} className="px-4 py-2.5 rounded-xl border border-border text-sm font-medium hover:bg-muted transition-colors inline-flex items-center gap-1.5">
                   <RotateCcw className="w-4 h-4" /> Reset
                 </button>
               )}
             </div>
-
-            {permissionError && (
-              <p className="text-xs text-destructive text-center">{permissionError}</p>
-            )}
-
-            {audioURL && (
-              <audio controls src={audioURL} className="w-full mt-2" />
-            )}
+            {permissionError && <p className="text-xs text-destructive text-center">{permissionError}</p>}
+            {audioURL && <audio controls src={audioURL} className="w-full mt-2" />}
           </div>
         </div>
 
-        <div className="p-6 rounded-2xl border border-border bg-card">
-          <h3 className="font-heading font-semibold text-lg mb-4">Part 1 Questions</h3>
-          <div className="space-y-2 mb-6">
-            {["Do you prefer living in a city or countryside?", "What kind of weather do you like?", "How often do you use public transport?", "Tell me about your hometown.", "What do you do in your free time?"].map((q, i) => (
-              <div key={i} className="p-3 rounded-lg bg-muted text-sm flex items-start gap-2">
-                <ChevronRight className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                {q}
-              </div>
-            ))}
+        {/* Right column: Part 1 + Part 3 + Tips */}
+        <div className="space-y-6">
+          {/* Part 1 */}
+          <div className="p-6 rounded-2xl border border-border bg-card">
+            <h3 className="font-heading font-semibold text-lg mb-4">Part 1 Topics</h3>
+            <div className="space-y-2">
+              {part1Topics.map((topic, i) => (
+                <div key={i} className="rounded-xl border border-border overflow-hidden">
+                  <button
+                    onClick={() => setExpandedPart1(expandedPart1 === i ? null : i)}
+                    className="w-full p-3 flex items-center justify-between text-sm font-medium hover:bg-muted transition-colors"
+                  >
+                    <span className="flex items-center gap-2">
+                      <ChevronRight className="w-4 h-4 text-primary shrink-0" />
+                      {topic.title}
+                    </span>
+                    <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${expandedPart1 === i ? "rotate-180" : ""}`} />
+                  </button>
+                  {expandedPart1 === i && (
+                    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="px-3 pb-3 space-y-1.5">
+                      {topic.questions.map((q, j) => (
+                        <div key={j} className="p-2.5 rounded-lg bg-muted text-sm text-muted-foreground flex items-start gap-2">
+                          <CheckCircle className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
+                          {q}
+                        </div>
+                      ))}
+                    </motion.div>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
-          <h3 className="font-heading font-semibold text-lg mb-4">Speaking Tips</h3>
-          <div className="space-y-2">
-            {["Use a range of vocabulary and idioms naturally", "Develop your answers — don't give one-word responses", "Practice speaking for 2 minutes on any topic", "Record yourself and listen for errors"].map((tip, i) => (
-              <div key={i} className="flex items-start gap-2 text-sm">
-                <CheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                <span>{tip}</span>
-              </div>
-            ))}
+
+          {/* Part 3 */}
+          <div className="p-6 rounded-2xl border border-border bg-card">
+            <h3 className="font-heading font-semibold text-lg mb-4">Part 3 Discussion Topics</h3>
+            <div className="space-y-2">
+              {part3Topics.map((topic, i) => (
+                <div key={i} className="rounded-xl border border-border overflow-hidden">
+                  <button
+                    onClick={() => setExpandedPart3(expandedPart3 === i ? null : i)}
+                    className="w-full p-3 flex items-center justify-between text-sm font-medium hover:bg-muted transition-colors"
+                  >
+                    <span className="flex items-center gap-2">
+                      <ChevronRight className="w-4 h-4 text-primary shrink-0" />
+                      {topic.title}
+                    </span>
+                    <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${expandedPart3 === i ? "rotate-180" : ""}`} />
+                  </button>
+                  {expandedPart3 === i && (
+                    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="px-3 pb-3 space-y-1.5">
+                      {topic.questions.map((q, j) => (
+                        <div key={j} className="p-2.5 rounded-lg bg-muted text-sm text-muted-foreground flex items-start gap-2">
+                          <CheckCircle className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
+                          {q}
+                        </div>
+                      ))}
+                    </motion.div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Tips */}
+          <div className="p-6 rounded-2xl border border-border bg-card">
+            <h3 className="font-heading font-semibold text-lg mb-4">Speaking Tips</h3>
+            <div className="space-y-2">
+              {["Use a range of vocabulary and idioms naturally", "Develop your answers — don't give one-word responses", "Practice speaking for 2 minutes on any topic", "Record yourself and listen for errors"].map((tip, i) => (
+                <div key={i} className="flex items-start gap-2 text-sm">
+                  <CheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                  <span>{tip}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
     </div>
   );
 };
-
-const CambridgeTab = () => (
-  <div className="space-y-4">
-    <div className="p-6 rounded-2xl border border-border bg-card">
-      <h3 className="font-heading font-semibold text-lg mb-6">Cambridge IELTS Practice Library</h3>
-      <div className="space-y-3">
-        {[18, 17, 16, 15, 14, 13, 12, 11, 10].map((book) => (
-          <details key={book} className="group rounded-xl border border-border overflow-hidden">
-            <summary className="p-4 cursor-pointer flex items-center justify-between hover:bg-muted transition-colors list-none">
-              <div className="flex items-center gap-3">
-                <BookMarked className="w-5 h-5 text-primary" />
-                <span className="font-heading font-semibold">Cambridge IELTS {book}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground">4 Tests</span>
-                <ChevronRight className="w-4 h-4 text-muted-foreground group-open:rotate-90 transition-transform" />
-              </div>
-            </summary>
-            <div className="px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {[1, 2, 3, 4].map((test) => (
-                <div key={test} className="flex items-center justify-between p-3 rounded-lg bg-muted">
-                  <span className="text-sm font-medium">Test {test}</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground">Not started</span>
-                    <button className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors">
-                      Start
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </details>
-        ))}
-      </div>
-    </div>
-    <div className="p-6 rounded-2xl border border-border bg-card">
-      <h3 className="font-heading font-semibold mb-4 flex items-center gap-2">
-        <BarChart3 className="w-5 h-5 text-primary" /> Progress Tracker
-      </h3>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-        {[
-          { label: "Tests Completed", value: "0" },
-          { label: "Avg Score", value: "—" },
-          { label: "Best Score", value: "—" },
-          { label: "Study Hours", value: "0" },
-        ].map(s => (
-          <div key={s.label} className="p-3 rounded-lg bg-muted">
-            <div className="text-2xl font-heading font-bold text-primary">{s.value}</div>
-            <div className="text-xs text-muted-foreground">{s.label}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </div>
-);
-
 const Practice = () => {
   const [activeTab, setActiveTab] = useState("listening");
 
@@ -377,7 +380,7 @@ const Practice = () => {
             {activeTab === "reading" && <ReadingTab />}
             {activeTab === "writing" && <WritingTab />}
             {activeTab === "speaking" && <SpeakingTab />}
-            {activeTab === "cambridge" && <CambridgeTab />}
+            
           </motion.div>
         </div>
       </section>
