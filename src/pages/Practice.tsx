@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { jsPDF } from "jspdf";
 import {
   Headphones, BookOpen, Pen, MessageCircle, Play, Pause, Square,
-  ChevronRight, CheckCircle, BookMarked, BarChart3, Clock, Download, Mic, RotateCcw
+  ChevronRight, CheckCircle, Clock, Download, Mic, RotateCcw, ChevronDown
 } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 
