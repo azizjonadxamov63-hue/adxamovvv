@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Calculator, Calendar, BookOpen, Timer, Brain, Pen, BarChart3,
-  Headphones, MessageCircle, Lightbulb, CheckCircle, Target, TrendingUp, Sparkles
+  Headphones, MessageCircle, Lightbulb, CheckCircle, Target, TrendingUp, Sparkles, X
 } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 
