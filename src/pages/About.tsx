@@ -35,7 +35,7 @@ const About = () => {
                 <span className="text-primary">IELTS Expert</span>
               </h1>
               <p className="text-lg text-primary-foreground/60 leading-relaxed mb-8">
-                IELTS 9.0 scorer, experienced IELTS trainer, and dedicated mentor who has helped hundreds of students achieve their dream band scores. I believe every student has the potential to succeed — they just need the right strategy.
+                Adxamov Aziz's teaching approach focuses not only on understanding the IELTS format but also on building students' confidence and developing real language ability. I believe that every student has the potential to succeed if they receive clear guidance, consistent support, and the right learning methods.
               </p>
               <div className="flex gap-4">
                 <a href="https://instagram.com/adxamovv_7" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-5 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors">
@@ -99,7 +99,7 @@ const About = () => {
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { icon: Award, label: "IELTS Band 9.0", desc: "Achieved the highest possible score" },
+              { icon: Award, label: "Builder Sites", desc: "This site also created by himself" },
               { icon: Users, label: "500+ Students", desc: "Successfully mentored and guided" },
               { icon: TrendingUp, label: "95% Success Rate", desc: "Students achieving 7.0+ bands" },
               { icon: BookOpen, label: "Expert Content", desc: "Curated strategies and materials" },
