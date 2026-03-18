@@ -281,61 +281,6 @@ const SpeakingTab = () => {
   );
 };
 
-const CambridgeTab = () => (
-  <div className="space-y-4">
-    <div className="p-6 rounded-2xl border border-border bg-card">
-      <h3 className="font-heading font-semibold text-lg mb-6">Cambridge IELTS Practice Library</h3>
-      <div className="space-y-3">
-        {[18, 17, 16, 15, 14, 13, 12, 11, 10].map((book) => (
-          <details key={book} className="group rounded-xl border border-border overflow-hidden">
-            <summary className="p-4 cursor-pointer flex items-center justify-between hover:bg-muted transition-colors list-none">
-              <div className="flex items-center gap-3">
-                <BookMarked className="w-5 h-5 text-primary" />
-                <span className="font-heading font-semibold">Cambridge IELTS {book}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground">4 Tests</span>
-                <ChevronRight className="w-4 h-4 text-muted-foreground group-open:rotate-90 transition-transform" />
-              </div>
-            </summary>
-            <div className="px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {[1, 2, 3, 4].map((test) => (
-                <div key={test} className="flex items-center justify-between p-3 rounded-lg bg-muted">
-                  <span className="text-sm font-medium">Test {test}</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground">Not started</span>
-                    <button className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors">
-                      Start
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </details>
-        ))}
-      </div>
-    </div>
-    <div className="p-6 rounded-2xl border border-border bg-card">
-      <h3 className="font-heading font-semibold mb-4 flex items-center gap-2">
-        <BarChart3 className="w-5 h-5 text-primary" /> Progress Tracker
-      </h3>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-        {[
-          { label: "Tests Completed", value: "0" },
-          { label: "Avg Score", value: "—" },
-          { label: "Best Score", value: "—" },
-          { label: "Study Hours", value: "0" },
-        ].map(s => (
-          <div key={s.label} className="p-3 rounded-lg bg-muted">
-            <div className="text-2xl font-heading font-bold text-primary">{s.value}</div>
-            <div className="text-xs text-muted-foreground">{s.label}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </div>
-);
-
 const Practice = () => {
   const [activeTab, setActiveTab] = useState("listening");
 
