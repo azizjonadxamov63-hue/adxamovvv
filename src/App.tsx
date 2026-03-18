@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -31,6 +31,42 @@ import Login from "./pages/Login";
 
 const queryClient = new QueryClient();
 
+const HIDE_CHROME_ROUTES = ["/listening-test", "/reading-test"];
+
+const AppLayout = () => {
+  const location = useLocation();
+  const hideChrome = HIDE_CHROME_ROUTES.includes(location.pathname);
+
+  return (
+    <>
+      {!hideChrome && <Navbar />}
+      <Routes>
+        <Route path="/" element={<Index />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/tools" element={<Tools />} />
+        <Route path="/practice" element={<Practice />} />
+        <Route path="/listening-test" element={<ListeningTest />} />
+        <Route path="/reading-test" element={<ReadingTest />} />
+        <Route path="/testimonials" element={<Testimonials />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/vocabulary" element={<Vocabulary />} />
+        <Route path="/grammar" element={<Grammar />} />
+        <Route path="/calculators" element={<Calculators />} />
+        <Route path="/speaking-generator" element={<SpeakingGenerator />} />
+        <Route path="/model-answers" element={<ModelAnswers />} />
+        <Route path="/daily-challenge" element={<DailyChallenge />} />
+        <Route path="/leaderboard" element={<Leaderboard />} />
+        <Route path="/study-planner" element={<StudyPlanner />} />
+        <Route path="/mistake-analysis" element={<MistakeAnalysis />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+      {!hideChrome && <Footer />}
+    </>
+  );
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider>
@@ -40,30 +76,7 @@ const App = () => (
             <Toaster />
             <Sonner />
             <BrowserRouter>
-              <Navbar />
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/tools" element={<Tools />} />
-                <Route path="/practice" element={<Practice />} />
-                <Route path="/listening-test" element={<ListeningTest />} />
-                <Route path="/reading-test" element={<ReadingTest />} />
-                <Route path="/testimonials" element={<Testimonials />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/vocabulary" element={<Vocabulary />} />
-                <Route path="/grammar" element={<Grammar />} />
-                <Route path="/calculators" element={<Calculators />} />
-                <Route path="/speaking-generator" element={<SpeakingGenerator />} />
-                <Route path="/model-answers" element={<ModelAnswers />} />
-                <Route path="/daily-challenge" element={<DailyChallenge />} />
-                <Route path="/leaderboard" element={<Leaderboard />} />
-                <Route path="/study-planner" element={<StudyPlanner />} />
-                <Route path="/mistake-analysis" element={<MistakeAnalysis />} />
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-              <Footer />
+              <AppLayout />
             </BrowserRouter>
           </TooltipProvider>
         </UserProvider>
