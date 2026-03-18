@@ -80,32 +80,6 @@ const StudyPlanner = () => {
   );
 };
 
-const VocabBuilder = () => {
-  const words = [
-    { word: "Ubiquitous", meaning: "Present everywhere", example: "Smartphones are ubiquitous in modern society." },
-    { word: "Mitigate", meaning: "Make less severe", example: "Steps were taken to mitigate the impact of climate change." },
-    { word: "Paradigm", meaning: "A typical example or pattern", example: "The discovery represented a paradigm shift in science." },
-    { word: "Pragmatic", meaning: "Dealing with things practically", example: "A pragmatic approach to solving the problem." },
-  ];
-  const [current, setCurrent] = useState(0);
-
-  return (
-    <div className="p-6 rounded-2xl border border-border bg-card">
-      <h3 className="font-heading font-semibold text-lg mb-4 flex items-center gap-2">
-        <BookOpen className="w-5 h-5 text-primary" /> Vocabulary Builder
-      </h3>
-      <div className="p-4 rounded-xl bg-muted mb-4">
-        <div className="text-2xl font-heading font-bold text-primary mb-1">{words[current].word}</div>
-        <div className="text-sm text-muted-foreground mb-2">{words[current].meaning}</div>
-        <div className="text-sm italic">"{words[current].example}"</div>
-      </div>
-      <div className="flex gap-2">
-        <button onClick={() => setCurrent((current + words.length - 1) % words.length)} className="flex-1 py-2 rounded-lg border border-border text-sm font-medium hover:bg-muted transition-colors">Previous</button>
-        <button onClick={() => setCurrent((current + 1) % words.length)} className="flex-1 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors">Next Word</button>
-      </div>
-    </div>
-  );
-};
 
 const Tools = () => {
   return (
