@@ -79,6 +79,79 @@ const StudyPlanner = () => {
     </div>
   );
 };
+const essayTopics = [
+  {
+    topic: "Some people think that governments should invest more in public transport. Do you agree or disagree?",
+    ideas: ["Reduces traffic congestion and pollution", "More affordable for low-income citizens", "Encourages economic growth in suburban areas", "Counter: personal cars offer flexibility"],
+    vocabulary: ["infrastructure", "commuters", "subsidize", "congestion", "sustainable", "public expenditure"],
+  },
+  {
+    topic: "The rise of technology has made face-to-face communication less common. Is this a positive or negative development?",
+    ideas: ["Enables global connectivity instantly", "Weakens interpersonal skills over time", "Social media creates shallow relationships", "Video calls partially bridge the gap"],
+    vocabulary: ["interpersonal", "digital literacy", "social cohesion", "virtual interaction", "isolation", "screen time"],
+  },
+  {
+    topic: "In many countries, children are becoming overweight. What are the causes and solutions?",
+    ideas: ["Sedentary lifestyles and screen addiction", "Junk food marketing targets children", "Schools should include physical education", "Parents need nutritional awareness"],
+    vocabulary: ["obesity epidemic", "sedentary", "nutritional value", "processed food", "physical activity", "dietary habits"],
+  },
+];
+
+const EssayIdeaGenerator = () => {
+  const [selected, setSelected] = useState<number | null>(null);
+
+  return (
+    <div className="p-6 rounded-2xl border border-border bg-card">
+      <h3 className="font-heading font-semibold text-lg mb-4 flex items-center gap-2">
+        <Pen className="w-5 h-5 text-primary" /> Essay Idea Generator
+      </h3>
+      <div className="space-y-3">
+        {essayTopics.map((item, i) => (
+          <div key={i}>
+            <button
+              onClick={() => setSelected(selected === i ? null : i)}
+              className="w-full text-left p-3 rounded-lg bg-muted text-sm leading-relaxed hover:bg-muted/80 transition-colors"
+            >
+              <span className="font-medium text-primary">Topic {i + 1}:</span> {item.topic}
+            </button>
+            <AnimatePresence>
+              {selected === i && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="overflow-hidden"
+                >
+                  <div className="mt-2 p-4 rounded-xl border border-border bg-card space-y-3">
+                    <div>
+                      <div className="text-xs font-semibold uppercase tracking-wider text-primary mb-2">Key Ideas</div>
+                      <ul className="space-y-1">
+                        {item.ideas.map((idea, j) => (
+                          <li key={j} className="flex items-start gap-2 text-sm text-muted-foreground">
+                            <CheckCircle className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
+                            {idea}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div>
+                      <div className="text-xs font-semibold uppercase tracking-wider text-primary mb-2">Useful Vocabulary</div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {item.vocabulary.map((word, j) => (
+                          <span key={j} className="px-2 py-0.5 rounded-md bg-primary/10 text-primary text-xs font-medium">{word}</span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
 
 
 const Tools = () => {
