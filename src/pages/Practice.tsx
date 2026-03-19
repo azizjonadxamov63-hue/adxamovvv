@@ -63,6 +63,54 @@ const ReadingTab = () => {
 
 const WritingTab = () => {
   const [text, setText] = useState("");
+  const [timerOn, setTimerOn] = useState(false);
+  const [timerSeconds, setTimerSeconds] = useState(40 * 60);
+  const [timerRunning, setTimerRunning] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const toggleTimer = () => {
+    if (!timerOn) {
+      setTimerOn(true);
+      setTimerSeconds(40 * 60);
+      setTimerRunning(false);
+    } else {
+      setTimerOn(false);
+      setTimerRunning(false);
+      if (timerRef.current) clearInterval(timerRef.current);
+      timerRef.current = null;
+      setTimerSeconds(40 * 60);
+    }
+  };
+
+  const startPauseTimer = () => {
+    if (timerRunning) {
+      if (timerRef.current) clearInterval(timerRef.current);
+      timerRef.current = null;
+      setTimerRunning(false);
+    } else {
+      setTimerRunning(true);
+      timerRef.current = setInterval(() => {
+        setTimerSeconds((prev) => {
+          if (prev <= 1) {
+            if (timerRef.current) clearInterval(timerRef.current);
+            timerRef.current = null;
+            setTimerRunning(false);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+  };
+
+  const resetTimer = () => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = null;
+    setTimerRunning(false);
+    setTimerSeconds(40 * 60);
+  };
+
+  const fmtTime = (s: number) => `${Math.floor(s / 60).toString().padStart(2, "0")}:${(s % 60).toString().padStart(2, "0")}`;
 
   const handleExportPDF = () => {
     if (!text.trim()) return;
@@ -99,7 +147,30 @@ const WritingTab = () => {
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="p-6 rounded-2xl border border-border bg-card">
-          <h3 className="font-heading font-semibold text-lg mb-4">Writing Task 2</h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-heading font-semibold text-lg">Writing Task 2</h3>
+            <div className="flex items-center gap-2">
+              {timerOn && (
+                <div className="flex items-center gap-1.5 bg-muted px-3 py-1.5 rounded-lg">
+                  <Clock className={`w-4 h-4 ${timerSeconds <= 60 ? "text-destructive" : "text-primary"}`} />
+                  <span className={`text-sm font-mono font-semibold ${timerSeconds <= 60 ? "text-destructive" : ""}`}>{fmtTime(timerSeconds)}</span>
+                  <button onClick={startPauseTimer} className="p-1 rounded hover:bg-background transition-colors" title={timerRunning ? "Pause" : "Start"}>
+                    {timerRunning ? <Pause className="w-3.5 h-3.5 text-muted-foreground" /> : <Play className="w-3.5 h-3.5 text-muted-foreground" />}
+                  </button>
+                  <button onClick={resetTimer} className="p-1 rounded hover:bg-background transition-colors" title="Reset">
+                    <RotateCcw className="w-3.5 h-3.5 text-muted-foreground" />
+                  </button>
+                </div>
+              )}
+              <button
+                onClick={toggleTimer}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${timerOn ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+              >
+                <Clock className="w-3.5 h-3.5 inline mr-1" />
+                {timerOn ? "Timer On" : "Timer Off"}
+              </button>
+            </div>
+          </div>
           <div className="p-4 rounded-xl bg-muted text-sm leading-relaxed mb-4">
             <p className="font-medium mb-2">Essay Topic:</p>
             <p>Some people believe that technology has made our lives more complicated. Others argue it has made life simpler. Discuss both views and give your own opinion.</p>
