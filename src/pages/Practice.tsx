@@ -23,7 +23,7 @@ const ListeningTab = () => {
         <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
           <Headphones className="w-8 h-8 text-primary" />
         </div>
-        <h3 className="font-heading font-semibold text-xl mb-2">Authentic IELTS Listening Test</h3>
+        <h3 className="font-heading font-semibold text-xl mb-2">Real Exam Listening 1</h3>
         <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
           Take a full Cambridge-style IELTS Listening test with real audio, question types, answer sheets, and scoring.
         </p>
