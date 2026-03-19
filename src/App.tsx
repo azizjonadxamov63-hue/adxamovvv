@@ -14,6 +14,7 @@ import Tools from "./pages/Tools";
 import Practice from "./pages/Practice";
 import ListeningTest from "./pages/ListeningTest";
 import ReadingTest from "./pages/ReadingTest";
+import ReadingTest2 from "./pages/ReadingTest2";
 import Testimonials from "./pages/Testimonials";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
