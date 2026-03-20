@@ -1120,6 +1120,29 @@
                 line-height: 1.4;
                 word-break: break-word;
             }
+
+            /* Fix inline-styled multiple choice labels on mobile */
+            label[style*="display: block"] {
+                display: block !important;
+                margin: 8px 0 !important;
+                padding: 10px 12px !important;
+                background: #f8f9fa;
+                border-radius: 6px;
+                font-size: 13px !important;
+                line-height: 1.5 !important;
+                word-break: break-word;
+            }
+
+            label[style*="display: block"] input[type="radio"] {
+                margin-right: 6px !important;
+                vertical-align: middle;
+                flex-shrink: 0;
+            }
+
+            /* Remove left margin on option containers */
+            div[style*="margin-left: 20px"] {
+                margin-left: 0 !important;
+            }
         }
 
         @media (max-width: 480px) {
@@ -1199,11 +1222,11 @@
             <button id="headerCheckBtn" onclick="checkAnswers()" class="header-btn">CHECK ANSWERS</button>
             
             <!-- Telegram Support Button -->
-            <a href="https://t.me/IELTS_PAPERS" target="_blank" class="header-btn" style="text-decoration: none; display: flex; align-items: center; gap: 6px;">
+             <a href="https://t.me/adxamovv7" target="_blank" class="header-btn" style="text-decoration: none; display: flex; align-items: center; gap: 6px;">
                 <svg style="width: 12px; height: 12px; fill: currentColor;" viewBox="0 0 24 24">
                     <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
                 </svg>
-                Support
+                @adxamovv7
             </a>
         </div>
     </div>
@@ -1319,9 +1342,9 @@
                             <div style="margin-bottom: 20px;">
                                 <div style="font-weight: bold; margin-bottom: 10px;">11&nbsp;&nbsp;What problem did the site have?</div>
                                 <div style="margin-left: 20px;">
-                                    <label style="display: block; margin: 6px 0;"><input type="radio" name="q11" value="A" class="answer-input" data-question="11" style="margin-right: 8px;"> A&nbsp;&nbsp;The ground was sandy</label>
-                                    <label style="display: block; margin: 6px 0;"><input type="radio" name="q11" value="B" class="answer-input" data-question="11" style="margin-right: 8px;"> B&nbsp;&nbsp;The sea caused damage</label>
-                                    <label style="display: block; margin: 6px 0;"><input type="radio" name="q11" value="C" class="answer-input" data-question="11" style="margin-right: 8px;"> C&nbsp;&nbsp;the water was polluted</label>
+                                    <label style="display: block; margin: 6px 0;"><input type="radio" name="q11" value="A" class="answer-input" data-question="11" style="margin-right: 8px;"> A&nbsp;&nbsp;ground was sandy</label>
+                                    <label style="display: block; margin: 6px 0;"><input type="radio" name="q11" value="B" class="answer-input" data-question="11" style="margin-right: 8px;"> B&nbsp;&nbsp;sea caused damage</label>
+                                    <label style="display: block; margin: 6px 0;"><input type="radio" name="q11" value="C" class="answer-input" data-question="11" style="margin-right: 8px;"> C&nbsp;&nbsp;water was polluted</label>
                                 </div>
                             </div>
 
