@@ -17,23 +17,29 @@ const tabs = [
 
 const ListeningTab = () => {
   const navigate = useNavigate();
+  const tests = [
+    { name: "Real Exam Listening 1", route: "/listening-test" },
+    { name: "Real Exam Listening 2", route: "/listening-test-2" },
+  ];
   return (
     <div className="space-y-6">
-      <div className="p-6 rounded-2xl border border-border bg-card text-center">
-        <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
-          <Headphones className="w-8 h-8 text-primary" />
+      {tests.map((test, i) => (
+        <div key={i} className="p-6 rounded-2xl border border-border bg-card text-center">
+          <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
+            <Headphones className="w-8 h-8 text-primary" />
+          </div>
+          <h3 className="font-heading font-semibold text-xl mb-2">{test.name}</h3>
+          <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
+            Take a full Cambridge-style IELTS Listening test with real audio, question types, answer sheets, and scoring.
+          </p>
+          <button
+            onClick={() => navigate(test.route)}
+            className="px-8 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors inline-flex items-center gap-2"
+          >
+            <Play className="w-4 h-4" /> Start Full Listening Test
+          </button>
         </div>
-        <h3 className="font-heading font-semibold text-xl mb-2">Real Exam Listening 1</h3>
-        <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
-          Take a full Cambridge-style IELTS Listening test with real audio, question types, answer sheets, and scoring.
-        </p>
-        <button
-          onClick={() => navigate("/listening-test")}
-          className="px-8 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors inline-flex items-center gap-2"
-        >
-          <Play className="w-4 h-4" /> Start Full Listening Test
-        </button>
-      </div>
+      ))}
     </div>
   );
 };
