@@ -1120,6 +1120,29 @@
                 line-height: 1.4;
                 word-break: break-word;
             }
+
+            /* Fix inline-styled multiple choice labels on mobile */
+            label[style*="display: block"] {
+                display: block !important;
+                margin: 8px 0 !important;
+                padding: 10px 12px !important;
+                background: #f8f9fa;
+                border-radius: 6px;
+                font-size: 13px !important;
+                line-height: 1.5 !important;
+                word-break: break-word;
+            }
+
+            label[style*="display: block"] input[type="radio"] {
+                margin-right: 6px !important;
+                vertical-align: middle;
+                flex-shrink: 0;
+            }
+
+            /* Remove left margin on option containers */
+            div[style*="margin-left: 20px"] {
+                margin-left: 0 !important;
+            }
         }
 
         @media (max-width: 480px) {
