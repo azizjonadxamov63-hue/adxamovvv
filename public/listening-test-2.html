@@ -25,7 +25,7 @@
         .header {
             background-color: #e31e24;
             color: white;
-            padding: 15px 20px;
+            padding: 8px 15px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -922,10 +922,11 @@
         /* Radio button styling */
         .radio-option {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             margin: 4px 0;
-            padding: 4px 8px;
+            padding: 6px 8px;
             cursor: pointer;
+            line-height: 1.4;
         }
 
         .radio-option:hover {
@@ -934,7 +935,13 @@
 
         .radio-option input[type="radio"] {
             margin-right: 10px;
+            margin-top: 3px;
             transform: scale(1.2);
+            flex-shrink: 0;
+        }
+
+        .radio-option label {
+            word-break: break-word;
         }
 
         /* Map/diagram styling */
@@ -1127,7 +1134,7 @@
             <div class="test-info">
                 Test taker ID<br>
                 <div style="font-size: 10px; color: white; margin-top: 2px;">
-                    All rights reserved by REAL IELTS EXAMS©
+                    By Adxamov Aziz
                 </div>
                 <div class="audio-controls" id="audioStatus">
                     🔊 Audio is paused
