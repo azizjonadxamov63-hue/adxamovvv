@@ -922,10 +922,11 @@
         /* Radio button styling */
         .radio-option {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             margin: 4px 0;
-            padding: 4px 8px;
+            padding: 6px 8px;
             cursor: pointer;
+            line-height: 1.4;
         }
 
         .radio-option:hover {
@@ -934,7 +935,13 @@
 
         .radio-option input[type="radio"] {
             margin-right: 10px;
+            margin-top: 3px;
             transform: scale(1.2);
+            flex-shrink: 0;
+        }
+
+        .radio-option label {
+            word-break: break-word;
         }
 
         /* Map/diagram styling */
