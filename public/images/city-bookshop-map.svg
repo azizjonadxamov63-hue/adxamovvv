@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 500" font-family="Arial, sans-serif">
+  <rect width="700" height="500" fill="#fff" stroke="#333" stroke-width="3"/>
+  <text x="350" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#333">City Bookshop — Floor Plan</text>
+  <rect x="290" y="460" width="120" height="35" fill="#e0e0e0" stroke="#333" stroke-width="2"/>
+  <text x="350" y="483" text-anchor="middle" font-size="13" font-weight="bold" fill="#333">ENTRANCE</text>
+  <rect x="280" y="385" width="140" height="40" fill="#f5f5dc" stroke="#333" stroke-width="2" rx="4"/>
+  <text x="350" y="410" text-anchor="middle" font-size="12" font-weight="bold" fill="#333">Cash Register</text>
+  <rect x="30" y="50" width="140" height="90" fill="#e3f2fd" stroke="#007acc" stroke-width="2" rx="6"/>
+  <circle cx="100" cy="85" r="18" fill="#007acc"/>
+  <text x="100" y="91" text-anchor="middle" font-size="16" font-weight="bold" fill="white">A</text>
+  <rect x="190" y="50" width="140" height="90" fill="#e3f2fd" stroke="#007acc" stroke-width="2" rx="6"/>
+  <circle cx="260" cy="85" r="18" fill="#007acc"/>
+  <text x="260" y="91" text-anchor="middle" font-size="16" font-weight="bold" fill="white">B</text>
+  <rect x="350" y="50" width="140" height="90" fill="#e3f2fd" stroke="#007acc" stroke-width="2" rx="6"/>
+  <circle cx="420" cy="85" r="18" fill="#007acc"/>
+  <text x="420" y="91" text-anchor="middle" font-size="16" font-weight="bold" fill="white">C</text>
+  <rect x="510" y="50" width="160" height="90" fill="#e3f2fd" stroke="#007acc" stroke-width="2" rx="6"/>
+  <circle cx="590" cy="85" r="18" fill="#007acc"/>
+  <text x="590" y="91" text-anchor="middle" font-size="16" font-weight="bold" fill="white">D</text>
+  <rect x="30" y="165" width="140" height="90" fill="#e8f5e9" stroke="#007acc" stroke-width="2" rx="6"/>
+  <circle cx="100" cy="200" r="18" fill="#007acc"/>
+  <text x="100" y="206" text-anchor="middle" font-size="16" font-weight="bold" fill="white">E</text>
+  <rect x="190" y="165" width="140" height="90" fill="#e8f5e9" stroke="#007acc" stroke-width="2" rx="6"/>
+  <circle cx="260" cy="200" r="18" fill="#007acc"/>
+  <text x="260" y="206" text-anchor="middle" font-size="16" font-weight="bold" fill="white">F</text>
+  <rect x="350" y="165" width="140" height="90" fill="#e8f5e9" stroke="#007acc" stroke-width="2" rx="6"/>
+  <circle cx="420" cy="200" r="18" fill="#007acc"/>
+  <text x="420" y="206" text-anchor="middle" font-size="16" font-weight="bold" fill="white">G</text>
+  <rect x="510" y="165" width="160" height="90" fill="#e8f5e9" stroke="#007acc" stroke-width="2" rx="6"/>
+  <circle cx="590" cy="200" r="18" fill="#007acc"/>
+  <text x="590" y="206" text-anchor="middle" font-size="16" font-weight="bold" fill="white">H</text>
+  <rect x="30" y="280" width="140" height="90" fill="#fff3e0" stroke="#007acc" stroke-width="2" rx="6"/>
+  <circle cx="100" cy="315" r="18" fill="#007acc"/>
+  <text x="100" y="321" text-anchor="middle" font-size="16" font-weight="bold" fill="white">I</text>
+  <rect x="510" y="280" width="160" height="90" fill="#fce4ec" stroke="#d32f2f" stroke-width="2" rx="6"/>
+  <circle cx="590" cy="315" r="18" fill="#d32f2f"/>
+  <text x="590" y="321" text-anchor="middle" font-size="16" font-weight="bold" fill="white">Q</text>
+  <rect x="190" y="280" width="140" height="90" fill="#f3e5f5" stroke="#999" stroke-width="1.5" rx="6" stroke-dasharray="4"/>
+  <text x="260" y="330" text-anchor="middle" font-size="11" fill="#666">Cafe Area</text>
+  <rect x="350" y="280" width="140" height="90" fill="#e0f2f1" stroke="#999" stroke-width="1.5" rx="6" stroke-dasharray="4"/>
+  <text x="420" y="325" text-anchor="middle" font-size="11" fill="#666">Information</text>
+  <text x="420" y="342" text-anchor="middle" font-size="11" fill="#666">Desk</text>
+</svg>
