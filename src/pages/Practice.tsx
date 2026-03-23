@@ -30,7 +30,7 @@ const ListeningTab = () => {
           </div>
           <h3 className="font-heading font-semibold text-xl mb-2">{test.name}</h3>
           <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
-            Take a full Cambridge-style IELTS Listening test with real audio, question types, answer sheets, and scoring.
+            Real exam practice material — full IELTS Listening test with authentic audio, all question types, and scoring.
           </p>
           <button
             onClick={() => navigate(test.route)}
