@@ -112,9 +112,9 @@ const WritingTab = () => {
   const [timerRunning, setTimerRunning] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const topics = writingSubTab === "task1" ? writingTask1Topics : writingTask2Topics;
+  const topics = writingTask2Topics;
   const visibleTopics = showAllTopics ? topics : topics.slice(0, 1);
-  const timerInit = writingSubTab === "task1" ? 20 * 60 : 40 * 60;
+  const timerInit = 40 * 60;
 
   const selectTopic = (id: string) => {
     setSelectedTopic(id);
@@ -176,7 +176,7 @@ const WritingTab = () => {
     const currentTopic = topics.find(t => t.id === selectedTopic);
     doc.setFontSize(16);
     doc.setFont("helvetica", "bold");
-    doc.text(`IELTS Writing ${writingSubTab === "task1" ? "Task 1" : "Task 2"}`, 105, 20, { align: "center" });
+    doc.text("IELTS Writing Task 2", 105, 20, { align: "center" });
     doc.setFontSize(10);
     doc.setFont("helvetica", "italic");
     doc.setTextColor(100);
@@ -196,7 +196,7 @@ const WritingTab = () => {
     doc.setTextColor(120);
     doc.text(`Word count: ${wordCount}`, 20, 285);
     doc.text(`Exported: ${new Date().toLocaleString()}`, 190, 285, { align: "right" });
-    doc.save(`IELTS_Writing_${writingSubTab === "task1" ? "Task1" : "Task2"}.pdf`);
+    doc.save("IELTS_Writing_Task2.pdf");
   };
 
   const goBack = () => {
@@ -220,9 +220,7 @@ const WritingTab = () => {
         </button>
         <div className="p-6 rounded-2xl border border-border bg-card">
           <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
-            <h3 className="font-heading font-semibold text-lg">
-              {writingSubTab === "task1" ? "Writing Task 1" : "Writing Task 2"}
-            </h3>
+            <h3 className="font-heading font-semibold text-lg">Writing Task 2</h3>
             <div className="flex items-center gap-2">
               {timerOn && (
                 <div className="flex items-center gap-1.5 bg-muted px-3 py-1.5 rounded-lg">
@@ -246,22 +244,9 @@ const WritingTab = () => {
           </div>
 
           <div className="p-4 rounded-xl bg-muted text-sm leading-relaxed mb-4">
-            {writingSubTab === "task1" && "image" in currentTopic && (currentTopic as any).image && (
-              <div className="mb-3">
-                <img
-                  src={(currentTopic as any).image}
-                  alt={(currentTopic as any).imageLabel || "Task 1 image"}
-                  className="w-full max-w-lg mx-auto rounded-lg border border-border"
-                  loading="lazy"
-                />
-                <p className="text-xs text-center text-muted-foreground mt-1">{(currentTopic as any).imageLabel}</p>
-              </div>
-            )}
             <p className="font-medium mb-2">Topic:</p>
             <p>{currentTopic.title}</p>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Write at least {writingSubTab === "task1" ? "150" : "250"} words.
-            </p>
+            <p className="mt-2 text-xs text-muted-foreground">Write at least 250 words.</p>
           </div>
 
           <textarea
@@ -303,43 +288,42 @@ const WritingTab = () => {
         </button>
       </div>
 
-      <h3 className="font-heading font-semibold text-lg text-center">Choose a Topic</h3>
-
-      <div className="space-y-3 max-w-2xl mx-auto">
-        {visibleTopics.map((topic, i) => (
-          <motion.div key={topic.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-            className="p-5 rounded-2xl border border-border bg-card hover:border-primary/40 transition-colors cursor-pointer"
-            onClick={() => selectTopic(topic.id)}
-          >
-            {writingSubTab === "task1" && "image" in topic && (topic as any).image && (
-              <div className="mb-3">
-                <img
-                  src={(topic as any).image}
-                  alt={(topic as any).imageLabel || "Task 1 image"}
-                  className="w-full rounded-lg border border-border"
-                  loading="lazy"
-                  width={800}
-                  height={512}
-                />
-                <p className="text-xs text-muted-foreground mt-1">{(topic as any).imageLabel}</p>
-              </div>
-            )}
-            <p className="text-sm leading-relaxed">{topic.title}</p>
-            <p className="text-xs text-primary font-medium mt-2 flex items-center gap-1">
-              <Play className="w-3 h-3" /> Start writing
-            </p>
-          </motion.div>
-        ))}
-      </div>
-
-      {!showAllTopics && (
-        <div className="text-center">
-          <button onClick={() => setShowAllTopics(true)}
-            className="px-6 py-3 rounded-xl bg-muted text-sm font-semibold hover:bg-muted/80 transition-colors inline-flex items-center gap-2"
-          >
-            <ChevronDown className="w-4 h-4" /> Show more topics
-          </button>
+      {writingSubTab === "task1" ? (
+        <div className="max-w-2xl mx-auto text-center py-12">
+          <div className="w-20 h-20 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6">
+            <Clock className="w-10 h-10 text-primary" />
+          </div>
+          <h3 className="font-heading font-semibold text-2xl mb-3">Coming Soon</h3>
+          <p className="text-muted-foreground text-sm leading-relaxed max-w-md mx-auto">
+            Writing Task 1 with image-based questions (charts, graphs, maps, and diagrams) is currently being prepared. Stay tuned for updates!
+          </p>
         </div>
+      ) : (
+        <>
+          <h3 className="font-heading font-semibold text-lg text-center">Choose a Topic</h3>
+          <div className="space-y-3 max-w-2xl mx-auto">
+            {visibleTopics.map((topic, i) => (
+              <motion.div key={topic.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
+                className="p-5 rounded-2xl border border-border bg-card hover:border-primary/40 transition-colors cursor-pointer"
+                onClick={() => selectTopic(topic.id)}
+              >
+                <p className="text-sm leading-relaxed">{topic.title}</p>
+                <p className="text-xs text-primary font-medium mt-2 flex items-center gap-1">
+                  <Play className="w-3 h-3" /> Start writing
+                </p>
+              </motion.div>
+            ))}
+          </div>
+          {!showAllTopics && (
+            <div className="text-center">
+              <button onClick={() => setShowAllTopics(true)}
+                className="px-6 py-3 rounded-xl bg-muted text-sm font-semibold hover:bg-muted/80 transition-colors inline-flex items-center gap-2"
+              >
+                <ChevronDown className="w-4 h-4" /> Show more topics
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
