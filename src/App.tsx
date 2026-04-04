@@ -16,6 +16,7 @@ import ListeningTest from "./pages/ListeningTest";
 import ListeningTest2 from "./pages/ListeningTest2";
 import ReadingTest from "./pages/ReadingTest";
 import ReadingTest2 from "./pages/ReadingTest2";
+import ReadingTest3 from "./pages/ReadingTest3";
 import Testimonials from "./pages/Testimonials";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
