@@ -33,7 +33,7 @@ import Login from "./pages/Login";
 
 const queryClient = new QueryClient();
 
-const HIDE_CHROME_ROUTES = ["/listening-test", "/listening-test-2", "/reading-test", "/reading-test-2"];
+const HIDE_CHROME_ROUTES = ["/listening-test", "/listening-test-2", "/reading-test", "/reading-test-2", "/reading-test-3"];
 
 const AppLayout = () => {
   const location = useLocation();
