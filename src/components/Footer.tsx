@@ -86,7 +86,7 @@ const Footer = () => {
 
         <div className="mt-12 pt-8 border-t border-accent-foreground/10 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm text-accent-foreground/40">
-            © {new Date().getFullYear()} Adxamov's IELTS. All rights reserved.
+            © {new Date().getFullYear()} All rights reserved by Adxamov Aziz.
           </p>
           <p className="text-sm text-accent-foreground/40">
             Built for IELTS excellence

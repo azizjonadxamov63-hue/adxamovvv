@@ -51,6 +51,7 @@ const ReadingTab = () => {
   const tests = [
     { name: "Real Exam Reading Test 1", route: "/reading-test" },
     { name: "Real Exam Reading Test 2", route: "/reading-test-2" },
+    { name: "Real Exam Reading 3", route: "/reading-test-3" },
   ];
   return (
     <div className="space-y-6">
