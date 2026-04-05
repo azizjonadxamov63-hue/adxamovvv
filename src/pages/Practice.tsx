@@ -485,6 +485,7 @@ const speakingCategories = {
 };
 
 const SpeakingTab = () => {
+  const navigate = useNavigate();
   const [activePart, setActivePart] = useState<1 | 2 | 3 | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedCueCard, setSelectedCueCard] = useState<string | null>(null);
