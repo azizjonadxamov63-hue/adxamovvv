@@ -22,6 +22,7 @@ const ListeningTab = () => {
   const tests = [
     { name: "Real Exam Listening 1", route: "/listening-test" },
     { name: "Real Exam Listening 2", route: "/listening-test-2" },
+    { name: "Pre-Test Listening 3", route: "/listening-test-3" },
   ];
   return (
     <div className="space-y-6">
@@ -484,6 +485,7 @@ const speakingCategories = {
 };
 
 const SpeakingTab = () => {
+  const navigate = useNavigate();
   const [activePart, setActivePart] = useState<1 | 2 | 3 | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedCueCard, setSelectedCueCard] = useState<string | null>(null);
@@ -578,6 +580,21 @@ const SpeakingTab = () => {
   if (!activePart) {
     return (
       <div className="space-y-6">
+        {/* Full Mock Test Banner */}
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+          className="p-6 rounded-2xl border-2 border-primary/30 bg-gradient-to-r from-primary/5 to-primary/10 text-center cursor-pointer hover:border-primary/50 transition-all"
+          onClick={() => navigate("/speaking-mock")}
+        >
+          <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
+            <Mic className="w-7 h-7 text-primary" />
+          </div>
+          <h3 className="font-heading font-semibold text-xl mb-1">🎯 Full Speaking Mock Test</h3>
+          <p className="text-sm text-muted-foreground mb-3">Complete IELTS Speaking test — Parts 1, 2, and 3 with recording</p>
+          <span className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold inline-flex items-center gap-2">
+            <Play className="w-4 h-4" /> Start Full Mock
+          </span>
+        </motion.div>
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {([1, 2, 3] as const).map(p => (
             <motion.div key={p} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: p * 0.1 }}
