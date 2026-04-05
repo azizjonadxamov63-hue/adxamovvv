@@ -22,6 +22,7 @@ const ListeningTab = () => {
   const tests = [
     { name: "Real Exam Listening 1", route: "/listening-test" },
     { name: "Real Exam Listening 2", route: "/listening-test-2" },
+    { name: "Pre-Test Listening 3", route: "/listening-test-3" },
   ];
   return (
     <div className="space-y-6">
