@@ -83,45 +83,74 @@ const ScoreCalculator = () => {
 const StudyPlanner = () => {
   const [weeks, setWeeks] = useState(8);
   const [target, setTarget] = useState(7);
+  const [hoursPerDay, setHoursPerDay] = useState(3);
+
+  const planItems = [
+    { label: "Reading Practice", icon: BookOpen, min: Math.max(30, Math.round(120 / weeks * 2)), color: "from-blue-500/20 to-blue-500/5" },
+    { label: "Writing Tasks", icon: Pen, min: Math.max(20, Math.round(90 / weeks * 2)), color: "from-emerald-500/20 to-emerald-500/5" },
+    { label: "Listening Drills", icon: Headphones, min: Math.max(20, Math.round(60 / weeks * 2)), color: "from-amber-500/20 to-amber-500/5" },
+    { label: "Speaking Practice", icon: MessageCircle, min: Math.max(15, Math.round(45 / weeks * 2)), color: "from-purple-500/20 to-purple-500/5" },
+    { label: "Vocabulary", icon: BookMarked, min: Math.max(10, Math.round(30 / weeks * 2)), color: "from-pink-500/20 to-pink-500/5" },
+  ];
+  const totalMin = planItems.reduce((s, i) => s + i.min, 0);
 
   return (
-    <div className="group p-6 rounded-2xl border border-border bg-card hover:shadow-lg hover:border-primary/30 transition-all duration-300">
-      <div className="flex items-center gap-3 mb-5">
-        <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-          <Calendar className="w-5 h-5 text-primary" />
-        </div>
-        <h3 className="font-heading font-semibold text-lg">Study Planner Generator</h3>
-      </div>
-      <div className="space-y-4 mb-6">
-        <div>
-          <div className="flex justify-between items-center mb-1">
-            <label className="text-sm font-medium">Weeks until exam</label>
-            <span className="text-sm font-bold text-primary">{weeks} weeks</span>
+    <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-lg hover:shadow-xl transition-all duration-500">
+      <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-primary/30 via-primary to-primary/30" />
+      <div className="p-8">
+        <div className="flex items-center gap-4 mb-8">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center shadow-inner">
+            <Calendar className="w-7 h-7 text-primary" />
           </div>
-          <input type="range" min="2" max="24" value={weeks} onChange={(e) => setWeeks(parseInt(e.target.value))} className="w-full accent-primary h-2" />
-        </div>
-        <div>
-          <div className="flex justify-between items-center mb-1">
-            <label className="text-sm font-medium">Target Band</label>
-            <span className="text-sm font-bold text-primary">{target}</span>
+          <div>
+            <h3 className="font-heading font-bold text-xl">Study Plan Generator</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">Personalized daily schedule based on your goals</p>
           </div>
-          <input type="range" min="5" max="9" step="0.5" value={target} onChange={(e) => setTarget(parseFloat(e.target.value))} className="w-full accent-primary h-2" />
         </div>
-      </div>
-      <div className="p-4 rounded-xl bg-muted space-y-2.5 text-sm">
-        <div className="font-semibold text-foreground mb-2">📋 Recommended Daily Plan</div>
-        {[
-          { label: "Reading Practice", min: Math.max(30, Math.round(120 / weeks * 2)) },
-          { label: "Writing Tasks", min: Math.max(20, Math.round(90 / weeks * 2)) },
-          { label: "Listening Drills", min: Math.max(20, Math.round(60 / weeks * 2)) },
-          { label: "Speaking Practice", min: Math.max(15, Math.round(45 / weeks * 2)) },
-          { label: "Vocabulary", min: Math.max(10, Math.round(30 / weeks * 2)) },
-        ].map((item) => (
-          <div key={item.label} className="flex justify-between items-center">
-            <span className="text-muted-foreground">{item.label}</span>
-            <span className="font-semibold text-primary">{item.min} min</span>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+          <div className="p-4 rounded-xl bg-muted/50 border border-border/50">
+            <div className="flex justify-between items-center mb-3">
+              <label className="text-sm font-semibold flex items-center gap-2"><Calendar className="w-3.5 h-3.5 text-primary" /> Weeks until exam</label>
+              <span className="px-2.5 py-1 rounded-lg bg-primary/10 text-primary text-sm font-bold">{weeks}w</span>
+            </div>
+            <input type="range" min="2" max="24" value={weeks} onChange={(e) => setWeeks(parseInt(e.target.value))} className="w-full accent-primary h-2 rounded-full" />
+            <div className="flex justify-between text-[10px] text-muted-foreground mt-1"><span>2w</span><span>12w</span><span>24w</span></div>
           </div>
-        ))}
+          <div className="p-4 rounded-xl bg-muted/50 border border-border/50">
+            <div className="flex justify-between items-center mb-3">
+              <label className="text-sm font-semibold flex items-center gap-2"><Target className="w-3.5 h-3.5 text-primary" /> Target Band</label>
+              <span className="px-2.5 py-1 rounded-lg bg-primary/10 text-primary text-sm font-bold">{target}</span>
+            </div>
+            <input type="range" min="5" max="9" step="0.5" value={target} onChange={(e) => setTarget(parseFloat(e.target.value))} className="w-full accent-primary h-2 rounded-full" />
+            <div className="flex justify-between text-[10px] text-muted-foreground mt-1"><span>5.0</span><span>7.0</span><span>9.0</span></div>
+          </div>
+        </div>
+
+        <div className="p-5 rounded-xl bg-muted/30 border border-border/50">
+          <div className="flex items-center justify-between mb-4">
+            <div className="text-sm font-bold text-foreground flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-primary" /> Daily Study Plan
+            </div>
+            <span className="text-xs text-muted-foreground font-medium">~{totalMin} min/day</span>
+          </div>
+          <div className="space-y-2.5">
+            {planItems.map((item) => (
+              <div key={item.label} className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-background to-muted/50 border border-border/30">
+                <div className={`w-9 h-9 rounded-lg bg-gradient-to-br ${item.color} flex items-center justify-center`}>
+                  <item.icon className="w-4 h-4 text-foreground/70" />
+                </div>
+                <span className="text-sm font-medium flex-1">{item.label}</span>
+                <div className="flex items-center gap-2">
+                  <div className="w-20 h-2 rounded-full bg-muted overflow-hidden">
+                    <div className="h-full rounded-full bg-primary/60" style={{ width: `${Math.min(100, (item.min / 60) * 100)}%` }} />
+                  </div>
+                  <span className="text-sm font-bold text-primary w-14 text-right">{item.min} min</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );
