@@ -113,6 +113,13 @@ const WritingTab = () => {
   const [timerOn, setTimerOn] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(40 * 60);
   const [timerRunning, setTimerRunning] = useState(false);
+  const [task1Image, setTask1Image] = useState<string | null>(null);
+  const [task1Text, setTask1Text] = useState("");
+  const [task1TimerOn, setTask1TimerOn] = useState(false);
+  const [task1TimerSeconds, setTask1TimerSeconds] = useState(20 * 60);
+  const [task1TimerRunning, setTask1TimerRunning] = useState(false);
+  const task1TimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const topics = writingTask2Topics;
