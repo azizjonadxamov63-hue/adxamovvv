@@ -4802,7 +4802,7 @@
             
             if (welcomeModalBg && welcomeStartBtn) {
                 // Check if this is the first visit
-                const hasSeenWelcome = localStorage.getItem('cdi_welcome_shown');
+                const hasSeenWelcome = true; // localStorage.getItem('cdi_welcome_shown');
                 
                 if (hasSeenWelcome) {
                     // Hide welcome modal immediately if already seen
