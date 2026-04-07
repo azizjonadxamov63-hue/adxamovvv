@@ -5,7 +5,7 @@ import { jsPDF } from "jspdf";
 import {
   Headphones, BookOpen, Pen, MessageCircle, Play, Pause, Square,
   ChevronRight, CheckCircle, Clock, Download, Mic, RotateCcw, ChevronDown,
-  ArrowLeft
+  ArrowLeft, ImageIcon, Upload
 } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 
@@ -22,6 +22,7 @@ const ListeningTab = () => {
   const tests = [
     { name: "Real Exam Listening 1", route: "/listening-test" },
     { name: "Real Exam Listening 2", route: "/listening-test-2" },
+    { name: "Real Exam Listening 3", route: "/listening-test-4" },
     { name: "Pre-Test Listening 3", route: "/listening-test-3" },
   ];
   return (
@@ -53,6 +54,7 @@ const ReadingTab = () => {
     { name: "Real Exam Reading Test 1", route: "/reading-test" },
     { name: "Real Exam Reading Test 2", route: "/reading-test-2" },
     { name: "Real Exam Reading 3", route: "/reading-test-3" },
+    { name: "Real Exam Reading 4", route: "/reading-test-4" },
   ];
   return (
     <div className="space-y-6">
@@ -111,6 +113,13 @@ const WritingTab = () => {
   const [timerOn, setTimerOn] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(40 * 60);
   const [timerRunning, setTimerRunning] = useState(false);
+  const [task1Image, setTask1Image] = useState<string | null>(null);
+  const [task1Text, setTask1Text] = useState("");
+  const [task1TimerOn, setTask1TimerOn] = useState(false);
+  const [task1TimerSeconds, setTask1TimerSeconds] = useState(20 * 60);
+  const [task1TimerRunning, setTask1TimerRunning] = useState(false);
+  const task1TimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const topics = writingTask2Topics;
@@ -290,14 +299,105 @@ const WritingTab = () => {
       </div>
 
       {writingSubTab === "task1" ? (
-        <div className="max-w-2xl mx-auto text-center py-12">
-          <div className="w-20 h-20 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6">
-            <Clock className="w-10 h-10 text-primary" />
+        <div className="space-y-4">
+          {/* Task 1 Timer */}
+          <div className="flex items-center justify-end gap-2">
+            {task1TimerOn && (
+              <div className="flex items-center gap-1.5 bg-muted px-3 py-1.5 rounded-lg">
+                <Clock className={`w-4 h-4 ${task1TimerSeconds <= 60 ? "text-destructive" : "text-primary"}`} />
+                <span className={`text-sm font-mono font-semibold ${task1TimerSeconds <= 60 ? "text-destructive" : ""}`}>{fmtTime(task1TimerSeconds)}</span>
+                <button onClick={() => {
+                  if (task1TimerRunning) {
+                    if (task1TimerRef.current) clearInterval(task1TimerRef.current);
+                    task1TimerRef.current = null;
+                    setTask1TimerRunning(false);
+                  } else {
+                    setTask1TimerRunning(true);
+                    task1TimerRef.current = setInterval(() => {
+                      setTask1TimerSeconds(p => { if (p <= 1) { if (task1TimerRef.current) clearInterval(task1TimerRef.current); task1TimerRef.current = null; setTask1TimerRunning(false); return 0; } return p - 1; });
+                    }, 1000);
+                  }
+                }} className="p-1 rounded hover:bg-background transition-colors">
+                  {task1TimerRunning ? <Pause className="w-3.5 h-3.5 text-muted-foreground" /> : <Play className="w-3.5 h-3.5 text-muted-foreground" />}
+                </button>
+                <button onClick={() => { if (task1TimerRef.current) clearInterval(task1TimerRef.current); task1TimerRef.current = null; setTask1TimerRunning(false); setTask1TimerSeconds(20 * 60); }} className="p-1 rounded hover:bg-background transition-colors">
+                  <RotateCcw className="w-3.5 h-3.5 text-muted-foreground" />
+                </button>
+              </div>
+            )}
+            <button onClick={() => { setTask1TimerOn(!task1TimerOn); if (task1TimerOn) { if (task1TimerRef.current) clearInterval(task1TimerRef.current); task1TimerRef.current = null; setTask1TimerRunning(false); setTask1TimerSeconds(20 * 60); } }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${task1TimerOn ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+            >
+              <Clock className="w-3.5 h-3.5 inline mr-1" /> 20 min Timer
+            </button>
           </div>
-          <h3 className="font-heading font-semibold text-2xl mb-3">Coming Soon</h3>
-          <p className="text-muted-foreground text-sm leading-relaxed max-w-md mx-auto">
-            Writing Task 1 with image-based questions (charts, graphs, maps, and diagrams) is currently being prepared. Stay tuned for updates!
-          </p>
+
+          {/* Split Screen */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 min-h-[500px]">
+            {/* Left: Image */}
+            <div className="rounded-2xl border border-border bg-card p-4 flex flex-col">
+              <h4 className="font-heading font-semibold text-sm mb-3 flex items-center gap-2">
+                <ImageIcon className="w-4 h-4 text-primary" /> Task Image
+              </h4>
+              <input type="file" ref={fileInputRef} accept="image/*" className="hidden" onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) { const url = URL.createObjectURL(file); setTask1Image(url); }
+              }} />
+              {task1Image ? (
+                <div className="flex-1 flex flex-col">
+                  <img src={task1Image} alt="Task 1" className="w-full max-h-[400px] object-contain rounded-xl border border-border" />
+                  <button onClick={() => { setTask1Image(null); if (fileInputRef.current) fileInputRef.current.value = ""; }}
+                    className="mt-3 text-xs text-destructive font-medium hover:underline self-center"
+                  >Remove image</button>
+                </div>
+              ) : (
+                <div onClick={() => fileInputRef.current?.click()}
+                  className="flex-1 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border hover:border-primary/40 cursor-pointer transition-colors bg-muted/30"
+                >
+                  <Upload className="w-10 h-10 text-muted-foreground mb-3" />
+                  <p className="text-sm font-medium text-muted-foreground">Click to upload chart, graph, or diagram</p>
+                  <p className="text-xs text-muted-foreground mt-1">PNG, JPG up to 10MB</p>
+                </div>
+              )}
+            </div>
+
+            {/* Right: Writing Area */}
+            <div className="rounded-2xl border border-border bg-card p-4 flex flex-col">
+              <h4 className="font-heading font-semibold text-sm mb-3 flex items-center gap-2">
+                <Pen className="w-4 h-4 text-primary" /> Your Response
+              </h4>
+              <p className="text-xs text-muted-foreground mb-3">Summarise the information by selecting and reporting the main features. Write at least 150 words.</p>
+              <textarea
+                rows={16}
+                value={task1Text}
+                onChange={(e) => setTask1Text(e.target.value)}
+                placeholder="Start writing your Task 1 response here..."
+                className="flex-1 w-full px-4 py-3 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
+              />
+              <div className="flex items-center justify-between mt-3">
+                <span className={`text-sm font-medium ${task1Text.split(/\s+/).filter(Boolean).length >= 150 ? "text-primary" : "text-muted-foreground"}`}>
+                  Words: {task1Text.split(/\s+/).filter(Boolean).length} / 150
+                </span>
+                <button onClick={() => {
+                  if (!task1Text.trim()) return;
+                  const doc = new jsPDF();
+                  doc.setFontSize(16); doc.setFont("helvetica", "bold");
+                  doc.text("IELTS Writing Task 1", 105, 20, { align: "center" });
+                  doc.setFontSize(12); doc.setFont("helvetica", "normal"); doc.setTextColor(30);
+                  const lines = doc.splitTextToSize(task1Text, 170);
+                  doc.text(lines, 20, 36);
+                  const wc = task1Text.split(/\s+/).filter(Boolean).length;
+                  doc.setFontSize(9); doc.setTextColor(120);
+                  doc.text(`Word count: ${wc}`, 20, 285);
+                  doc.save("IELTS_Writing_Task1.pdf");
+                }} disabled={!task1Text.trim()}
+                  className="px-4 py-2 rounded-lg border border-border text-sm font-medium hover:bg-muted transition-colors inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  <Download className="w-4 h-4" /> Save PDF
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       ) : (
         <>
