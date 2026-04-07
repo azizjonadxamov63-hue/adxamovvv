@@ -7,11 +7,6 @@ import {
   ChevronRight, CheckCircle, Clock, Download, Mic, RotateCcw, ChevronDown,
   ArrowLeft, ImageIcon, Upload
 } from "lucide-react";
-import {
-  Headphones, BookOpen, Pen, MessageCircle, Play, Pause, Square,
-  ChevronRight, CheckCircle, Clock, Download, Mic, RotateCcw, ChevronDown,
-  ArrowLeft
-} from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 
 const tabs = [
