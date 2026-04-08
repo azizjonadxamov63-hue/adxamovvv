@@ -1137,6 +1137,10 @@
             }
         }
 
+        /* Premium Modal Animation */
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
                 transform: scale(0.9);
             }
             to {
@@ -1472,6 +1476,9 @@
         }
 
         /* Hide scrollbar for premium modal content */
+        #premium-info-content::-webkit-scrollbar {
+            display: none;
+        }
     </style>
 </head>
 <body>
@@ -1481,7 +1488,7 @@
             <div class="test-info">
                 Test taker ID<br>
                 <div style="font-size: 10px; color: white; margin-top: 2px;">
-                    All rights reserved by Adxamov Aziz
+                    All rights reserved by Aziz Adxamov©
                 </div>
                 <div class="audio-controls" id="audioStatus">
                     🔊 Audio is paused
@@ -1501,7 +1508,7 @@
                 
                 <!-- Enhanced Audio Player -->
                 <audio id="audioPlayer" preload="auto" controls playsinline webkit-playsinline crossorigin="anonymous" style="width: 400px; height: 30px; background: rgba(255,255,255,0.9); border-radius: 15px; outline: none;">
-                    <source src="https://pub-a3ed3eec4ae344b4917067de0a9376f1.r2.dev/Authentic%20Listening%20Mock%203%20%40adxamovv7.mp3" type="audio/mpeg">
+                    <source src="https://pub-a3ed3eec4ae344b4917067de0a9376f1.r2.dev/Authentic%20Listening%20Mock%203%20%40shohrukhposts.mp3" type="audio/mpeg">
                     Your browser does not support the audio element.
                 </audio>
                 
@@ -1675,6 +1682,56 @@
             <p style="font-size: 9px; color: #666; margin-top: 15px;">© CDI Platform by @adxamovv7</p>
         </div>
     </div>
+
+
+    <div class="main-container">
+        <div class="content-area" style="position: relative;">
+
+            
+            
+            <div class="part-header">
+                <div class="part-title" id="partTitle">Section 1</div>
+                <div class="part-instruction" id="partInstruction">Listen and answer questions 1-10.</div>
+            </div>
+            
+            <!-- Highlighting Instruction Reminder (CDI style) -->
+            <div style="
+                text-align: right;
+                margin-bottom: 15px;
+                padding-right: 5px;
+            ">
+                <span style="
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    color: #555;
+                    font-size: 13px;
+                    background: #e3f2fd;
+                    padding: 8px 15px;
+                    border-radius: 20px;
+                ">
+                    <svg style="width: 16px; height: 16px; stroke: #555; fill: none;" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" stroke-width="2"/>
+                        <path d="M12 16v-4M12 8h.01" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    Select text to highlight, tap to clear
+                </span>
+            </div>
+
+            <div class="questions-section">
+                <div class="questions-title" id="questionsTitle">Questions 1-10</div>
+                <div class="question-instruction">Complete the notes below.<br><br>Write <strong>ONE WORD AND/OR A NUMBER</strong> for each answer.</div>
+
+                <div class="question-content" id="questionContent">
+                    <!-- Part 1 Content -->
+                    <div class="part-content" id="part1" style="display: block;">
+                        <div style="border: 2px solid #333; padding: 20px; margin: 0 auto 20px auto; background: white; width: min(820px, 100%);">
+                            <div style="font-weight: bold; margin-bottom: 10px; text-align: center;">Second-hand Cars</div>
+
+                            <div style="margin-bottom: 12px;">
+                                <div style="font-weight: bold;">Example</div>
+                                <div style="margin-top: 4px;">Maximum price: <span style="text-decoration: underline; font-weight: bold;">$4300</span></div>
+                            </div>
 
                             <div style="font-weight: bold; text-decoration: underline; margin: 10px 0 8px;">Cars Available</div>
 
@@ -4475,6 +4532,84 @@
             // Initial styling update
             setTimeout(updateQuestionNumberStyling, 500);
         });
+
+        // Premium Modal logic with video intro and fullscreen/shrink effect
+        (function() {
+            const premiumBtn = document.getElementById('premium-btn');
+            const premiumModalBg = document.getElementById('premium-modal-bg');
+            const closePremiumModal = document.getElementById('close-premium-modal');
+            const premiumVideo = document.getElementById('premium-intro-video');
+            const premiumVideoContainer = document.getElementById('premium-video-container');
+            const premiumInfoContent = document.getElementById('premium-info-content');
+            let shrinkTimeout;
+            
+            if (premiumBtn && premiumModalBg && closePremiumModal && premiumVideo && premiumVideoContainer) {
+                premiumBtn.addEventListener('click', function() {
+                    premiumModalBg.style.display = 'flex';
+                    premiumVideoContainer.style.display = 'flex';
+                    premiumVideo.style.maxWidth = '100%';
+                    premiumVideo.style.height = '60vh';
+                    premiumVideo.style.width = '100%';
+                    premiumVideoContainer.style.background = 'black';
+                    premiumVideo.currentTime = 0;
+                    premiumVideo.play();
+                    closePremiumModal.style.display = 'none';
+                    if (premiumInfoContent) {
+                        premiumInfoContent.style.opacity = '0';
+                        premiumInfoContent.style.pointerEvents = 'none';
+                    }
+                    // Go fullscreen
+                    if (premiumVideo.requestFullscreen) {
+                        premiumVideo.requestFullscreen();
+                    } else if (premiumVideo.webkitRequestFullscreen) {
+                        premiumVideo.webkitRequestFullscreen();
+                    } else if (premiumVideo.msRequestFullscreen) {
+                        premiumVideo.msRequestFullscreen();
+                    }
+                    // Shrink after 7 seconds
+                    clearTimeout(shrinkTimeout);
+                    shrinkTimeout = setTimeout(function() {
+                        // Exit fullscreen
+                        if (document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement) {
+                            if (document.exitFullscreen) {
+                                document.exitFullscreen();
+                            } else if (document.webkitExitFullscreen) {
+                                document.webkitExitFullscreen();
+                            } else if (document.msExitFullscreen) {
+                                document.msExitFullscreen();
+                            }
+                        }
+                        premiumVideo.style.maxWidth = '320px';
+                        premiumVideo.style.height = '';
+                        premiumVideo.style.width = '';
+                        premiumVideoContainer.style.background = '';
+                        premiumVideoContainer.style.justifyContent = 'center';
+                        premiumVideoContainer.style.alignItems = 'center';
+                        // Show info content
+                        premiumInfoContent.style.opacity = '1';
+                        premiumInfoContent.style.pointerEvents = 'auto';
+                        closePremiumModal.style.display = 'block';
+                    }, 7000);
+                });
+                
+                closePremiumModal.addEventListener('click', function() {
+                    premiumModalBg.style.display = 'none';
+                    premiumVideo.pause();
+                    premiumVideoContainer.style.display = 'none';
+                    clearTimeout(shrinkTimeout);
+                });
+                
+                premiumModalBg.addEventListener('click', function(e) {
+                    if (e.target === premiumModalBg) {
+                        premiumModalBg.style.display = 'none';
+                        premiumVideo.pause();
+                        premiumVideoContainer.style.display = 'none';
+                        clearTimeout(shrinkTimeout);
+                    }
+                });
+            }
+        })();
+
         // Cursor Lightning Effect for Logo
         (function() {
             const logoContainer = document.querySelector('.logo-container');
@@ -4610,7 +4745,7 @@
             
             if (welcomeModalBg && welcomeStartBtn) {
                 // Check if this is the first visit
-                const hasSeenWelcome = true; // localStorage.getItem('cdi_welcome_shown');
+                const hasSeenWelcome = localStorage.getItem('cdi_welcome_shown');
                 
                 if (hasSeenWelcome) {
                     // Hide welcome modal immediately if already seen
