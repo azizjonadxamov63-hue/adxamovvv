@@ -1137,10 +1137,6 @@
             }
         }
 
-        /* Premium Modal Animation */
-        @keyframes fadeInScale {
-            from {
-                opacity: 0;
                 transform: scale(0.9);
             }
             to {
@@ -1476,9 +1472,6 @@
         }
 
         /* Hide scrollbar for premium modal content */
-        #premium-info-content::-webkit-scrollbar {
-            display: none;
-        }
     </style>
 </head>
 <body>
@@ -4482,84 +4475,6 @@
             // Initial styling update
             setTimeout(updateQuestionNumberStyling, 500);
         });
-
-        // Premium Modal logic with video intro and fullscreen/shrink effect
-        (function() {
-            const premiumBtn = document.getElementById('premium-btn');
-            const premiumModalBg = document.getElementById('premium-modal-bg');
-            const closePremiumModal = document.getElementById('close-premium-modal');
-            const premiumVideo = document.getElementById('premium-intro-video');
-            const premiumVideoContainer = document.getElementById('premium-video-container');
-            const premiumInfoContent = document.getElementById('premium-info-content');
-            let shrinkTimeout;
-            
-            if (premiumBtn && premiumModalBg && closePremiumModal && premiumVideo && premiumVideoContainer) {
-                premiumBtn.addEventListener('click', function() {
-                    premiumModalBg.style.display = 'flex';
-                    premiumVideoContainer.style.display = 'flex';
-                    premiumVideo.style.maxWidth = '100%';
-                    premiumVideo.style.height = '60vh';
-                    premiumVideo.style.width = '100%';
-                    premiumVideoContainer.style.background = 'black';
-                    premiumVideo.currentTime = 0;
-                    premiumVideo.play();
-                    closePremiumModal.style.display = 'none';
-                    if (premiumInfoContent) {
-                        premiumInfoContent.style.opacity = '0';
-                        premiumInfoContent.style.pointerEvents = 'none';
-                    }
-                    // Go fullscreen
-                    if (premiumVideo.requestFullscreen) {
-                        premiumVideo.requestFullscreen();
-                    } else if (premiumVideo.webkitRequestFullscreen) {
-                        premiumVideo.webkitRequestFullscreen();
-                    } else if (premiumVideo.msRequestFullscreen) {
-                        premiumVideo.msRequestFullscreen();
-                    }
-                    // Shrink after 7 seconds
-                    clearTimeout(shrinkTimeout);
-                    shrinkTimeout = setTimeout(function() {
-                        // Exit fullscreen
-                        if (document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement) {
-                            if (document.exitFullscreen) {
-                                document.exitFullscreen();
-                            } else if (document.webkitExitFullscreen) {
-                                document.webkitExitFullscreen();
-                            } else if (document.msExitFullscreen) {
-                                document.msExitFullscreen();
-                            }
-                        }
-                        premiumVideo.style.maxWidth = '320px';
-                        premiumVideo.style.height = '';
-                        premiumVideo.style.width = '';
-                        premiumVideoContainer.style.background = '';
-                        premiumVideoContainer.style.justifyContent = 'center';
-                        premiumVideoContainer.style.alignItems = 'center';
-                        // Show info content
-                        premiumInfoContent.style.opacity = '1';
-                        premiumInfoContent.style.pointerEvents = 'auto';
-                        closePremiumModal.style.display = 'block';
-                    }, 7000);
-                });
-                
-                closePremiumModal.addEventListener('click', function() {
-                    premiumModalBg.style.display = 'none';
-                    premiumVideo.pause();
-                    premiumVideoContainer.style.display = 'none';
-                    clearTimeout(shrinkTimeout);
-                });
-                
-                premiumModalBg.addEventListener('click', function(e) {
-                    if (e.target === premiumModalBg) {
-                        premiumModalBg.style.display = 'none';
-                        premiumVideo.pause();
-                        premiumVideoContainer.style.display = 'none';
-                        clearTimeout(shrinkTimeout);
-                    }
-                });
-            }
-        })();
-
         // Cursor Lightning Effect for Logo
         (function() {
             const logoContainer = document.querySelector('.logo-container');
