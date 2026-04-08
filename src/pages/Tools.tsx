@@ -352,49 +352,275 @@ const VocabularyBuilder = () => {
 };
 
 /* ───── Band Score Helper ───── */
-const bandDescriptors = [
-  { band: 9, label: "Expert", desc: "Full operational command with complete accuracy and fluency." },
-  { band: 8, label: "Very Good", desc: "Fully operational command with occasional inaccuracies." },
-  { band: 7, label: "Good", desc: "Operational command with occasional inaccuracies and misunderstandings." },
-  { band: 6, label: "Competent", desc: "Generally effective command despite some inaccuracies." },
-  { band: 5, label: "Modest", desc: "Partial command, coping with overall meaning in most situations." },
-];
+const bandData: Record<number, {
+  label: string; desc: string;
+  tips: string[];
+  examples: { before: string; after: string; why: string }[];
+  mistakes: { mistake: string; fix: string }[];
+  strategies: string[];
+}> = {
+  5: {
+    label: "Modest", desc: "Partial command of the language. You cope with overall meaning in most situations but make frequent errors.",
+    tips: [
+      "Focus on mastering basic tenses — present simple, past simple, present perfect",
+      "Learn 10 new academic words every day with example sentences",
+      "Practice writing simple, clear paragraphs with a topic sentence + 2 supporting sentences",
+      "Record yourself speaking for 1 minute daily and listen back for errors",
+    ],
+    examples: [
+      { before: "The graph show that people is more using internet.", after: "The graph shows that internet usage has increased significantly.", why: "Subject-verb agreement ('graph shows') and natural collocation ('internet usage')." },
+      { before: "I think education is important because it is good.", after: "I believe education is essential because it equips individuals with critical thinking skills.", why: "Replace vague words ('good') with specific reasons and stronger vocabulary." },
+    ],
+    mistakes: [
+      { mistake: "Using 'very' too much: 'very big', 'very important'", fix: "Use stronger adjectives: 'enormous', 'crucial', 'vital', 'significant'." },
+      { mistake: "No paragraphing — writing one long block of text", fix: "Start a new paragraph for each new main idea. Use: Introduction → Body 1 → Body 2 → Conclusion." },
+      { mistake: "Mixing up tenses randomly within sentences", fix: "Decide the time frame first. If describing a graph trend, stick to past simple for past data, present perfect for 'up to now'." },
+    ],
+    strategies: [
+      "Step 1: Read the question twice — underline key words",
+      "Step 2: Plan for 3–5 minutes before writing (bullet-point your ideas)",
+      "Step 3: Write short, clear sentences — avoid overly complex grammar you can't control",
+      "Step 4: Leave 3 minutes to check for basic errors (spelling, articles, verb forms)",
+      "Speaking: Pause briefly before answering to organize your thoughts — silence is better than 'um um um'",
+    ],
+  },
+  6: {
+    label: "Competent", desc: "Generally effective command. You communicate fairly well but with noticeable errors in complex language.",
+    tips: [
+      "Start using complex sentences: 'Although...', 'Despite the fact that...', 'Not only... but also...'",
+      "Learn topic-specific collocations: 'pose a threat', 'raise awareness', 'bridge the gap'",
+      "Practice cohesion: use linking words naturally, not mechanically",
+      "Work on pronunciation — focus on word stress and sentence rhythm, not just individual sounds",
+    ],
+    examples: [
+      { before: "Firstly, education is important. Secondly, it helps people. Thirdly, it is good for the economy.", after: "Education plays a pivotal role in personal development. Furthermore, it contributes significantly to economic growth by producing a skilled workforce.", why: "Avoid mechanical listing. Develop ideas with explanations and use varied connectors." },
+      { before: "The chart shows that the number of students increased. It went up a lot.", after: "The number of students rose sharply from 2,000 in 2010 to 5,500 in 2020, representing a nearly threefold increase.", why: "Add specific data, use precise verbs ('rose sharply'), and quantify changes." },
+    ],
+    mistakes: [
+      { mistake: "Overusing 'In my opinion' and 'I think' in every sentence", fix: "Vary your expressions: 'From my perspective', 'It could be argued that', 'Evidence suggests that'." },
+      { mistake: "Using memorized phrases unnaturally: 'In this day and age'", fix: "Use simpler, natural phrasing: 'Currently', 'In recent years', 'Nowadays'." },
+      { mistake: "Under-developing ideas — stating a point but never explaining WHY", fix: "Use the PEE structure: Point → Explain → Example. Every main idea needs support." },
+    ],
+    strategies: [
+      "Step 1: Analyze the task — is it an opinion essay, discussion, or problem-solution?",
+      "Step 2: Brainstorm 2–3 strong ideas (not 5 weak ones)",
+      "Step 3: For each idea, ask yourself 'Why?' and 'For example?' before writing",
+      "Step 4: Vary your sentence lengths — mix short punchy sentences with longer complex ones",
+      "Speaking: Extend answers naturally — give a reason, then an example from your experience",
+    ],
+  },
+  7: {
+    label: "Good", desc: "Operational command with occasional inaccuracies. You handle complex language well but may have difficulty with unfamiliar situations.",
+    tips: [
+      "Master less common vocabulary: 'exacerbate', 'mitigate', 'unprecedented', 'ubiquitous'",
+      "Use a mix of simple, compound, and complex sentences with high accuracy",
+      "Work on coherence at paragraph level — each paragraph should have a clear central theme",
+      "In speaking, develop the skill of self-correction without losing fluency",
+    ],
+    examples: [
+      { before: "Many people think technology is bad for children because they spend too much time on screens.", after: "There is a growing concern that excessive screen time may hinder children's cognitive development, as it often replaces activities that foster creativity and physical well-being.", why: "Use nominalisation ('growing concern'), hedging ('may hinder'), and develop the reasoning chain." },
+      { before: "The percentage of people using public transport decreased.", after: "The proportion of commuters opting for public transport witnessed a gradual decline, falling from 45% to 28% over the decade.", why: "Use precise vocabulary ('proportion', 'commuters', 'gradual decline') and include specific data." },
+    ],
+    mistakes: [
+      { mistake: "Using 'which' and 'that' incorrectly in relative clauses", fix: "'That' for defining clauses (no comma): 'The policy that was introduced...'. 'Which' for non-defining (with comma): 'The policy, which was controversial, ...'." },
+      { mistake: "Inconsistent register — mixing informal and formal language", fix: "Avoid contractions (don't → do not), slang, and overly casual phrases in academic writing." },
+      { mistake: "Weak conclusions that just repeat the introduction", fix: "Summarize your key arguments AND add a final thought, prediction, or recommendation." },
+    ],
+    strategies: [
+      "Step 1: Spend 5 minutes planning — write a thesis statement before your essay",
+      "Step 2: Each body paragraph: topic sentence → explanation → specific example → link back to thesis",
+      "Step 3: Use referencing (this, such, the former) to avoid repetition",
+      "Step 4: Proofread specifically for articles (a/an/the) — this is where Band 7 writers lose marks",
+      "Speaking: Use discourse markers naturally — 'That's an interesting question', 'I suppose...', 'Having said that...'",
+    ],
+  },
+  8: {
+    label: "Very Good", desc: "Fully operational command with only occasional unsystematic inaccuracies. You handle complex arguments skillfully.",
+    tips: [
+      "Achieve near-perfect grammar — errors should be rare and minor",
+      "Use idiomatic expressions naturally: 'a double-edged sword', 'the crux of the matter'",
+      "Develop sophisticated argumentation: concession + counter-argument patterns",
+      "In speaking, maintain fluency even on abstract or unfamiliar topics",
+    ],
+    examples: [
+      { before: "Some people argue that governments should invest in renewable energy. I agree with this view.", after: "While the initial capital required for renewable energy infrastructure is substantial, the long-term environmental and economic dividends far outweigh these costs. Governments that fail to invest now risk being locked into fossil fuel dependency.", why: "Show nuance with concession ('While...'), use sophisticated vocabulary ('dividends', 'infrastructure'), and add a forward-looking argument." },
+      { before: "In conclusion, I think both sides have valid points.", after: "In light of the evidence presented, it is clear that a balanced approach — one that acknowledges economic constraints while prioritising environmental sustainability — offers the most pragmatic path forward.", why: "Band 8 conclusions synthesize, not just summarize. Use conditional phrasing and demonstrate critical thinking." },
+    ],
+    mistakes: [
+      { mistake: "Occasional article errors with abstract nouns: 'the education is important'", fix: "Abstract/uncountable nouns in general statements take no article: 'Education is important.' Use 'the' only for specific references: 'The education system in Japan...'" },
+      { mistake: "Slightly unnatural collocations: 'do a significant impact'", fix: "Learn verb-noun collocations: 'have/make an impact', 'pose a challenge', 'draw a conclusion', 'raise a concern'." },
+      { mistake: "Losing coherence in Part 3 speaking when ideas get complex", fix: "Use a framework: state your position → give a reason → add a specific example → conclude briefly." },
+    ],
+    strategies: [
+      "Step 1: Master essay planning in under 4 minutes — thesis + 2 main ideas with examples",
+      "Step 2: Use hedging language strategically: 'tend to', 'arguably', 'it is widely acknowledged'",
+      "Step 3: Include a concession paragraph: 'Admittedly, ... However, ...'",
+      "Step 4: Aim for error-free writing — at this level, even small mistakes cost marks",
+      "Speaking: Practice discussing abstract topics (justice, progress, morality) with specific examples from different countries or fields",
+    ],
+  },
+  9: {
+    label: "Expert", desc: "Full operational command with complete accuracy, appropriateness, and fluency. You demonstrate complete understanding.",
+    tips: [
+      "Maintain flawless accuracy even in highly complex and abstract discussions",
+      "Use language with full flexibility — switch between formal, semi-formal, and nuanced tones effortlessly",
+      "Demonstrate complete naturalness — your writing and speech should sound like an educated native speaker",
+      "Handle any topic with precision, depth, and sophistication",
+    ],
+    examples: [
+      { before: "Technology has both advantages and disadvantages for society.", after: "The relationship between technological advancement and societal well-being is inherently paradoxical: the very innovations that streamline productivity and democratise information also engender unprecedented challenges to privacy, mental health, and equitable access.", why: "Band 9 writing shows intellectual depth, uses nominalisation ('advancement', 'well-being'), and presents complex ideas in a single, flawless sentence." },
+      { before: "To solve this problem, governments should take action.", after: "Addressing this multifaceted issue demands a coordinated, multi-stakeholder approach — one in which governmental policy, corporate accountability, and grassroots advocacy converge to produce systemic change.", why: "Demonstrate breadth of vocabulary, precise word choice, and an ability to propose nuanced solutions." },
+    ],
+    mistakes: [
+      { mistake: "Even at Band 9, watch for occasional awkward phrasing in time-pressured conditions", fix: "Practice writing full essays within 40 minutes weekly. Speed and accuracy must coexist." },
+      { mistake: "Overthinking simple questions in speaking Part 1", fix: "Keep Part 1 answers natural and conversational (2–3 sentences). Save complex language for Parts 2 and 3." },
+      { mistake: "Using overly complex language where simple language is more effective", fix: "Band 9 isn't about using the hardest words — it's about using the RIGHT words. Precision > complexity." },
+    ],
+    strategies: [
+      "Step 1: Read high-quality English daily — The Economist, academic journals, quality journalism",
+      "Step 2: Practice writing on unfamiliar topics without preparation to build adaptability",
+      "Step 3: Record 5-minute monologues on abstract topics — review for any hesitation or inaccuracy",
+      "Step 4: Get feedback from an experienced examiner — at this level, self-study alone is insufficient",
+      "Mindset: Focus on consistency. Band 9 isn't a single perfect answer — it's performing at this level across ALL four skills.",
+    ],
+  },
+};
 
 const BandScoreHelper = () => {
   const [selectedBand, setSelectedBand] = useState(7);
-  const current = bandDescriptors.find(b => b.band === selectedBand)!;
-  const tips: Record<number, string[]> = {
-    9: ["Maintain accuracy across all topics", "Use idiomatic language naturally", "Demonstrate complete flexibility"],
-    8: ["Reduce minor errors in complex structures", "Expand topic-specific vocabulary", "Improve coherence in longer responses"],
-    7: ["Work on less common vocabulary", "Practice complex sentence structures", "Develop ideas more fully in writing"],
-    6: ["Focus on grammar accuracy", "Learn collocations and phrases", "Practice organizing ideas clearly"],
-    5: ["Build core vocabulary", "Study basic grammar rules", "Practice everyday communication"],
-  };
+  const [openSection, setOpenSection] = useState<string>("tips");
+  const current = bandData[selectedBand];
+
+  const sections = [
+    { key: "tips", label: "Improvement Tips", icon: TrendingUp },
+    { key: "examples", label: "Before → After Examples", icon: Lightbulb },
+    { key: "mistakes", label: "Common Mistakes & Fixes", icon: Target },
+    { key: "strategies", label: "Step-by-Step Strategies", icon: Zap },
+  ];
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className="max-w-3xl mx-auto space-y-6">
+      {/* Band selector */}
       <div className="flex gap-3 justify-center">
-        {bandDescriptors.map((b) => (
-          <button key={b.band} onClick={() => setSelectedBand(b.band)}
-            className={`w-12 h-12 rounded-2xl text-sm font-bold transition-all duration-200 ${selectedBand === b.band ? "bg-primary text-primary-foreground scale-110 shadow-lg" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
-          >{b.band}</button>
+        {[5, 6, 7, 8, 9].map((b) => (
+          <button key={b} onClick={() => { setSelectedBand(b); setOpenSection("tips"); }}
+            className={`w-14 h-14 rounded-2xl text-base font-bold transition-all duration-200 ${selectedBand === b ? "bg-primary text-primary-foreground scale-110 shadow-lg" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+          >{b}</button>
         ))}
       </div>
+
+      {/* Band overview */}
       <div className="p-6 rounded-2xl bg-card border border-border shadow-sm text-center">
-        <div className="text-4xl font-heading font-black text-primary mb-2">Band {current.band}</div>
+        <div className="text-4xl font-heading font-black text-primary mb-2">Band {selectedBand}</div>
         <div className="text-base font-bold mb-1">{current.label} User</div>
-        <p className="text-sm text-muted-foreground">{current.desc}</p>
+        <p className="text-sm text-muted-foreground leading-relaxed">{current.desc}</p>
+        {selectedBand < 9 && (
+          <p className="text-xs text-primary font-semibold mt-3 flex items-center justify-center gap-1">
+            <ArrowRight className="w-3.5 h-3.5" /> See below for how to reach Band {selectedBand + 1}
+          </p>
+        )}
       </div>
-      <div className="p-5 rounded-2xl bg-muted/50 border border-border">
-        <div className="text-xs font-bold uppercase tracking-wider text-primary mb-3">Tips to reach Band {current.band}</div>
-        <ul className="space-y-2">
-          {tips[selectedBand]?.map((tip, i) => (
-            <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
-              <Zap className="w-4 h-4 text-primary mt-0.5 shrink-0" /> {tip}
-            </li>
-          ))}
-        </ul>
+
+      {/* Section tabs */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {sections.map(s => (
+          <button key={s.key} onClick={() => setOpenSection(s.key)}
+            className={`px-3 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${openSection === s.key ? "bg-primary text-primary-foreground shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+          >
+            <s.icon className="w-3.5 h-3.5" /> {s.label}
+          </button>
+        ))}
       </div>
+
+      {/* Tips */}
+      <AnimatePresence mode="wait">
+        {openSection === "tips" && (
+          <motion.div key="tips" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
+            className="p-5 rounded-2xl bg-muted/50 border border-border space-y-2.5"
+          >
+            <div className="text-xs font-bold uppercase tracking-wider text-primary mb-3">
+              {selectedBand < 9 ? `How to move from Band ${selectedBand} → ${selectedBand + 1}` : "Maintaining Band 9 Excellence"}
+            </div>
+            {current.tips.map((tip, i) => (
+              <div key={i} className="flex items-start gap-3 p-3 rounded-xl bg-background/60 border border-border/30">
+                <span className="w-6 h-6 rounded-lg bg-primary/10 flex items-center justify-center text-xs font-bold text-primary shrink-0">{i + 1}</span>
+                <p className="text-sm leading-relaxed">{tip}</p>
+              </div>
+            ))}
+          </motion.div>
+        )}
+
+        {/* Examples */}
+        {openSection === "examples" && (
+          <motion.div key="examples" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
+            className="space-y-4"
+          >
+            {current.examples.map((ex, i) => (
+              <div key={i} className="p-5 rounded-2xl bg-card border border-border shadow-sm space-y-3">
+                <div className="p-3 rounded-xl bg-destructive/5 border border-destructive/15">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-destructive mb-1.5 flex items-center gap-1"><X className="w-3 h-3" /> Before (Band {selectedBand})</div>
+                  <p className="text-sm italic text-muted-foreground">"{ex.before}"</p>
+                </div>
+                <div className="p-3 rounded-xl bg-primary/5 border border-primary/15">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-primary mb-1.5 flex items-center gap-1"><Check className="w-3 h-3" /> After (Band {selectedBand < 9 ? selectedBand + 1 : 9}+)</div>
+                  <p className="text-sm font-medium">"{ex.after}"</p>
+                </div>
+                <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/15">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-amber-600 mb-1 flex items-center gap-1"><Lightbulb className="w-3 h-3" /> Why it's better</div>
+                  <p className="text-sm text-muted-foreground">{ex.why}</p>
+                </div>
+              </div>
+            ))}
+          </motion.div>
+        )}
+
+        {/* Mistakes */}
+        {openSection === "mistakes" && (
+          <motion.div key="mistakes" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
+            className="space-y-3"
+          >
+            {current.mistakes.map((m, i) => (
+              <div key={i} className="p-4 rounded-2xl bg-card border border-border shadow-sm">
+                <div className="flex items-start gap-3 mb-3">
+                  <div className="w-7 h-7 rounded-lg bg-destructive/10 flex items-center justify-center shrink-0">
+                    <X className="w-4 h-4 text-destructive" />
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-destructive mb-1">Common Mistake</div>
+                    <p className="text-sm">{m.mistake}</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 pl-10">
+                  <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                    <Check className="w-4 h-4 text-primary" />
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-primary mb-1">How to Fix</div>
+                    <p className="text-sm text-muted-foreground">{m.fix}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </motion.div>
+        )}
+
+        {/* Strategies */}
+        {openSection === "strategies" && (
+          <motion.div key="strategies" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
+            className="p-5 rounded-2xl bg-muted/50 border border-border space-y-2"
+          >
+            <div className="text-xs font-bold uppercase tracking-wider text-primary mb-3">Practical Action Plan</div>
+            {current.strategies.map((s, i) => (
+              <div key={i} className="flex items-start gap-3 p-3 rounded-xl bg-background/60 border border-border/30">
+                <div className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${i === current.strategies.length - 1 ? "bg-amber-500/15 text-amber-600" : "bg-primary/10 text-primary"}`}>
+                  {i === current.strategies.length - 1 ? "★" : i + 1}
+                </div>
+                <p className="text-sm leading-relaxed">{s}</p>
+              </div>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
