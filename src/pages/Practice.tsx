@@ -23,7 +23,7 @@ const ListeningTab = () => {
     { name: "Real Exam Listening 1", route: "/listening-test" },
     { name: "Real Exam Listening 2", route: "/listening-test-2" },
     { name: "Real Exam Listening 3", route: "/listening-test-4" },
-    { name: "Pre-Test Listening 3", route: "/listening-test-3" },
+    { name: "Pre-Test Listening 1", route: "/listening-test-3" },
   ];
   return (
     <div className="space-y-6">
@@ -926,7 +926,7 @@ const Practice = () => {
           <SectionHeading
             badge="Practice Materials"
             title="Your IELTS Exam Room"
-            subtitle="Practice all four skills with Cambridge-style materials in a focused, exam-like environment."
+            subtitle="Practice all four skills with Real-Exam materials in a focused, exam-like environment."
           />
 
           <div className="flex flex-wrap gap-2 mb-8 justify-center">
