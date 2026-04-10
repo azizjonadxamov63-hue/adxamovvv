@@ -23,6 +23,7 @@ const ListeningTab = () => {
     { name: "Real Exam Listening 1", route: "/listening-test" },
     { name: "Real Exam Listening 2", route: "/listening-test-2" },
     { name: "Real Exam Listening 3", route: "/listening-test-4" },
+    { name: "Real Exam Listening 4", route: "/listening-test-5" },
     { name: "Pre-Test Listening 1", route: "/listening-test-3" },
   ];
   return (
@@ -55,6 +56,7 @@ const ReadingTab = () => {
     { name: "Real Exam Reading Test 2", route: "/reading-test-2" },
     { name: "Real Exam Reading 3", route: "/reading-test-3" },
     { name: "Real Exam Reading 4", route: "/reading-test-4" },
+    { name: "Real Exam Reading 5", route: "/reading-test-5" },
   ];
   return (
     <div className="space-y-6">
@@ -107,6 +109,9 @@ const writingTask2Topics = [
 
 const WritingTab = () => {
   const [writingSubTab, setWritingSubTab] = useState<"task1" | "task2">("task2");
+  const [ownWritingMode, setOwnWritingMode] = useState(false);
+  const [ownTopic, setOwnTopic] = useState("");
+  const [ownTimerMinutes, setOwnTimerMinutes] = useState(40);
   const [showAllTopics, setShowAllTopics] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
   const [text, setText] = useState("");
@@ -220,6 +225,82 @@ const WritingTab = () => {
   };
 
   const currentTopic = topics.find(t => t.id === selectedTopic);
+
+  // Own Writing mode view
+  if (ownWritingMode && selectedTopic === "own") {
+    return (
+      <div className="space-y-6">
+        <button onClick={() => { setSelectedTopic(null); setOwnWritingMode(false); setText(""); setTimerOn(false); setTimerRunning(false); if (timerRef.current) clearInterval(timerRef.current); timerRef.current = null; }} className="text-sm text-primary font-medium hover:underline inline-flex items-center gap-1">
+          <ArrowLeft className="w-4 h-4" /> Back to topics
+        </button>
+        <div className="p-6 rounded-2xl border border-border bg-card">
+          <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+            <h3 className="font-heading font-semibold text-lg">Own Writing — Task 2</h3>
+            <div className="flex items-center gap-2">
+              {timerOn && (
+                <div className="flex items-center gap-1.5 bg-muted px-3 py-1.5 rounded-lg">
+                  <Clock className={`w-4 h-4 ${timerSeconds <= 60 ? "text-destructive" : "text-primary"}`} />
+                  <span className={`text-sm font-mono font-semibold ${timerSeconds <= 60 ? "text-destructive" : ""}`}>{fmtTime(timerSeconds)}</span>
+                  <button onClick={startPauseTimer} className="p-1 rounded hover:bg-background transition-colors">
+                    {timerRunning ? <Pause className="w-3.5 h-3.5 text-muted-foreground" /> : <Play className="w-3.5 h-3.5 text-muted-foreground" />}
+                  </button>
+                  <button onClick={resetTimer} className="p-1 rounded hover:bg-background transition-colors">
+                    <RotateCcw className="w-3.5 h-3.5 text-muted-foreground" />
+                  </button>
+                </div>
+              )}
+              <button onClick={toggleTimer}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${timerOn ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+              >
+                <Clock className="w-3.5 h-3.5 inline mr-1" />
+                {timerOn ? "Timer On" : "Timer Off"}
+              </button>
+            </div>
+          </div>
+
+          {ownTopic && (
+            <div className="p-4 rounded-xl bg-muted text-sm leading-relaxed mb-4">
+              <p className="font-medium mb-2">Your Topic:</p>
+              <p>{ownTopic}</p>
+              <p className="mt-2 text-xs text-muted-foreground">Write at least 250 words.</p>
+            </div>
+          )}
+
+          <textarea
+            rows={14}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Start writing your essay here..."
+            className="w-full px-4 py-3 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
+          />
+          <div className="flex items-center justify-between mt-3">
+            <span className="text-sm text-muted-foreground">Words: {text.split(/\s+/).filter(Boolean).length}</span>
+            <div className="flex gap-2">
+              <button onClick={() => {
+                if (!text.trim()) return;
+                const doc = new jsPDF();
+                doc.setFontSize(16); doc.setFont("helvetica", "bold");
+                doc.text("IELTS Writing Task 2 — Own Writing", 105, 20, { align: "center" });
+                if (ownTopic) { doc.setFontSize(10); doc.setFont("helvetica", "italic"); doc.setTextColor(100); const tl = doc.splitTextToSize(ownTopic, 170); doc.text(tl, 20, 32); }
+                doc.setDrawColor(200); doc.line(20, 44, 190, 44);
+                doc.setFontSize(12); doc.setFont("helvetica", "normal"); doc.setTextColor(30);
+                const lines = doc.splitTextToSize(text, 170); doc.text(lines, 20, 54);
+                const wc = text.split(/\s+/).filter(Boolean).length;
+                doc.setFontSize(9); doc.setTextColor(120);
+                doc.text(`Word count: ${wc}`, 20, 285);
+                doc.text(`Exported: ${new Date().toLocaleString()}`, 190, 285, { align: "right" });
+                doc.save("IELTS_Writing_OwnTopic.pdf");
+              }} disabled={!text.trim()}
+                className="px-4 py-2 rounded-lg border border-border text-sm font-medium hover:bg-muted transition-colors inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <Download className="w-4 h-4" /> Save as PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Writing area view
   if (selectedTopic && currentTopic) {
@@ -402,6 +483,60 @@ const WritingTab = () => {
       ) : (
         <>
           <h3 className="font-heading font-semibold text-lg text-center">Choose a Topic</h3>
+
+          {/* Own Writing Mode Card */}
+          <div className="max-w-2xl mx-auto">
+            <div className="p-5 rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 hover:border-primary/50 transition-colors">
+              <h4 className="font-heading font-semibold text-base mb-3 flex items-center gap-2">
+                <Pen className="w-4 h-4 text-primary" /> Own Writing Mode
+              </h4>
+              <p className="text-sm text-muted-foreground mb-4">Set your own topic and timer, then write freely.</p>
+              <div className="space-y-3">
+                <input
+                  type="text"
+                  value={ownTopic}
+                  onChange={(e) => setOwnTopic(e.target.value)}
+                  placeholder="Enter your own essay topic (optional)..."
+                  className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                />
+                <div className="flex items-center gap-3">
+                  <label className="text-sm text-muted-foreground whitespace-nowrap">Timer:</label>
+                  <select
+                    value={ownTimerMinutes}
+                    onChange={(e) => setOwnTimerMinutes(Number(e.target.value))}
+                    className="px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  >
+                    <option value={20}>20 minutes</option>
+                    <option value={30}>30 minutes</option>
+                    <option value={40}>40 minutes</option>
+                    <option value={50}>50 minutes</option>
+                    <option value={60}>60 minutes</option>
+                    <option value={90}>90 minutes</option>
+                  </select>
+                  <button onClick={() => {
+                    setSelectedTopic("own");
+                    setOwnWritingMode(true);
+                    setText("");
+                    setTimerOn(true);
+                    setTimerRunning(false);
+                    setTimerSeconds(ownTimerMinutes * 60);
+                    if (timerRef.current) clearInterval(timerRef.current);
+                    timerRef.current = null;
+                  }}
+                    className="px-6 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors inline-flex items-center gap-2 ml-auto"
+                  >
+                    <Play className="w-4 h-4" /> Start Writing
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative max-w-2xl mx-auto">
+            <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
+            <div className="relative flex justify-center"><span className="bg-background px-4 text-xs text-muted-foreground">or choose a preset topic</span></div>
+          </div>
+
           <div className="space-y-3 max-w-2xl mx-auto">
             {visibleTopics.map((topic, i) => (
               <motion.div key={topic.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
