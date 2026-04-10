@@ -483,6 +483,60 @@ const WritingTab = () => {
       ) : (
         <>
           <h3 className="font-heading font-semibold text-lg text-center">Choose a Topic</h3>
+
+          {/* Own Writing Mode Card */}
+          <div className="max-w-2xl mx-auto">
+            <div className="p-5 rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 hover:border-primary/50 transition-colors">
+              <h4 className="font-heading font-semibold text-base mb-3 flex items-center gap-2">
+                <Pen className="w-4 h-4 text-primary" /> Own Writing Mode
+              </h4>
+              <p className="text-sm text-muted-foreground mb-4">Set your own topic and timer, then write freely.</p>
+              <div className="space-y-3">
+                <input
+                  type="text"
+                  value={ownTopic}
+                  onChange={(e) => setOwnTopic(e.target.value)}
+                  placeholder="Enter your own essay topic (optional)..."
+                  className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                />
+                <div className="flex items-center gap-3">
+                  <label className="text-sm text-muted-foreground whitespace-nowrap">Timer:</label>
+                  <select
+                    value={ownTimerMinutes}
+                    onChange={(e) => setOwnTimerMinutes(Number(e.target.value))}
+                    className="px-3 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  >
+                    <option value={20}>20 minutes</option>
+                    <option value={30}>30 minutes</option>
+                    <option value={40}>40 minutes</option>
+                    <option value={50}>50 minutes</option>
+                    <option value={60}>60 minutes</option>
+                    <option value={90}>90 minutes</option>
+                  </select>
+                  <button onClick={() => {
+                    setSelectedTopic("own");
+                    setOwnWritingMode(true);
+                    setText("");
+                    setTimerOn(true);
+                    setTimerRunning(false);
+                    setTimerSeconds(ownTimerMinutes * 60);
+                    if (timerRef.current) clearInterval(timerRef.current);
+                    timerRef.current = null;
+                  }}
+                    className="px-6 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors inline-flex items-center gap-2 ml-auto"
+                  >
+                    <Play className="w-4 h-4" /> Start Writing
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative max-w-2xl mx-auto">
+            <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
+            <div className="relative flex justify-center"><span className="bg-background px-4 text-xs text-muted-foreground">or choose a preset topic</span></div>
+          </div>
+
           <div className="space-y-3 max-w-2xl mx-auto">
             {visibleTopics.map((topic, i) => (
               <motion.div key={topic.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
