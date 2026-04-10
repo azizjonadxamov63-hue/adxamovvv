@@ -226,6 +226,82 @@ const WritingTab = () => {
 
   const currentTopic = topics.find(t => t.id === selectedTopic);
 
+  // Own Writing mode view
+  if (ownWritingMode && selectedTopic === "own") {
+    return (
+      <div className="space-y-6">
+        <button onClick={() => { setSelectedTopic(null); setOwnWritingMode(false); setText(""); setTimerOn(false); setTimerRunning(false); if (timerRef.current) clearInterval(timerRef.current); timerRef.current = null; }} className="text-sm text-primary font-medium hover:underline inline-flex items-center gap-1">
+          <ArrowLeft className="w-4 h-4" /> Back to topics
+        </button>
+        <div className="p-6 rounded-2xl border border-border bg-card">
+          <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+            <h3 className="font-heading font-semibold text-lg">Own Writing — Task 2</h3>
+            <div className="flex items-center gap-2">
+              {timerOn && (
+                <div className="flex items-center gap-1.5 bg-muted px-3 py-1.5 rounded-lg">
+                  <Clock className={`w-4 h-4 ${timerSeconds <= 60 ? "text-destructive" : "text-primary"}`} />
+                  <span className={`text-sm font-mono font-semibold ${timerSeconds <= 60 ? "text-destructive" : ""}`}>{fmtTime(timerSeconds)}</span>
+                  <button onClick={startPauseTimer} className="p-1 rounded hover:bg-background transition-colors">
+                    {timerRunning ? <Pause className="w-3.5 h-3.5 text-muted-foreground" /> : <Play className="w-3.5 h-3.5 text-muted-foreground" />}
+                  </button>
+                  <button onClick={resetTimer} className="p-1 rounded hover:bg-background transition-colors">
+                    <RotateCcw className="w-3.5 h-3.5 text-muted-foreground" />
+                  </button>
+                </div>
+              )}
+              <button onClick={toggleTimer}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${timerOn ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+              >
+                <Clock className="w-3.5 h-3.5 inline mr-1" />
+                {timerOn ? "Timer On" : "Timer Off"}
+              </button>
+            </div>
+          </div>
+
+          {ownTopic && (
+            <div className="p-4 rounded-xl bg-muted text-sm leading-relaxed mb-4">
+              <p className="font-medium mb-2">Your Topic:</p>
+              <p>{ownTopic}</p>
+              <p className="mt-2 text-xs text-muted-foreground">Write at least 250 words.</p>
+            </div>
+          )}
+
+          <textarea
+            rows={14}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Start writing your essay here..."
+            className="w-full px-4 py-3 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
+          />
+          <div className="flex items-center justify-between mt-3">
+            <span className="text-sm text-muted-foreground">Words: {text.split(/\s+/).filter(Boolean).length}</span>
+            <div className="flex gap-2">
+              <button onClick={() => {
+                if (!text.trim()) return;
+                const doc = new jsPDF();
+                doc.setFontSize(16); doc.setFont("helvetica", "bold");
+                doc.text("IELTS Writing Task 2 — Own Writing", 105, 20, { align: "center" });
+                if (ownTopic) { doc.setFontSize(10); doc.setFont("helvetica", "italic"); doc.setTextColor(100); const tl = doc.splitTextToSize(ownTopic, 170); doc.text(tl, 20, 32); }
+                doc.setDrawColor(200); doc.line(20, 44, 190, 44);
+                doc.setFontSize(12); doc.setFont("helvetica", "normal"); doc.setTextColor(30);
+                const lines = doc.splitTextToSize(text, 170); doc.text(lines, 20, 54);
+                const wc = text.split(/\s+/).filter(Boolean).length;
+                doc.setFontSize(9); doc.setTextColor(120);
+                doc.text(`Word count: ${wc}`, 20, 285);
+                doc.text(`Exported: ${new Date().toLocaleString()}`, 190, 285, { align: "right" });
+                doc.save("IELTS_Writing_OwnTopic.pdf");
+              }} disabled={!text.trim()}
+                className="px-4 py-2 rounded-lg border border-border text-sm font-medium hover:bg-muted transition-colors inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <Download className="w-4 h-4" /> Save as PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // Writing area view
   if (selectedTopic && currentTopic) {
     return (
