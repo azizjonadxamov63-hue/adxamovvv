@@ -109,6 +109,9 @@ const writingTask2Topics = [
 
 const WritingTab = () => {
   const [writingSubTab, setWritingSubTab] = useState<"task1" | "task2">("task2");
+  const [ownWritingMode, setOwnWritingMode] = useState(false);
+  const [ownTopic, setOwnTopic] = useState("");
+  const [ownTimerMinutes, setOwnTimerMinutes] = useState(40);
   const [showAllTopics, setShowAllTopics] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
   const [text, setText] = useState("");
