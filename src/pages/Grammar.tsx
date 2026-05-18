@@ -15,6 +15,14 @@ const tenseTags: Record<string, string> = {
   g18: "Past Perfect",
   g19: "Future Continuous",
   g45: "Past Simple",
+  g51: "Present Simple",
+  g52: "Present Continuous",
+  g53: "Past Simple",
+  g54: "Future Simple",
+  g55: "Present Simple",
+  g56: "Present Perfect",
+  g57: "Past Continuous",
+  g58: "Future Continuous",
 };
 
 const Grammar = () => {
