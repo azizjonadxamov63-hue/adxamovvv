@@ -218,8 +218,8 @@ const Index = () => {
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              "Score Calculator", "Study Planner", "Vocabulary Builder", "Essay Generator",
-              "Practice Timer", "Band Estimator", "Progress Tracker", "Mock Test Checker"
+              "Study Planner", "Vocabulary Builder", "Essay Generator", "Mistake Analysis",
+              "Practice Timer", "Paraphrasing Practice", "Progress Tracker", "Mock Test Checker"
             ].map((tool, i) => (
               <motion.div
                 key={tool}

@@ -25,7 +25,6 @@ const Navbar = () => {
   ];
 
   const moreLinks = [
-    { label: t("nav.calculators"), path: "/calculators" },
     { label: t("nav.speaking_gen"), path: "/speaking-generator" },
     { label: t("nav.models"), path: "/model-answers" },
     { label: t("nav.leaderboard"), path: "/leaderboard" },

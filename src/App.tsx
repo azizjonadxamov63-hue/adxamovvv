@@ -22,7 +22,7 @@ import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import Vocabulary from "./pages/Vocabulary";
 import Grammar from "./pages/Grammar";
-import Calculators from "./pages/Calculators";
+
 import SpeakingGenerator from "./pages/SpeakingGenerator";
 import ModelAnswers from "./pages/ModelAnswers";
 import DailyChallenge from "./pages/DailyChallenge";
@@ -61,7 +61,7 @@ const AppLayout = () => {
         <Route path="/contact" element={<Contact />} />
         <Route path="/vocabulary" element={<Vocabulary />} />
         <Route path="/grammar" element={<Grammar />} />
-        <Route path="/calculators" element={<Calculators />} />
+        
         <Route path="/speaking-generator" element={<SpeakingGenerator />} />
         <Route path="/model-answers" element={<ModelAnswers />} />
         <Route path="/daily-challenge" element={<DailyChallenge />} />

@@ -52,7 +52,7 @@ const About = () => {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="flex justify-center"
             >
-              <div className="w-full max-w-md sm:max-w-lg aspect-square md:w-[28rem] md:h-[28rem] lg:w-[34rem] lg:h-[34rem] rounded-3xl overflow-hidden border-4 border-primary/20 shadow-2xl">
+              <div className="w-full max-w-xs sm:max-w-sm md:max-w-md aspect-square mx-auto rounded-3xl overflow-hidden border-4 border-primary/20 shadow-2xl">
                 <img 
                   src={adxamovPortrait} 
                   alt="Adxamov - IELTS Expert" 
