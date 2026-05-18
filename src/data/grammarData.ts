@@ -8,7 +8,7 @@ export interface GrammarQuestion {
   explanation: string;
 }
 
-export const grammarCategories = ["All", "Tenses", "Articles", "Prepositions", "Complex Sentences", "Subject-Verb Agreement", "Conditionals", "Passive Voice", "Relative Clauses", "Modal Verbs"];
+export const grammarCategories = ["All", "Tenses", "Articles", "Prepositions", "Complex Sentences", "Subject-Verb Agreement", "Conditionals", "Passive Voice", "Relative Clauses", "Modal Verbs", "Reported Speech"];
 
 export const grammarData: GrammarQuestion[] = [
   // Original 15

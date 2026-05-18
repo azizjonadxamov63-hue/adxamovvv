@@ -154,6 +154,12 @@ const paraphraseTasks = [
   { original: "Social media has changed the way people communicate.", acceptable: ["social networking platforms have transformed interpersonal communication", "the way people interact has been altered by social media", "communication patterns have shifted due to the rise of social media"] },
   { original: "Air pollution is a major problem in big cities.", acceptable: ["urban areas suffer significantly from contaminated air", "large cities face serious issues related to air quality", "pollution of the atmosphere poses a critical challenge in metropolitan areas"] },
   { original: "Reading books improves vocabulary.", acceptable: ["engaging with literature enhances one's lexical range", "book reading contributes to the expansion of vocabulary", "one's word knowledge can be enriched through reading"] },
+  { original: "Tourism brings money to local communities.", acceptable: ["the tourism industry generates significant income for local economies", "host communities receive substantial financial benefits from tourism", "local areas profit considerably from visiting tourists"] },
+  { original: "Online learning has become very popular.", acceptable: ["digital education has gained widespread acceptance", "e-learning has experienced a dramatic surge in popularity", "remote study has emerged as a mainstream form of education"] },
+  { original: "Working from home saves time and money.", acceptable: ["remote work offers considerable savings in both time and finances", "telecommuting reduces expenses and minimises wasted hours", "home-based employment cuts costs and conserves time"] },
+  { original: "Climate change affects every country in the world.", acceptable: ["global warming has consequences for nations worldwide", "no country remains immune to the impact of climate change", "every nation on the planet is influenced by shifting climate patterns"] },
+  { original: "Young people spend too much time on smartphones.", acceptable: ["adolescents devote excessive hours to mobile devices", "the youth spend a disproportionate amount of time using smartphones", "young individuals are overly attached to their mobile phones"] },
+  { original: "Healthy food is often more expensive than junk food.", acceptable: ["nutritious meals frequently cost more than processed alternatives", "wholesome diets tend to be pricier than fast food options", "the cost of nutritious food often exceeds that of unhealthy fast food"] },
 ];
 
 const ParaphrasingPractice = () => {
@@ -271,6 +277,21 @@ const vocabQuizData = [
   { english: "Culture", uzbek: "Madaniyat", hint: "Beliefs and customs" },
   { english: "Education", uzbek: "Ta'lim", hint: "Process of learning" },
   { english: "Government", uzbek: "Hukumat", hint: "Ruling authority" },
+  { english: "Achieve", uzbek: "Erishmoq", hint: "To accomplish a goal" },
+  { english: "Decline", uzbek: "Pasayish", hint: "To go down or decrease" },
+  { english: "Maintain", uzbek: "Saqlab qolmoq", hint: "To keep in good condition" },
+  { english: "Reduce", uzbek: "Kamaytirmoq", hint: "To make smaller in size" },
+  { english: "Improve", uzbek: "Yaxshilamoq", hint: "To make better" },
+  { english: "Solution", uzbek: "Yechim", hint: "Answer to a problem" },
+  { english: "Opportunity", uzbek: "Imkoniyat", hint: "A favorable chance" },
+  { english: "Recognize", uzbek: "Tan olmoq", hint: "To identify or acknowledge" },
+  { english: "Encourage", uzbek: "Rag'batlantirmoq", hint: "To give support or confidence" },
+  { english: "Determine", uzbek: "Aniqlash", hint: "To decide firmly" },
+  { english: "Industry", uzbek: "Sanoat", hint: "Production of goods" },
+  { english: "Pollution", uzbek: "Ifloslanish", hint: "Contamination of environment" },
+  { english: "Influence", uzbek: "Ta'sir", hint: "Power to affect" },
+  { english: "Reliable", uzbek: "Ishonchli", hint: "Can be trusted" },
+  { english: "Sufficient", uzbek: "Yetarli", hint: "Enough for a purpose" },
 ];
 
 const VocabularyBuilder = () => {
@@ -633,6 +654,16 @@ const quickQuizQuestions = [
   { q: "Which sentence is grammatically correct?", options: ["The data shows...", "The data show...", "Both are acceptable"], answer: 2 },
   { q: "Choose the correct word: The project had a _____ impact.", options: ["profound", "profoundly", "profounds"], answer: 0 },
   { q: "Synonym for 'difficult'?", options: ["effortless", "arduous", "simple"], answer: 1 },
+  { q: "Fill the gap: She has been working here _____ 2018.", options: ["for", "since", "from"], answer: 1 },
+  { q: "Which word means 'to make worse'?", options: ["alleviate", "exacerbate", "mitigate"], answer: 1 },
+  { q: "Choose the correct preposition: He is good _____ mathematics.", options: ["in", "on", "at"], answer: 2 },
+  { q: "Synonym for 'important'?", options: ["trivial", "crucial", "minor"], answer: 1 },
+  { q: "Which sentence uses the passive voice?", options: ["She wrote the book.", "The book was written by her.", "She is writing the book."], answer: 1 },
+  { q: "Fill the gap: If I _____ you, I would apologise.", options: ["am", "was", "were"], answer: 2 },
+  { q: "Which word means 'long-lasting'?", options: ["temporary", "enduring", "fleeting"], answer: 1 },
+  { q: "Choose the correct article: She is _____ honest person.", options: ["a", "an", "the"], answer: 1 },
+  { q: "Synonym for 'reduce'?", options: ["expand", "diminish", "intensify"], answer: 1 },
+  { q: "Fill the gap: By 2030, scientists _____ a cure.", options: ["will find", "will have found", "find"], answer: 1 },
 ];
 
 const QuickPractice = () => {
