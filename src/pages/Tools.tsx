@@ -694,7 +694,6 @@ const QuickPractice = () => {
 
 /* ───── Tool pages config ───── */
 const toolPages = [
-  { id: "calculator", label: "Score Calculator", icon: Calculator, desc: "Calculate your overall IELTS band score", component: ScoreCalculator },
   { id: "planner", label: "Study Planner", icon: Calendar, desc: "Generate a personalized daily study plan", component: StudyPlanner },
   { id: "paraphrase", label: "Paraphrasing Practice", icon: RefreshCw, desc: "Practice rewriting sentences — get instant feedback", component: ParaphrasingPractice },
   { id: "vocab-builder", label: "Vocabulary Builder", icon: BookMarked, desc: "Test your Uzbek → English vocabulary knowledge", component: VocabularyBuilder },
