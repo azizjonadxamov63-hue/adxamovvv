@@ -35,10 +35,11 @@ import ListeningTest3 from "./pages/ListeningTest3";
 import ListeningTest4 from "./pages/ListeningTest4";
 import ReadingTest4 from "./pages/ReadingTest4";
 import SpeakingMock from "./pages/SpeakingMock";
+import ListeningTest5 from "./pages/ListeningTest5";
 
 const queryClient = new QueryClient();
 
-const HIDE_CHROME_ROUTES = ["/listening-test", "/listening-test-2", "/listening-test-3", "/listening-test-4", "/reading-test", "/reading-test-2", "/reading-test-3", "/reading-test-4"];
+const HIDE_CHROME_ROUTES = ["/listening-test", "/listening-test-2", "/listening-test-3", "/listening-test-4", "/listening-test-5", "/reading-test", "/reading-test-2", "/reading-test-3", "/reading-test-4"];
 
 const AppLayout = () => {
   const location = useLocation();
@@ -71,6 +72,7 @@ const AppLayout = () => {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/listening-test-3" element={<ListeningTest3 />} />
         <Route path="/listening-test-4" element={<ListeningTest4 />} />
+        <Route path="/listening-test-5" element={<ListeningTest5 />} />
         <Route path="/reading-test-4" element={<ReadingTest4 />} />
         <Route path="/speaking-mock" element={<SpeakingMock />} />
         <Route path="/login" element={<Login />} />
