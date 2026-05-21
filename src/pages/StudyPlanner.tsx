@@ -126,9 +126,13 @@ const StudyPlanner = () => {
   const cycleStatus = (id: string) => {
     setTasks(prev => prev.map(t => {
       if (t.id !== id) return t;
-      const next: Status = t.status === "todo" ? "in_progress" : t.status === "in_progress" ? "done" : "todo";
-      return { ...t, status: next, completedAt: next === "done" ? Date.now() : undefined };
+      // todo → in_progress → done. Done is sticky (use the Undo button to revert).
+      const next: Status = t.status === "todo" ? "in_progress" : "done";
+      return { ...t, status: next, completedAt: next === "done" ? Date.now() : t.completedAt };
     }));
+  };
+  const undoTask = (id: string) => {
+    setTasks(prev => prev.map(t => t.id === id ? { ...t, status: "todo", completedAt: undefined } : t));
   };
   const removeTask = (id: string) => setTasks(prev => prev.filter(t => t.id !== id));
 
@@ -230,10 +234,10 @@ const StudyPlanner = () => {
           {/* Body */}
           <div className="p-4 md:p-6">
             {view === "day" && (
-              <DayTimeline date={fromKey(selectedDate)} tasks={tasksByDate[selectedDate] || []} itemById={itemById} onCycle={cycleStatus} onRemove={removeTask} onGoTo={(r) => navigate(r)} />
+              <DayTimeline date={fromKey(selectedDate)} tasks={tasksByDate[selectedDate] || []} itemById={itemById} onCycle={cycleStatus} onUndo={undoTask} onRemove={removeTask} onGoTo={(r) => navigate(r)} />
             )}
             {view === "week" && (
-              <WeekView dates={visibleDates} selected={selectedDate} onSelect={setSelectedDate} tasksByDate={tasksByDate} itemById={itemById} onCycle={cycleStatus} onRemove={removeTask} onGoTo={(r) => navigate(r)} />
+              <WeekView dates={visibleDates} selected={selectedDate} onSelect={setSelectedDate} tasksByDate={tasksByDate} itemById={itemById} onCycle={cycleStatus} onUndo={undoTask} onRemove={removeTask} onGoTo={(r) => navigate(r)} />
             )}
             {view === "month" && (
               <MonthView dates={visibleDates} cursor={cursor} selected={selectedDate} onSelect={(k) => { setSelectedDate(k); setView("day"); }} tasksByDate={tasksByDate} itemById={itemById} />
@@ -311,38 +315,45 @@ const StatusPill = ({ status }: { status: Status }) => {
   return <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${map.cls}`}><I className="w-3 h-3" /> {map.label}</span>;
 };
 
-const TaskRow = ({ task, item, onCycle, onRemove, onGoTo }: { task: PlannedTask; item?: CatalogItem; onCycle: (id: string) => void; onRemove: (id: string) => void; onGoTo: (r: string) => void; }) => {
+const TaskRow = ({ task, item, onCycle, onUndo, onRemove, onGoTo }: { task: PlannedTask; item?: CatalogItem; onCycle: (id: string) => void; onUndo: (id: string) => void; onRemove: (id: string) => void; onGoTo: (r: string) => void; }) => {
   if (!item) return null;
   const meta = skillMeta[item.skill]; const Icon = meta.icon;
+  const isDone = task.status === "done";
   return (
-    <motion.div layout initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }}
-      className={`group flex items-center gap-3 p-3 rounded-xl border border-border bg-card hover:shadow-sm transition-all ${task.status === "done" ? "opacity-70" : ""}`}>
-      <button onClick={() => onCycle(task.id)} title="Cycle status"
-        className={`shrink-0 w-9 h-9 rounded-xl flex items-center justify-center transition-all ${task.status === "done" ? "bg-emerald-500 text-white" : task.status === "in_progress" ? "bg-amber-500 text-white" : "bg-muted hover:bg-primary/15"}`}>
-        {task.status === "done" ? <Check className="w-4 h-4" /> : task.status === "in_progress" ? <CircleDot className="w-4 h-4" /> : <CircleDashed className="w-4 h-4 text-muted-foreground" />}
+    <motion.div layout initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}
+      className={`group flex items-center gap-3 p-3 rounded-xl border transition-all ${isDone ? "bg-emerald-500/5 border-emerald-500/30" : "bg-card border-border hover:shadow-sm"}`}>
+      <button onClick={() => !isDone && onCycle(task.id)} disabled={isDone} title={isDone ? "Completed" : "Advance status"}
+        className={`shrink-0 w-9 h-9 rounded-xl flex items-center justify-center transition-all ${isDone ? "bg-emerald-500 text-white cursor-default" : task.status === "in_progress" ? "bg-amber-500 text-white hover:bg-amber-600" : "bg-muted hover:bg-primary/15"}`}>
+        {isDone ? <Check className="w-4 h-4" /> : task.status === "in_progress" ? <CircleDot className="w-4 h-4" /> : <CircleDashed className="w-4 h-4 text-muted-foreground" />}
       </button>
       <div className={`shrink-0 w-9 h-9 rounded-xl ${meta.soft} ${meta.color} flex items-center justify-center`}><Icon className="w-4 h-4" /></div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 flex-wrap">
-          <h4 className={`font-semibold text-sm leading-tight ${task.status === "done" ? "line-through text-muted-foreground" : ""}`}>{item.title}</h4>
+          <h4 className={`font-semibold text-sm leading-tight ${isDone ? "line-through text-muted-foreground" : ""}`}>{item.title}</h4>
           <StatusPill status={task.status} />
         </div>
         <p className="text-[11px] text-muted-foreground mt-0.5 flex items-center gap-2">
           <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> {item.duration} min</span>
           <span>·</span>
           <span>{meta.label}</span>
+          {isDone && task.completedAt && (<><span>·</span><span className="text-emerald-600 dark:text-emerald-400 font-medium">Completed {new Date(task.completedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span></>)}
         </p>
       </div>
-      <div className="flex items-center gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
+      <div className="flex items-center gap-1 opacity-70 group-hover:opacity-100 transition-opacity">
         <button onClick={() => onGoTo(item.route)} title="Open" className="w-8 h-8 rounded-lg hover:bg-primary/10 text-primary flex items-center justify-center"><Play className="w-3.5 h-3.5" /></button>
+        {isDone && (
+          <button onClick={() => onUndo(task.id)} title="Mark as not done" className="w-8 h-8 rounded-lg hover:bg-muted text-muted-foreground flex items-center justify-center"><CircleDashed className="w-3.5 h-3.5" /></button>
+        )}
         <button onClick={() => onRemove(task.id)} title="Remove" className="w-8 h-8 rounded-lg hover:bg-destructive/10 text-destructive flex items-center justify-center"><Trash2 className="w-3.5 h-3.5" /></button>
       </div>
     </motion.div>
   );
 };
 
-const DayTimeline = ({ date, tasks, itemById, onCycle, onRemove, onGoTo }: { date: Date; tasks: PlannedTask[]; itemById: Record<string, CatalogItem>; onCycle: (id: string) => void; onRemove: (id: string) => void; onGoTo: (r: string) => void; }) => {
+const DayTimeline = ({ date, tasks, itemById, onCycle, onUndo, onRemove, onGoTo }: { date: Date; tasks: PlannedTask[]; itemById: Record<string, CatalogItem>; onCycle: (id: string) => void; onUndo: (id: string) => void; onRemove: (id: string) => void; onGoTo: (r: string) => void; }) => {
   const isToday = toKey(date) === todayKey();
+  const active = tasks.filter(t => t.status !== "done");
+  const completed = tasks.filter(t => t.status === "done");
   return (
     <div>
       <div className="flex items-baseline gap-2 mb-4">
@@ -353,19 +364,33 @@ const DayTimeline = ({ date, tasks, itemById, onCycle, onRemove, onGoTo }: { dat
       {tasks.length === 0 ? (
         <EmptyDay />
       ) : (
-        <AnimatePresence mode="popLayout">
-          <div className="space-y-2">
-            {tasks.map(t => <TaskRow key={t.id} task={t} item={itemById[t.itemId]} onCycle={onCycle} onRemove={onRemove} onGoTo={onGoTo} />)}
-          </div>
-        </AnimatePresence>
+        <div className="space-y-4">
+          {active.length > 0 && (
+            <div className="space-y-2">
+              {active.map(t => <TaskRow key={t.id} task={t} item={itemById[t.itemId]} onCycle={onCycle} onUndo={onUndo} onRemove={onRemove} onGoTo={onGoTo} />)}
+            </div>
+          )}
+          {completed.length > 0 && (
+            <div>
+              <div className="flex items-center gap-2 mt-2 mb-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Completed ({completed.length})</span>
+                <div className="flex-1 h-px bg-border" />
+              </div>
+              <div className="space-y-2">
+                {completed.map(t => <TaskRow key={t.id} task={t} item={itemById[t.itemId]} onCycle={onCycle} onUndo={onUndo} onRemove={onRemove} onGoTo={onGoTo} />)}
+              </div>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );
 };
 
-const WeekView = ({ dates, selected, onSelect, tasksByDate, itemById, onCycle, onRemove, onGoTo }: {
+const WeekView = ({ dates, selected, onSelect, tasksByDate, itemById, onCycle, onUndo, onRemove, onGoTo }: {
   dates: Date[]; selected: string; onSelect: (k: string) => void; tasksByDate: Record<string, PlannedTask[]>;
-  itemById: Record<string, CatalogItem>; onCycle: (id: string) => void; onRemove: (id: string) => void; onGoTo: (r: string) => void;
+  itemById: Record<string, CatalogItem>; onCycle: (id: string) => void; onUndo: (id: string) => void; onRemove: (id: string) => void; onGoTo: (r: string) => void;
 }) => {
   const selTasks = tasksByDate[selected] || [];
   return (
@@ -405,7 +430,7 @@ const WeekView = ({ dates, selected, onSelect, tasksByDate, itemById, onCycle, o
         </div>
       </div>
       <div className="min-h-[200px]">
-        <DayTimeline date={fromKey(selected)} tasks={selTasks} itemById={itemById} onCycle={onCycle} onRemove={onRemove} onGoTo={onGoTo} />
+        <DayTimeline date={fromKey(selected)} tasks={selTasks} itemById={itemById} onCycle={onCycle} onUndo={onUndo} onRemove={onRemove} onGoTo={onGoTo} />
       </div>
     </div>
   );

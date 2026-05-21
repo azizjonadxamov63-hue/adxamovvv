@@ -34,6 +34,7 @@ export const catalog: CatalogItem[] = [
   { id: "rea-2", title: "Real Exam Reading 2", skill: "reading", route: "/reading-test-2", duration: 60, description: "Full Academic Reading — 3 passages, all question types, timed." },
   { id: "rea-3", title: "Real Exam Reading 3", skill: "reading", route: "/reading-test-3", duration: 60, description: "Full Academic Reading — 3 passages, all question types, timed." },
   { id: "rea-4", title: "Real Exam Reading 4", skill: "reading", route: "/reading-test-4", duration: 60, description: "Full Academic Reading — 3 passages, all question types, timed." },
+  { id: "rea-5", title: "Real Exam Reading 5", skill: "reading", route: "/reading-test-5", duration: 60, description: "Full Academic Reading — 3 passages, all question types, timed." },
   // Writing
   { id: "wri-1", title: "Writing Task 1 Practice", skill: "writing", route: "/practice", duration: 20, description: "Graph / chart / map / process description (150+ words)." },
   { id: "wri-2", title: "Writing Task 2 Practice", skill: "writing", route: "/practice", duration: 40, description: "Discursive essay on academic topics (250+ words)." },
