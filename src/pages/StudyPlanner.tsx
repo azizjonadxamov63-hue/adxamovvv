@@ -126,9 +126,13 @@ const StudyPlanner = () => {
   const cycleStatus = (id: string) => {
     setTasks(prev => prev.map(t => {
       if (t.id !== id) return t;
-      const next: Status = t.status === "todo" ? "in_progress" : t.status === "in_progress" ? "done" : "todo";
-      return { ...t, status: next, completedAt: next === "done" ? Date.now() : undefined };
+      // todo → in_progress → done. Done is sticky (use the Undo button to revert).
+      const next: Status = t.status === "todo" ? "in_progress" : "done";
+      return { ...t, status: next, completedAt: next === "done" ? Date.now() : t.completedAt };
     }));
+  };
+  const undoTask = (id: string) => {
+    setTasks(prev => prev.map(t => t.id === id ? { ...t, status: "todo", completedAt: undefined } : t));
   };
   const removeTask = (id: string) => setTasks(prev => prev.filter(t => t.id !== id));
 
