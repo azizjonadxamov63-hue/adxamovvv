@@ -36,11 +36,12 @@ import ListeningTest4 from "./pages/ListeningTest4";
 import ReadingTest4 from "./pages/ReadingTest4";
 import SpeakingMock from "./pages/SpeakingMock";
 import ListeningTest5 from "./pages/ListeningTest5";
+import ListeningTest6 from "./pages/ListeningTest6";
 import ReadingTest5 from "./pages/ReadingTest5";
 
 const queryClient = new QueryClient();
 
-const HIDE_CHROME_ROUTES = ["/listening-test", "/listening-test-2", "/listening-test-3", "/listening-test-4", "/listening-test-5", "/reading-test", "/reading-test-2", "/reading-test-3", "/reading-test-4", "/reading-test-5"];
+const HIDE_CHROME_ROUTES = ["/listening-test", "/listening-test-2", "/listening-test-3", "/listening-test-4", "/listening-test-5", "/listening-test-6", "/reading-test", "/reading-test-2", "/reading-test-3", "/reading-test-4", "/reading-test-5"];
 
 const AppLayout = () => {
   const location = useLocation();
