@@ -28,6 +28,7 @@ export const catalog: CatalogItem[] = [
   { id: "lis-2", title: "Real Exam Listening 2", skill: "listening", route: "/listening-test-2", duration: 40, description: "Full IELTS Listening test — authentic audio + all question types." },
   { id: "lis-3", title: "Real Exam Listening 3", skill: "listening", route: "/listening-test-4", duration: 40, description: "Full IELTS Listening test — authentic audio + all question types." },
   { id: "lis-4", title: "Real Exam Listening 4", skill: "listening", route: "/listening-test-5", duration: 40, description: "Full IELTS Listening test — authentic audio + all question types." },
+  { id: "lis-5", title: "Real Exam Listening 5", skill: "listening", route: "/listening-test-6", duration: 40, description: "Full IELTS Listening test — authentic audio + all question types." },
   { id: "lis-5", title: "Pre-Test Listening 1",  skill: "listening", route: "/listening-test-3", duration: 40, description: "Warm-up listening practice to ease into exam conditions." },
   // Reading
   { id: "rea-1", title: "Real Exam Reading 1", skill: "reading", route: "/reading-test",   duration: 60, description: "Full Academic Reading — 3 passages, all question types, timed." },
