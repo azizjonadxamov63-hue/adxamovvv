@@ -75,6 +75,7 @@ const AppLayout = () => {
         <Route path="/listening-test-3" element={<ListeningTest3 />} />
         <Route path="/listening-test-4" element={<ListeningTest4 />} />
         <Route path="/listening-test-5" element={<ListeningTest5 />} />
+        <Route path="/listening-test-6" element={<ListeningTest6 />} />
         <Route path="/reading-test-4" element={<ReadingTest4 />} />
         <Route path="/reading-test-5" element={<ReadingTest5 />} />
         <Route path="/speaking-mock" element={<SpeakingMock />} />
