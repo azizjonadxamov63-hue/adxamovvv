@@ -97,7 +97,132 @@ const mockThemes = [
       ],
     },
   },
+  {
+    id: "mock-4",
+    theme: "Travel & Culture",
+    part1: {
+      topic: "Travelling",
+      questions: [
+        "Do you like travelling? Why or why not?",
+        "What is the most interesting place you have ever visited?",
+        "Do you prefer travelling alone or with others?",
+        "How do you usually plan your trips?",
+        "What kind of transport do you prefer when travelling?",
+        "Have you ever had a bad travel experience?",
+        "Do you like trying local food when you travel?",
+        "Where would you like to go on your next holiday?",
+      ],
+    },
+    part2: {
+      prompt: "Describe a city you have visited that you would like to go back to.",
+      points: ["where the city is", "when you visited it", "what you did there", "and explain why you would like to go back"],
+    },
+    part3: {
+      questions: [
+        "Why do people enjoy travelling to foreign countries?",
+        "How has tourism changed in the last 20 years?",
+        "What are the benefits and drawbacks of mass tourism?",
+        "Should governments protect historical sites from tourists?",
+        "Do you think virtual tourism could replace real travel?",
+        "How does travel help people understand other cultures?",
+      ],
+    },
+  },
+  {
+    id: "mock-5",
+    theme: "Work & Career",
+    part1: {
+      topic: "Your Job or Studies",
+      questions: [
+        "Do you work or are you a student?",
+        "What do you like most about your work or studies?",
+        "What is the most challenging part of your job or course?",
+        "Do you prefer working in a team or alone?",
+        "Would you like to change your job in the future?",
+        "How important is salary when choosing a job?",
+        "Do you usually take work home with you?",
+        "What skills are important for success at work?",
+      ],
+    },
+    part2: {
+      prompt: "Describe a job you would like to do in the future.",
+      points: ["what the job is", "what qualifications you would need", "what skills are required", "and explain why you would like to do this job"],
+    },
+    part3: {
+      questions: [
+        "Why do some people change jobs frequently?",
+        "How has the workplace changed in the last decade?",
+        "Should companies offer flexible working hours?",
+        "What are the advantages and disadvantages of working from home?",
+        "Do you think machines will replace humans in many jobs?",
+        "How can young people prepare for the job market of the future?",
+      ],
+    },
+  },
+  {
+    id: "mock-6",
+    theme: "Health & Lifestyle",
+    part1: {
+      topic: "Healthy Living",
+      questions: [
+        "Do you think you have a healthy lifestyle?",
+        "How often do you exercise?",
+        "What kind of food do you usually eat?",
+        "How much sleep do you get each night?",
+        "Do you drink enough water during the day?",
+        "Have you ever tried a diet?",
+        "How do you relax after a stressful day?",
+        "Do you think people in your country live healthy lives?",
+      ],
+    },
+    part2: {
+      prompt: "Describe a habit you have that helps you stay healthy.",
+      points: ["what the habit is", "when you started doing it", "how often you do it", "and explain how it helps your health"],
+    },
+    part3: {
+      questions: [
+        "Why is obesity becoming a serious problem in many countries?",
+        "Should governments do more to encourage healthy eating?",
+        "How can schools teach children about healthy lifestyles?",
+        "What role does stress play in modern life?",
+        "Do you think mental health is taken seriously enough?",
+        "How will healthcare change in the next 50 years?",
+      ],
+    },
+  },
+  {
+    id: "mock-7",
+    theme: "Media & Social Networks",
+    part1: {
+      topic: "Social Media",
+      questions: [
+        "Which social media platforms do you use?",
+        "How much time do you spend on social media each day?",
+        "What do you usually do on social media?",
+        "Do you post photos of yourself online?",
+        "Have you ever met someone in person you first met online?",
+        "Do you follow celebrities or influencers?",
+        "How do you feel about advertisements on social media?",
+        "Do you think social media has more advantages or disadvantages?",
+      ],
+    },
+    part2: {
+      prompt: "Describe a website or app that you use often.",
+      points: ["what it is", "how you found out about it", "how often you use it", "and explain why you find it useful"],
+    },
+    part3: {
+      questions: [
+        "How has social media changed the way people communicate?",
+        "Is online news as reliable as traditional newspapers?",
+        "Should there be stricter rules about what people can post online?",
+        "How does social media affect young people's mental health?",
+        "Do you think influencers have too much power today?",
+        "What can be done to protect privacy on social media?",
+      ],
+    },
+  },
 ];
+
 
 const SpeakingMock = () => {
   const [selectedMock, setSelectedMock] = useState<string | null>(null);
