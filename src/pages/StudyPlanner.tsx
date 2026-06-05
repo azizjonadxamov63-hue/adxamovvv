@@ -21,10 +21,13 @@ interface PlannedTask {
 }
 
 const STORAGE_KEY = "ielts-planner-tasks-v1";
+const ACTIVE_KEY = "ielts-planner-active-v1";
 const loadTasks = (): PlannedTask[] => {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; }
 };
 const saveTasks = (t: PlannedTask[]) => localStorage.setItem(STORAGE_KEY, JSON.stringify(t));
+const loadActive = (): string | null => { try { return localStorage.getItem(ACTIVE_KEY); } catch { return null; } };
+const saveActive = (id: string | null) => { if (id) localStorage.setItem(ACTIVE_KEY, id); else localStorage.removeItem(ACTIVE_KEY); };
 
 /* ───────── Date helpers ───────── */
 const toKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -56,8 +59,17 @@ const StudyPlanner = () => {
   const [skillFilter, setSkillFilter] = useState<CatalogSkill | "all">("all");
   const [showAdd, setShowAdd] = useState(false);
   const [showArchive, setShowArchive] = useState(false);
+  const [activeMissionId, setActiveMissionId] = useState<string | null>(loadActive);
 
   useEffect(() => saveTasks(tasks), [tasks]);
+  useEffect(() => saveActive(activeMissionId), [activeMissionId]);
+
+  // Auto-clear active mission only if its task got deleted from outside
+  useEffect(() => {
+    if (activeMissionId && !tasks.some(t => t.id === activeMissionId)) {
+      setActiveMissionId(null);
+    }
+  }, [tasks, activeMissionId]);
 
   const itemById = useMemo(() => Object.fromEntries(catalog.map(c => [c.id, c])), []);
   const streak = useMemo(() => computeStreak(tasks), [tasks]);
