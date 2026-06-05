@@ -138,15 +138,21 @@ const StudyPlanner = () => {
   const addTask = (itemId: string, date: string) => {
     setTasks(prev => [...prev, { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, itemId, date, status: "todo", createdAt: Date.now() }]);
   };
-  const advance = (id: string) => {
-    setTasks(prev => prev.map(t => {
-      if (t.id !== id) return t;
-      const next: Status = t.status === "todo" ? "in_progress" : "done";
-      return { ...t, status: next, completedAt: next === "done" ? Date.now() : t.completedAt };
-    }));
+  // Opening a mission locks it as "active" and marks it in_progress. It stays
+  // active until the user explicitly hits the "Completed" button.
+  const openMission = (id: string) => {
+    setActiveMissionId(id);
+    setTasks(prev => prev.map(t => t.id === id && t.status === "todo" ? { ...t, status: "in_progress" } : t));
+  };
+  const completeMission = (id: string) => {
+    setTasks(prev => prev.map(t => t.id === id ? { ...t, status: "done", completedAt: Date.now() } : t));
+    setActiveMissionId(null);
   };
   const undo = (id: string) => setTasks(prev => prev.map(t => t.id === id ? { ...t, status: "todo", completedAt: undefined } : t));
-  const remove = (id: string) => setTasks(prev => prev.filter(t => t.id !== id));
+  const remove = (id: string) => {
+    setTasks(prev => prev.filter(t => t.id !== id));
+    if (activeMissionId === id) setActiveMissionId(null);
+  };
 
   /* Recommendations */
   const recommendations = useMemo(() => {
