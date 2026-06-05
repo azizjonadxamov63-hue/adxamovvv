@@ -21,10 +21,13 @@ interface PlannedTask {
 }
 
 const STORAGE_KEY = "ielts-planner-tasks-v1";
+const ACTIVE_KEY = "ielts-planner-active-v1";
 const loadTasks = (): PlannedTask[] => {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; }
 };
 const saveTasks = (t: PlannedTask[]) => localStorage.setItem(STORAGE_KEY, JSON.stringify(t));
+const loadActive = (): string | null => { try { return localStorage.getItem(ACTIVE_KEY); } catch { return null; } };
+const saveActive = (id: string | null) => { if (id) localStorage.setItem(ACTIVE_KEY, id); else localStorage.removeItem(ACTIVE_KEY); };
 
 /* ───────── Date helpers ───────── */
 const toKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -56,8 +59,17 @@ const StudyPlanner = () => {
   const [skillFilter, setSkillFilter] = useState<CatalogSkill | "all">("all");
   const [showAdd, setShowAdd] = useState(false);
   const [showArchive, setShowArchive] = useState(false);
+  const [activeMissionId, setActiveMissionId] = useState<string | null>(loadActive);
 
   useEffect(() => saveTasks(tasks), [tasks]);
+  useEffect(() => saveActive(activeMissionId), [activeMissionId]);
+
+  // Auto-clear active mission only if its task got deleted from outside
+  useEffect(() => {
+    if (activeMissionId && !tasks.some(t => t.id === activeMissionId)) {
+      setActiveMissionId(null);
+    }
+  }, [tasks, activeMissionId]);
 
   const itemById = useMemo(() => Object.fromEntries(catalog.map(c => [c.id, c])), []);
   const streak = useMemo(() => computeStreak(tasks), [tasks]);
@@ -126,15 +138,21 @@ const StudyPlanner = () => {
   const addTask = (itemId: string, date: string) => {
     setTasks(prev => [...prev, { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, itemId, date, status: "todo", createdAt: Date.now() }]);
   };
-  const advance = (id: string) => {
-    setTasks(prev => prev.map(t => {
-      if (t.id !== id) return t;
-      const next: Status = t.status === "todo" ? "in_progress" : "done";
-      return { ...t, status: next, completedAt: next === "done" ? Date.now() : t.completedAt };
-    }));
+  // Opening a mission locks it as "active" and marks it in_progress. It stays
+  // active until the user explicitly hits the "Completed" button.
+  const openMission = (id: string) => {
+    setActiveMissionId(id);
+    setTasks(prev => prev.map(t => t.id === id && t.status === "todo" ? { ...t, status: "in_progress" } : t));
+  };
+  const completeMission = (id: string) => {
+    setTasks(prev => prev.map(t => t.id === id ? { ...t, status: "done", completedAt: Date.now() } : t));
+    setActiveMissionId(null);
   };
   const undo = (id: string) => setTasks(prev => prev.map(t => t.id === id ? { ...t, status: "todo", completedAt: undefined } : t));
-  const remove = (id: string) => setTasks(prev => prev.filter(t => t.id !== id));
+  const remove = (id: string) => {
+    setTasks(prev => prev.filter(t => t.id !== id));
+    if (activeMissionId === id) setActiveMissionId(null);
+  };
 
   /* Recommendations */
   const recommendations = useMemo(() => {
@@ -190,6 +208,63 @@ const StudyPlanner = () => {
           </div>
         </div>
 
+        {/* ACTIVE MISSION PANEL — locks until user presses "Completed" */}
+        <AnimatePresence>
+          {activeMissionId && (() => {
+            const t = tasks.find(x => x.id === activeMissionId);
+            const item = t ? itemById[t.itemId] : null;
+            if (!t || !item) return null;
+            const meta = skillMeta[item.skill];
+            const Icon = meta.icon;
+            return (
+              <motion.div
+                key={activeMissionId}
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="mb-6 rounded-3xl border-2 border-primary bg-gradient-to-br from-primary/10 via-card to-card p-6 md:p-7 shadow-xl shadow-primary/10 relative overflow-hidden"
+              >
+                <div className="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
+                <div className="relative flex flex-col md:flex-row md:items-center gap-5">
+                  <div className={`w-16 h-16 rounded-2xl ${meta.soft} ring-4 ring-primary/30 flex items-center justify-center shrink-0`}>
+                    <Icon className={`w-7 h-7 ${meta.color}`} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary text-primary-foreground inline-flex items-center gap-1">
+                        <Zap className="w-3 h-3" /> Mission Active
+                      </span>
+                      <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${meta.soft} ${meta.color}`}>{meta.label}</span>
+                      <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                        <Clock className="w-3 h-3" /> {item.duration} min
+                      </span>
+                    </div>
+                    <h2 className="font-heading font-bold text-xl md:text-2xl leading-tight">{item.title}</h2>
+                    <p className="text-sm text-muted-foreground mt-1">{item.description}</p>
+                    <p className="text-[11px] text-primary/80 mt-2 font-medium">
+                      This mission stays locked until you press <strong>Completed</strong>.
+                    </p>
+                  </div>
+                  <div className="flex flex-col gap-2 w-full md:w-auto md:min-w-[180px]">
+                    <button
+                      onClick={() => navigate(item.route)}
+                      className="px-4 py-2.5 rounded-xl bg-primary/15 text-primary font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-primary/25 transition-colors"
+                    >
+                      <Play className="w-4 h-4" /> Open Material
+                    </button>
+                    <button
+                      onClick={() => completeMission(activeMissionId)}
+                      className="px-4 py-2.5 rounded-xl bg-emerald-500 text-white font-bold text-sm inline-flex items-center justify-center gap-2 hover:bg-emerald-600 shadow-lg shadow-emerald-500/30 transition-colors"
+                    >
+                      <CheckCircle2 className="w-4 h-4" /> Completed
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })()}
+        </AnimatePresence>
+
         {/* MAIN SPLIT-SCREEN */}
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
 
@@ -224,6 +299,7 @@ const StudyPlanner = () => {
                       const meta = skillMeta[item.skill];
                       const Icon = meta.icon;
                       const isInProgress = t.status === "in_progress";
+                      const isActive = activeMissionId === t.id;
                       return (
                         <motion.div key={t.id}
                           layout
@@ -233,10 +309,12 @@ const StudyPlanner = () => {
                           transition={{ delay: idx * 0.04 }}
                           className="relative pl-16">
                           {/* node */}
-                          <div className={`absolute left-0 top-3 w-12 h-12 rounded-2xl ${meta.soft} ring-4 ${isInProgress ? "ring-primary/40 animate-pulse" : "ring-background"} flex items-center justify-center shadow-md`}>
+                          <div className={`absolute left-0 top-3 w-12 h-12 rounded-2xl ${meta.soft} ring-4 ${isActive ? "ring-primary animate-pulse" : isInProgress ? "ring-primary/40" : "ring-background"} flex items-center justify-center shadow-md`}>
                             <Icon className={`w-5 h-5 ${meta.color}`} />
                           </div>
-                          <div className={`p-4 rounded-2xl border ${isInProgress ? "border-primary/40 bg-primary/5" : "border-border bg-background/50"} hover:border-primary/30 transition-colors`}>
+                          <button
+                            onClick={() => openMission(t.id)}
+                            className={`w-full text-left p-4 rounded-2xl border ${isActive ? "border-primary bg-primary/10 shadow-lg shadow-primary/10" : isInProgress ? "border-primary/40 bg-primary/5" : "border-border bg-background/50"} hover:border-primary/50 transition-colors`}>
                             <div className="flex items-start justify-between gap-3 flex-wrap">
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 mb-1 flex-wrap">
@@ -245,27 +323,23 @@ const StudyPlanner = () => {
                                     <Clock className="w-3 h-3" /> {item.duration} min
                                   </span>
                                   <span className="text-[10px] text-muted-foreground">· {fmtDate(t.date)}</span>
-                                  {isInProgress && <span className="text-[10px] font-bold text-primary">IN PROGRESS</span>}
+                                  {isActive && <span className="text-[10px] font-bold text-primary">● ACTIVE MISSION</span>}
+                                  {!isActive && isInProgress && <span className="text-[10px] font-bold text-primary">IN PROGRESS</span>}
                                 </div>
                                 <h3 className="font-semibold text-sm">{item.title}</h3>
                                 <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{item.description}</p>
                               </div>
-                              <div className="flex items-center gap-1.5 shrink-0">
-                                <button onClick={() => navigate(item.route)} title="Open"
-                                  className="w-9 h-9 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 flex items-center justify-center transition-colors">
-                                  <Play className="w-4 h-4" />
-                                </button>
-                                <button onClick={() => advance(t.id)} title={isInProgress ? "Mark complete" : "Start"}
-                                  className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors ${isInProgress ? "bg-emerald-500 text-white hover:bg-emerald-600" : "bg-muted hover:bg-muted/70"}`}>
-                                  {isInProgress ? <Check className="w-4 h-4" /> : <Zap className="w-4 h-4" />}
-                                </button>
+                              <div className="flex items-center gap-1.5 shrink-0" onClick={e => e.stopPropagation()}>
+                                <span className="px-3 py-1.5 rounded-lg bg-primary/10 text-primary text-xs font-semibold inline-flex items-center gap-1">
+                                  <Play className="w-3.5 h-3.5" /> {isActive ? "Open below" : "Start mission"}
+                                </span>
                                 <button onClick={() => remove(t.id)} title="Remove"
                                   className="w-9 h-9 rounded-lg hover:bg-destructive/10 hover:text-destructive text-muted-foreground flex items-center justify-center transition-colors">
                                   <Trash2 className="w-4 h-4" />
                                 </button>
                               </div>
                             </div>
-                          </div>
+                          </button>
                         </motion.div>
                       );
                     })}

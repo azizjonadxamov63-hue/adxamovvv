@@ -20,7 +20,8 @@ const Vocabulary = () => {
 
   const filtered = vocabularyData.filter(w => {
     const matchCat = category === "All" || w.category === category;
-    const matchSearch = w.word.toLowerCase().includes(search.toLowerCase()) || w.meaning.toLowerCase().includes(search.toLowerCase());
+    const q = search.toLowerCase();
+    const matchSearch = w.word.toLowerCase().includes(q) || w.meaning.toLowerCase().includes(q) || w.uzbek.toLowerCase().includes(q);
     return matchCat && matchSearch;
   });
 
@@ -39,9 +40,10 @@ const Vocabulary = () => {
               <span className="text-sm font-semibold text-primary">Word of the Day</span>
             </div>
             <h3 className="text-2xl font-heading font-bold mb-1">{dailyWord.word}</h3>
+            <p className="text-sm font-semibold text-primary mb-2">🇺🇿 {dailyWord.uzbek}</p>
             <p className="text-muted-foreground mb-2">{dailyWord.meaning}</p>
             <p className="text-sm italic text-muted-foreground">"{dailyWord.example}"</p>
-            <div className="flex gap-2 mt-3">
+            <div className="flex gap-2 mt-3 flex-wrap">
               {dailyWord.synonyms.map(s => (
                 <span key={s} className="px-2 py-1 rounded-md bg-muted text-xs font-medium">{s}</span>
               ))}
@@ -88,7 +90,8 @@ const Vocabulary = () => {
                   </button>
                 )}
                 <span className="inline-block px-2 py-0.5 rounded bg-muted text-xs font-medium text-muted-foreground mb-2">{word.category}</span>
-                <h3 className="font-heading font-semibold text-lg mb-1">{word.word}</h3>
+                <h3 className="font-heading font-semibold text-lg leading-tight">{word.word}</h3>
+                <p className="text-sm font-semibold text-primary mt-0.5 mb-2">🇺🇿 {word.uzbek}</p>
                 {flipped === word.word ? (
                   <div className="space-y-2">
                     <p className="text-sm text-muted-foreground">{word.meaning}</p>
@@ -100,7 +103,7 @@ const Vocabulary = () => {
                     </div>
                   </div>
                 ) : (
-                  <p className="text-sm text-muted-foreground">Tap to reveal meaning</p>
+                  <p className="text-xs text-muted-foreground">Tap to reveal meaning & example</p>
                 )}
               </motion.div>
             ))}

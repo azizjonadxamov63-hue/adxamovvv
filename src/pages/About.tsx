@@ -5,7 +5,6 @@ import {
   Instagram, Send, CheckCircle, Quote, Zap, Heart
 } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
-import adxamovPortrait from "@/assets/adxamov-portrait.jpg";
 
 const stagger = {
   initial: { opacity: 0, y: 20 },
@@ -20,47 +19,32 @@ const About = () => {
       <section className="section-padding gradient-dark relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,hsl(0_85%_50%/0.08),transparent_50%)]" />
         <div className="container mx-auto relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <span className="inline-block px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-semibold tracking-wider uppercase mb-6">
-                Meet Your Mentor
-              </span>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-primary-foreground leading-tight mb-6">
-                Adxamov
-                <br />
-                <span className="text-primary">IELTS Expert</span>
-              </h1>
-              <p className="text-lg text-primary-foreground/60 leading-relaxed mb-8">
-                Adxamov Aziz's teaching approach focuses not only on understanding the IELTS format but also on building students' confidence and developing real language ability. I believe that every student has the potential to succeed if they receive clear guidance, consistent support, and the right learning methods.
-              </p>
-              <div className="flex gap-4">
-                <a href="https://instagram.com/adxamovv_7" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-5 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors">
-                  <Instagram className="w-4 h-4" /> Follow on Instagram
-                </a>
-                <a href="https://t.me/adxamovv7" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-5 py-3 rounded-xl border border-primary-foreground/20 text-primary-foreground font-semibold hover:bg-primary-foreground/5 transition-colors">
-                  <Send className="w-4 h-4" /> Telegram
-                </a>
-              </div>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="flex justify-center"
-            >
-              <div className="w-full max-w-xs sm:max-w-sm md:max-w-md aspect-square mx-auto rounded-3xl overflow-hidden border-4 border-primary/20 shadow-2xl">
-                <img 
-                  src={adxamovPortrait} 
-                  alt="Adxamov - IELTS Expert" 
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </motion.div>
-          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="max-w-3xl mx-auto text-center"
+          >
+            <span className="inline-block px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-semibold tracking-wider uppercase mb-6">
+              Meet Your Mentor
+            </span>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-primary-foreground leading-tight mb-6">
+              Adxamov
+              <br />
+              <span className="text-primary">IELTS Expert</span>
+            </h1>
+            <p className="text-lg text-primary-foreground/60 leading-relaxed mb-8">
+              Adxamov Aziz's teaching approach focuses not only on understanding the IELTS format but also on building students' confidence and developing real language ability. I believe that every student has the potential to succeed if they receive clear guidance, consistent support, and the right learning methods.
+            </p>
+            <div className="flex gap-4 justify-center flex-wrap">
+              <a href="https://instagram.com/adxamovv_7" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-5 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors">
+                <Instagram className="w-4 h-4" /> Follow on Instagram
+              </a>
+              <a href="https://t.me/adxamovv7" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-5 py-3 rounded-xl border border-primary-foreground/20 text-primary-foreground font-semibold hover:bg-primary-foreground/5 transition-colors">
+                <Send className="w-4 h-4" /> Telegram
+              </a>
+            </div>
+          </motion.div>
         </div>
       </section>
 
