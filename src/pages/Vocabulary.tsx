@@ -20,7 +20,8 @@ const Vocabulary = () => {
 
   const filtered = vocabularyData.filter(w => {
     const matchCat = category === "All" || w.category === category;
-    const matchSearch = w.word.toLowerCase().includes(search.toLowerCase()) || w.meaning.toLowerCase().includes(search.toLowerCase());
+    const q = search.toLowerCase();
+    const matchSearch = w.word.toLowerCase().includes(q) || w.meaning.toLowerCase().includes(q) || w.uzbek.toLowerCase().includes(q);
     return matchCat && matchSearch;
   });
 
