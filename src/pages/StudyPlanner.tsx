@@ -242,6 +242,7 @@ const StudyPlanner = () => {
                       const meta = skillMeta[item.skill];
                       const Icon = meta.icon;
                       const isInProgress = t.status === "in_progress";
+                      const isActive = activeMissionId === t.id;
                       return (
                         <motion.div key={t.id}
                           layout
@@ -251,10 +252,12 @@ const StudyPlanner = () => {
                           transition={{ delay: idx * 0.04 }}
                           className="relative pl-16">
                           {/* node */}
-                          <div className={`absolute left-0 top-3 w-12 h-12 rounded-2xl ${meta.soft} ring-4 ${isInProgress ? "ring-primary/40 animate-pulse" : "ring-background"} flex items-center justify-center shadow-md`}>
+                          <div className={`absolute left-0 top-3 w-12 h-12 rounded-2xl ${meta.soft} ring-4 ${isActive ? "ring-primary animate-pulse" : isInProgress ? "ring-primary/40" : "ring-background"} flex items-center justify-center shadow-md`}>
                             <Icon className={`w-5 h-5 ${meta.color}`} />
                           </div>
-                          <div className={`p-4 rounded-2xl border ${isInProgress ? "border-primary/40 bg-primary/5" : "border-border bg-background/50"} hover:border-primary/30 transition-colors`}>
+                          <button
+                            onClick={() => openMission(t.id)}
+                            className={`w-full text-left p-4 rounded-2xl border ${isActive ? "border-primary bg-primary/10 shadow-lg shadow-primary/10" : isInProgress ? "border-primary/40 bg-primary/5" : "border-border bg-background/50"} hover:border-primary/50 transition-colors`}>
                             <div className="flex items-start justify-between gap-3 flex-wrap">
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 mb-1 flex-wrap">
@@ -263,27 +266,23 @@ const StudyPlanner = () => {
                                     <Clock className="w-3 h-3" /> {item.duration} min
                                   </span>
                                   <span className="text-[10px] text-muted-foreground">· {fmtDate(t.date)}</span>
-                                  {isInProgress && <span className="text-[10px] font-bold text-primary">IN PROGRESS</span>}
+                                  {isActive && <span className="text-[10px] font-bold text-primary">● ACTIVE MISSION</span>}
+                                  {!isActive && isInProgress && <span className="text-[10px] font-bold text-primary">IN PROGRESS</span>}
                                 </div>
                                 <h3 className="font-semibold text-sm">{item.title}</h3>
                                 <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{item.description}</p>
                               </div>
-                              <div className="flex items-center gap-1.5 shrink-0">
-                                <button onClick={() => navigate(item.route)} title="Open"
-                                  className="w-9 h-9 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 flex items-center justify-center transition-colors">
-                                  <Play className="w-4 h-4" />
-                                </button>
-                                <button onClick={() => advance(t.id)} title={isInProgress ? "Mark complete" : "Start"}
-                                  className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors ${isInProgress ? "bg-emerald-500 text-white hover:bg-emerald-600" : "bg-muted hover:bg-muted/70"}`}>
-                                  {isInProgress ? <Check className="w-4 h-4" /> : <Zap className="w-4 h-4" />}
-                                </button>
+                              <div className="flex items-center gap-1.5 shrink-0" onClick={e => e.stopPropagation()}>
+                                <span className="px-3 py-1.5 rounded-lg bg-primary/10 text-primary text-xs font-semibold inline-flex items-center gap-1">
+                                  <Play className="w-3.5 h-3.5" /> {isActive ? "Open below" : "Start mission"}
+                                </span>
                                 <button onClick={() => remove(t.id)} title="Remove"
                                   className="w-9 h-9 rounded-lg hover:bg-destructive/10 hover:text-destructive text-muted-foreground flex items-center justify-center transition-colors">
                                   <Trash2 className="w-4 h-4" />
                                 </button>
                               </div>
                             </div>
-                          </div>
+                          </button>
                         </motion.div>
                       );
                     })}
