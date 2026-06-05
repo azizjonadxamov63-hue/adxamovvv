@@ -208,6 +208,63 @@ const StudyPlanner = () => {
           </div>
         </div>
 
+        {/* ACTIVE MISSION PANEL — locks until user presses "Completed" */}
+        <AnimatePresence>
+          {activeMissionId && (() => {
+            const t = tasks.find(x => x.id === activeMissionId);
+            const item = t ? itemById[t.itemId] : null;
+            if (!t || !item) return null;
+            const meta = skillMeta[item.skill];
+            const Icon = meta.icon;
+            return (
+              <motion.div
+                key={activeMissionId}
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="mb-6 rounded-3xl border-2 border-primary bg-gradient-to-br from-primary/10 via-card to-card p-6 md:p-7 shadow-xl shadow-primary/10 relative overflow-hidden"
+              >
+                <div className="absolute -top-12 -right-12 w-44 h-44 rounded-full bg-primary/20 blur-3xl pointer-events-none" />
+                <div className="relative flex flex-col md:flex-row md:items-center gap-5">
+                  <div className={`w-16 h-16 rounded-2xl ${meta.soft} ring-4 ring-primary/30 flex items-center justify-center shrink-0`}>
+                    <Icon className={`w-7 h-7 ${meta.color}`} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary text-primary-foreground inline-flex items-center gap-1">
+                        <Zap className="w-3 h-3" /> Mission Active
+                      </span>
+                      <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${meta.soft} ${meta.color}`}>{meta.label}</span>
+                      <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                        <Clock className="w-3 h-3" /> {item.duration} min
+                      </span>
+                    </div>
+                    <h2 className="font-heading font-bold text-xl md:text-2xl leading-tight">{item.title}</h2>
+                    <p className="text-sm text-muted-foreground mt-1">{item.description}</p>
+                    <p className="text-[11px] text-primary/80 mt-2 font-medium">
+                      This mission stays locked until you press <strong>Completed</strong>.
+                    </p>
+                  </div>
+                  <div className="flex flex-col gap-2 w-full md:w-auto md:min-w-[180px]">
+                    <button
+                      onClick={() => navigate(item.route)}
+                      className="px-4 py-2.5 rounded-xl bg-primary/15 text-primary font-semibold text-sm inline-flex items-center justify-center gap-2 hover:bg-primary/25 transition-colors"
+                    >
+                      <Play className="w-4 h-4" /> Open Material
+                    </button>
+                    <button
+                      onClick={() => completeMission(activeMissionId)}
+                      className="px-4 py-2.5 rounded-xl bg-emerald-500 text-white font-bold text-sm inline-flex items-center justify-center gap-2 hover:bg-emerald-600 shadow-lg shadow-emerald-500/30 transition-colors"
+                    >
+                      <CheckCircle2 className="w-4 h-4" /> Completed
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })()}
+        </AnimatePresence>
+
         {/* MAIN SPLIT-SCREEN */}
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
 
