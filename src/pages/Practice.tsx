@@ -5,9 +5,10 @@ import { jsPDF } from "jspdf";
 import {
   Headphones, BookOpen, Pen, MessageCircle, Play, Pause, Square,
   ChevronRight, CheckCircle, Clock, Download, Mic, RotateCcw, ChevronDown,
-  ArrowLeft, ImageIcon, Upload
+  ArrowLeft, ImageIcon, Upload, Layers, Target
 } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
+import { Badge } from "@/components/ui/badge";
 
 const tabs = [
   { id: "listening", label: "Listening", icon: Headphones },
@@ -19,32 +20,103 @@ const tabs = [
 /* ═══════════════════ LISTENING TAB ═══════════════════ */
 const ListeningTab = () => {
   const navigate = useNavigate();
+  const [openItems, setOpenItems] = useState<Set<string>>(new Set());
+
+  const toggleItem = (id: string) => {
+    setOpenItems((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
   const tests = [
-    { name: "Real Exam Listening 1", route: "/listening-test" },
-    { name: "Real Exam Listening 2", route: "/listening-test-2" },
-    { name: "Real Exam Listening 3", route: "/listening-test-4" },
-    { name: "Real Exam Listening 4", route: "/listening-test-5" },
-    { name: "Real Exam Listening 5", route: "/listening-test-6" },
-    { name: "Pre-Test Listening 1", route: "/listening-test-3" },
+    { id: "l1", name: "Real Exam Listening 1", route: "/listening-test", desc: "Academic · Section 1–4", difficulty: "Medium", duration: "30 min", sections: 4, type: "Academic", questions: 40, band: "6.5–8.0" },
+    { id: "l2", name: "Real Exam Listening 2", route: "/listening-test-2", desc: "Academic · Section 1–4", difficulty: "Medium", duration: "30 min", sections: 4, type: "Academic", questions: 40, band: "6.5–8.0" },
+    { id: "l3", name: "Real Exam Listening 3", route: "/listening-test-4", desc: "Academic · Section 1–4", difficulty: "Hard", duration: "30 min", sections: 4, type: "Academic", questions: 40, band: "7.0–8.5" },
+    { id: "l4", name: "Real Exam Listening 4", route: "/listening-test-5", desc: "Academic · Section 1–4", difficulty: "Medium", duration: "30 min", sections: 4, type: "Academic", questions: 40, band: "6.5–8.0" },
+    { id: "l5", name: "Real Exam Listening 5", route: "/listening-test-6", desc: "Academic · Section 1–4", difficulty: "Hard", duration: "30 min", sections: 4, type: "Academic", questions: 40, band: "7.0–8.5" },
+    { id: "l6", name: "Pre-Test Listening 1", route: "/listening-test-3", desc: "Academic · Section 1–4", difficulty: "Easy", duration: "30 min", sections: 4, type: "Academic", questions: 40, band: "5.0–6.5" },
   ];
+
   return (
-    <div className="space-y-6">
-      {tests.map((test, i) => (
-        <div key={i} className="p-6 rounded-2xl border border-border bg-card text-center">
-          <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
-            <Headphones className="w-8 h-8 text-primary" />
-          </div>
-          <h3 className="font-heading font-semibold text-xl mb-2">{test.name}</h3>
-          <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
-            Real exam practice material — full IELTS Listening test with authentic audio, all question types, and scoring.
-          </p>
-          <button onClick={() => navigate(test.route)}
-            className="px-8 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors inline-flex items-center gap-2"
-          >
-            <Play className="w-4 h-4" /> Start Full Listening Test
-          </button>
-        </div>
-      ))}
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h3 className="font-heading font-semibold text-lg">Listening Tests</h3>
+        <Badge variant="secondary">{tests.length} Tests</Badge>
+      </div>
+      <div className="space-y-2">
+        {tests.map((test, i) => {
+          const isOpen = openItems.has(test.id);
+          return (
+            <motion.div
+              key={test.id}
+              initial={false}
+              className="rounded-xl border border-border bg-card overflow-hidden"
+            >
+              <button
+                onClick={() => toggleItem(test.id)}
+                className="w-full flex items-center justify-between px-4 sm:px-5 py-4 text-left hover:bg-muted/50 transition-colors"
+              >
+                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                  <span className="text-sm font-mono font-semibold text-muted-foreground shrink-0 w-12 sm:w-14">
+                    Test {i + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <h4 className="font-heading font-semibold text-sm truncate">{test.name}</h4>
+                    <p className="text-xs text-muted-foreground">{test.desc}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-2 sm:ml-3">
+                  <Badge
+                    variant={test.difficulty === "Easy" ? "secondary" : test.difficulty === "Medium" ? "default" : "destructive"}
+                    className="text-[10px]"
+                  >
+                    {test.difficulty}
+                  </Badge>
+                  <Badge variant="outline" className="text-[10px] hidden sm:inline-flex">
+                    {test.questions} Q
+                  </Badge>
+                  <motion.div
+                    animate={{ rotate: isOpen ? 90 : 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </motion.div>
+                </div>
+              </button>
+
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.25, ease: "easeInOut" }}
+                    className="overflow-hidden"
+                  >
+                    <div className="px-4 sm:px-5 pb-5 pt-0 border-t border-border/50">
+                      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-3 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> {test.duration}</span>
+                        <span className="flex items-center gap-1.5"><Layers className="w-3.5 h-3.5" /> {test.sections} sections</span>
+                        <span className="flex items-center gap-1.5"><Headphones className="w-3.5 h-3.5" /> {test.type}</span>
+                        <span className="flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Target: {test.band}</span>
+                      </div>
+                      <button
+                        onClick={() => navigate(test.route)}
+                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+                      >
+                        <Play className="w-4 h-4" /> Testni boshlash
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          );
+        })}
+      </div>
     </div>
   );
 };
@@ -52,31 +124,102 @@ const ListeningTab = () => {
 /* ═══════════════════ READING TAB ═══════════════════ */
 const ReadingTab = () => {
   const navigate = useNavigate();
+  const [openItems, setOpenItems] = useState<Set<string>>(new Set());
+
+  const toggleItem = (id: string) => {
+    setOpenItems((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
   const tests = [
-    { name: "Real Exam Reading Test 1", route: "/reading-test" },
-    { name: "Real Exam Reading Test 2", route: "/reading-test-2" },
-    { name: "Real Exam Reading 3", route: "/reading-test-3" },
-    { name: "Real Exam Reading 4", route: "/reading-test-4" },
-    { name: "Real Exam Reading 5", route: "/reading-test-5" },
+    { id: "r1", name: "Real Exam Reading Test 1", route: "/reading-test", desc: "Academic · 3 Passages", difficulty: "Medium", duration: "60 min", passages: 3, type: "Academic", questions: 40, band: "6.5–8.0" },
+    { id: "r2", name: "Real Exam Reading Test 2", route: "/reading-test-2", desc: "Academic · 3 Passages", difficulty: "Medium", duration: "60 min", passages: 3, type: "Academic", questions: 40, band: "6.5–8.0" },
+    { id: "r3", name: "Real Exam Reading 3", route: "/reading-test-3", desc: "Academic · 3 Passages", difficulty: "Hard", duration: "60 min", passages: 3, type: "Academic", questions: 40, band: "7.0–8.5" },
+    { id: "r4", name: "Real Exam Reading 4", route: "/reading-test-4", desc: "Academic · 3 Passages", difficulty: "Medium", duration: "60 min", passages: 3, type: "Academic", questions: 40, band: "6.5–8.0" },
+    { id: "r5", name: "Real Exam Reading 5", route: "/reading-test-5", desc: "Academic · 3 Passages", difficulty: "Hard", duration: "60 min", passages: 3, type: "Academic", questions: 40, band: "7.0–8.5" },
   ];
+
   return (
-    <div className="space-y-6">
-      {tests.map((test, i) => (
-        <div key={i} className="p-6 rounded-2xl border border-border bg-card text-center">
-          <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
-            <BookOpen className="w-8 h-8 text-primary" />
-          </div>
-          <h3 className="font-heading font-semibold text-xl mb-2">{test.name}</h3>
-          <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
-            Take a full IELTS Academic Reading test with passages, all question types, timer, and scoring.
-          </p>
-          <button onClick={() => navigate(test.route)}
-            className="px-8 py-3 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors inline-flex items-center gap-2"
-          >
-            <Play className="w-4 h-4" /> Start Full Reading Test
-          </button>
-        </div>
-      ))}
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h3 className="font-heading font-semibold text-lg">Reading Tests</h3>
+        <Badge variant="secondary">{tests.length} Tests</Badge>
+      </div>
+      <div className="space-y-2">
+        {tests.map((test, i) => {
+          const isOpen = openItems.has(test.id);
+          return (
+            <motion.div
+              key={test.id}
+              initial={false}
+              className="rounded-xl border border-border bg-card overflow-hidden"
+            >
+              <button
+                onClick={() => toggleItem(test.id)}
+                className="w-full flex items-center justify-between px-4 sm:px-5 py-4 text-left hover:bg-muted/50 transition-colors"
+              >
+                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                  <span className="text-sm font-mono font-semibold text-muted-foreground shrink-0 w-12 sm:w-14">
+                    Test {i + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <h4 className="font-heading font-semibold text-sm truncate">{test.name}</h4>
+                    <p className="text-xs text-muted-foreground">{test.desc}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-2 sm:ml-3">
+                  <Badge
+                    variant={test.difficulty === "Easy" ? "secondary" : test.difficulty === "Medium" ? "default" : "destructive"}
+                    className="text-[10px]"
+                  >
+                    {test.difficulty}
+                  </Badge>
+                  <Badge variant="outline" className="text-[10px] hidden sm:inline-flex">
+                    {test.questions} Q
+                  </Badge>
+                  <motion.div
+                    animate={{ rotate: isOpen ? 90 : 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  </motion.div>
+                </div>
+              </button>
+
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.25, ease: "easeInOut" }}
+                    className="overflow-hidden"
+                  >
+                    <div className="px-4 sm:px-5 pb-5 pt-0 border-t border-border/50">
+                      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-3 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> {test.duration}</span>
+                        <span className="flex items-center gap-1.5"><BookOpen className="w-3.5 h-3.5" /> {test.passages} passages</span>
+                        <span className="flex items-center gap-1.5"><BookOpen className="w-3.5 h-3.5" /> {test.type}</span>
+                        <span className="flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Target: {test.band}</span>
+                      </div>
+                      <button
+                        onClick={() => navigate(test.route)}
+                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+                      >
+                        <Play className="w-4 h-4" /> Testni boshlash
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          );
+        })}
+      </div>
     </div>
   );
 };
