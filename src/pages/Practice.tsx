@@ -9,6 +9,32 @@ import {
 } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 import { Badge } from "@/components/ui/badge";
+import { useTestProgress, statusLabel, type TestStatus } from "@/hooks/useTestProgress";
+
+const StatusBadge = ({ status }: { status: TestStatus }) => {
+  const cls =
+    status === "completed"
+      ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+      : status === "in_progress"
+      ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30"
+      : "bg-muted text-muted-foreground border-border";
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[10px] font-medium ${cls}`}
+    >
+      <span
+        className={`w-1.5 h-1.5 rounded-full ${
+          status === "completed"
+            ? "bg-emerald-500"
+            : status === "in_progress"
+            ? "bg-amber-500 animate-pulse"
+            : "bg-muted-foreground/50"
+        }`}
+      />
+      {statusLabel(status)}
+    </span>
+  );
+};
 
 const tabs = [
   { id: "listening", label: "Listening", icon: Headphones },
@@ -22,6 +48,8 @@ const ListeningTab = () => {
   const navigate = useNavigate();
   const [openItems, setOpenItems] = useState<Set<string>>(new Set());
 
+  const { getStatus, setStatus } = useTestProgress();
+
   const toggleItem = (id: string) => {
     setOpenItems((prev) => {
       const next = new Set(prev);
@@ -29,6 +57,11 @@ const ListeningTab = () => {
       else next.add(id);
       return next;
     });
+  };
+
+  const startTest = (id: string, route: string) => {
+    if (getStatus(id) === "not_started") setStatus(id, "in_progress");
+    navigate(route);
   };
 
   const tests = [
@@ -49,6 +82,7 @@ const ListeningTab = () => {
       <div className="space-y-2">
         {tests.map((test, i) => {
           const isOpen = openItems.has(test.id);
+          const status = getStatus(test.id);
           return (
             <motion.div
               key={test.id}
@@ -69,13 +103,14 @@ const ListeningTab = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-2 sm:ml-3">
+                  <StatusBadge status={status} />
                   <Badge
                     variant={test.difficulty === "Easy" ? "secondary" : test.difficulty === "Medium" ? "default" : "destructive"}
-                    className="text-[10px]"
+                    className="text-[10px] hidden sm:inline-flex"
                   >
                     {test.difficulty}
                   </Badge>
-                  <Badge variant="outline" className="text-[10px] hidden sm:inline-flex">
+                  <Badge variant="outline" className="text-[10px] hidden md:inline-flex">
                     {test.questions} Q
                   </Badge>
                   <motion.div
@@ -103,12 +138,29 @@ const ListeningTab = () => {
                         <span className="flex items-center gap-1.5"><Headphones className="w-3.5 h-3.5" /> {test.type}</span>
                         <span className="flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Target: {test.band}</span>
                       </div>
-                      <button
-                        onClick={() => navigate(test.route)}
-                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
-                      >
-                        <Play className="w-4 h-4" /> Testni boshlash
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          onClick={() => startTest(test.id, test.route)}
+                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+                        >
+                          <Play className="w-4 h-4" /> Testni boshlash
+                        </button>
+                        {status !== "completed" ? (
+                          <button
+                            onClick={() => setStatus(test.id, "completed")}
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-sm font-medium hover:bg-emerald-500/10 transition-colors"
+                          >
+                            <CheckCircle className="w-4 h-4" /> Mark as completed
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => setStatus(test.id, "not_started")}
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border text-sm font-medium text-muted-foreground hover:bg-muted/50 transition-colors"
+                          >
+                            <RotateCcw className="w-4 h-4" /> Reset progress
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </motion.div>
                 )}
@@ -125,6 +177,7 @@ const ListeningTab = () => {
 const ReadingTab = () => {
   const navigate = useNavigate();
   const [openItems, setOpenItems] = useState<Set<string>>(new Set());
+  const { getStatus, setStatus } = useTestProgress();
 
   const toggleItem = (id: string) => {
     setOpenItems((prev) => {
@@ -133,6 +186,11 @@ const ReadingTab = () => {
       else next.add(id);
       return next;
     });
+  };
+
+  const startTest = (id: string, route: string) => {
+    if (getStatus(id) === "not_started") setStatus(id, "in_progress");
+    navigate(route);
   };
 
   const tests = [
@@ -152,6 +210,7 @@ const ReadingTab = () => {
       <div className="space-y-2">
         {tests.map((test, i) => {
           const isOpen = openItems.has(test.id);
+          const status = getStatus(test.id);
           return (
             <motion.div
               key={test.id}
@@ -172,13 +231,14 @@ const ReadingTab = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-2 sm:ml-3">
+                  <StatusBadge status={status} />
                   <Badge
                     variant={test.difficulty === "Easy" ? "secondary" : test.difficulty === "Medium" ? "default" : "destructive"}
-                    className="text-[10px]"
+                    className="text-[10px] hidden sm:inline-flex"
                   >
                     {test.difficulty}
                   </Badge>
-                  <Badge variant="outline" className="text-[10px] hidden sm:inline-flex">
+                  <Badge variant="outline" className="text-[10px] hidden md:inline-flex">
                     {test.questions} Q
                   </Badge>
                   <motion.div
@@ -206,12 +266,29 @@ const ReadingTab = () => {
                         <span className="flex items-center gap-1.5"><BookOpen className="w-3.5 h-3.5" /> {test.type}</span>
                         <span className="flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Target: {test.band}</span>
                       </div>
-                      <button
-                        onClick={() => navigate(test.route)}
-                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
-                      >
-                        <Play className="w-4 h-4" /> Testni boshlash
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          onClick={() => startTest(test.id, test.route)}
+                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+                        >
+                          <Play className="w-4 h-4" /> Testni boshlash
+                        </button>
+                        {status !== "completed" ? (
+                          <button
+                            onClick={() => setStatus(test.id, "completed")}
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-sm font-medium hover:bg-emerald-500/10 transition-colors"
+                          >
+                            <CheckCircle className="w-4 h-4" /> Mark as completed
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => setStatus(test.id, "not_started")}
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border text-sm font-medium text-muted-foreground hover:bg-muted/50 transition-colors"
+                          >
+                            <RotateCcw className="w-4 h-4" /> Reset progress
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </motion.div>
                 )}
