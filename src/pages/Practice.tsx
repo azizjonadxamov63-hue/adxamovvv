@@ -9,6 +9,32 @@ import {
 } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 import { Badge } from "@/components/ui/badge";
+import { useTestProgress, statusLabel, type TestStatus } from "@/hooks/useTestProgress";
+
+const StatusBadge = ({ status }: { status: TestStatus }) => {
+  const cls =
+    status === "completed"
+      ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+      : status === "in_progress"
+      ? "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30"
+      : "bg-muted text-muted-foreground border-border";
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[10px] font-medium ${cls}`}
+    >
+      <span
+        className={`w-1.5 h-1.5 rounded-full ${
+          status === "completed"
+            ? "bg-emerald-500"
+            : status === "in_progress"
+            ? "bg-amber-500 animate-pulse"
+            : "bg-muted-foreground/50"
+        }`}
+      />
+      {statusLabel(status)}
+    </span>
+  );
+};
 
 const tabs = [
   { id: "listening", label: "Listening", icon: Headphones },
