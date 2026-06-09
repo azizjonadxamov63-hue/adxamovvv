@@ -82,6 +82,7 @@ const ListeningTab = () => {
       <div className="space-y-2">
         {tests.map((test, i) => {
           const isOpen = openItems.has(test.id);
+          const status = getStatus(test.id);
           return (
             <motion.div
               key={test.id}
