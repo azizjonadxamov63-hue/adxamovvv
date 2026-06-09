@@ -231,13 +231,14 @@ const ReadingTab = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-2 sm:ml-3">
+                  <StatusBadge status={status} />
                   <Badge
                     variant={test.difficulty === "Easy" ? "secondary" : test.difficulty === "Medium" ? "default" : "destructive"}
-                    className="text-[10px]"
+                    className="text-[10px] hidden sm:inline-flex"
                   >
                     {test.difficulty}
                   </Badge>
-                  <Badge variant="outline" className="text-[10px] hidden sm:inline-flex">
+                  <Badge variant="outline" className="text-[10px] hidden md:inline-flex">
                     {test.questions} Q
                   </Badge>
                   <motion.div
