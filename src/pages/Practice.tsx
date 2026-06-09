@@ -48,7 +48,8 @@ const ListeningTab = () => {
   const navigate = useNavigate();
   const [openItems, setOpenItems] = useState<Set<string>>(new Set());
 
-  const toggleItem = (id: string) => {
+  const { getStatus, setStatus } = useTestProgress();
+
     setOpenItems((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
