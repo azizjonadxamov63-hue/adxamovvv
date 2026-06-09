@@ -5,9 +5,10 @@ import { jsPDF } from "jspdf";
 import {
   Headphones, BookOpen, Pen, MessageCircle, Play, Pause, Square,
   ChevronRight, CheckCircle, Clock, Download, Mic, RotateCcw, ChevronDown,
-  ArrowLeft, ImageIcon, Upload
+  ArrowLeft, ImageIcon, Upload, Layers, Target
 } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
+import { Badge } from "@/components/ui/badge";
 
 const tabs = [
   { id: "listening", label: "Listening", icon: Headphones },
