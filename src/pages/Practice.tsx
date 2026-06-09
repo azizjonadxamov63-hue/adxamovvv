@@ -177,6 +177,7 @@ const ListeningTab = () => {
 const ReadingTab = () => {
   const navigate = useNavigate();
   const [openItems, setOpenItems] = useState<Set<string>>(new Set());
+  const { getStatus, setStatus } = useTestProgress();
 
   const toggleItem = (id: string) => {
     setOpenItems((prev) => {
@@ -185,6 +186,11 @@ const ReadingTab = () => {
       else next.add(id);
       return next;
     });
+  };
+
+  const startTest = (id: string, route: string) => {
+    if (getStatus(id) === "not_started") setStatus(id, "in_progress");
+    navigate(route);
   };
 
   const tests = [
