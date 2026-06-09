@@ -138,12 +138,29 @@ const ListeningTab = () => {
                         <span className="flex items-center gap-1.5"><Headphones className="w-3.5 h-3.5" /> {test.type}</span>
                         <span className="flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Target: {test.band}</span>
                       </div>
-                      <button
-                        onClick={() => navigate(test.route)}
-                        className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
-                      >
-                        <Play className="w-4 h-4" /> Testni boshlash
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          onClick={() => startTest(test.id, test.route)}
+                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+                        >
+                          <Play className="w-4 h-4" /> Testni boshlash
+                        </button>
+                        {status !== "completed" ? (
+                          <button
+                            onClick={() => setStatus(test.id, "completed")}
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-sm font-medium hover:bg-emerald-500/10 transition-colors"
+                          >
+                            <CheckCircle className="w-4 h-4" /> Mark as completed
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => setStatus(test.id, "not_started")}
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border text-sm font-medium text-muted-foreground hover:bg-muted/50 transition-colors"
+                          >
+                            <RotateCcw className="w-4 h-4" /> Reset progress
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </motion.div>
                 )}
