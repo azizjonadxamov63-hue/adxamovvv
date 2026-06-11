@@ -199,6 +199,7 @@ const ReadingTab = () => {
     { id: "r3", name: "Real Exam Reading 3", route: "/reading-test-3", desc: "Academic · 3 Passages", difficulty: "Hard", duration: "60 min", passages: 3, type: "Academic", questions: 40, band: "7.0–8.5" },
     { id: "r4", name: "Real Exam Reading 4", route: "/reading-test-4", desc: "Academic · 3 Passages", difficulty: "Medium", duration: "60 min", passages: 3, type: "Academic", questions: 40, band: "6.5–8.0" },
     { id: "r5", name: "Real Exam Reading 5", route: "/reading-test-5", desc: "Academic · 3 Passages", difficulty: "Hard", duration: "60 min", passages: 3, type: "Academic", questions: 40, band: "7.0–8.5" },
+    { id: "r6", name: "Real Exam Reading 6", route: "/reading-test-6", desc: "Academic · 3 Passages", difficulty: "Hard", duration: "60 min", passages: 3, type: "Academic", questions: 40, band: "7.0–8.5" },
   ];
 
   return (
