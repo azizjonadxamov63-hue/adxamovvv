@@ -1,0 +1,196 @@
+import { useEffect, useRef, useState } from "react";
+import { Menu, X, Minus, Plus, ArrowLeft } from "lucide-react";
+import { Link } from "react-router-dom";
+
+type Theme = "white" | "black" | "sunset";
+
+interface TestViewerProps {
+  src: string;
+  topic: string;
+  allowAutoplay?: boolean;
+}
+
+const STORAGE_KEY = "test-reader-settings";
+const STYLE_ID = "__reader_injected_styles__";
+
+const themeStyles: Record<Theme, { bg: string; color: string }> = {
+  white: { bg: "#ffffff", color: "#111111" },
+  black: { bg: "#0d0d0d", color: "#ececec" },
+  sunset: { bg: "#fbe7c6", color: "#3a2a13" },
+};
+
+const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [open, setOpen] = useState(false);
+  const [loaded, setLoaded] = useState(0);
+
+  const initial = (() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw) as { scale: number; theme: Theme };
+    } catch {}
+    return { scale: 1, theme: "white" as Theme };
+  })();
+
+  const [scale, setScale] = useState<number>(initial.scale);
+  const [theme, setTheme] = useState<Theme>(initial.theme);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ scale, theme }));
+    } catch {}
+  }, [scale, theme]);
+
+  // Inject styles into iframe whenever settings change or iframe reloads
+  useEffect(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+    let doc: Document | null = null;
+    try {
+      doc = iframe.contentDocument;
+    } catch {
+      return;
+    }
+    if (!doc || !doc.body) return;
+
+    const t = themeStyles[theme];
+    let style = doc.getElementById(STYLE_ID) as HTMLStyleElement | null;
+    if (!style) {
+      style = doc.createElement("style");
+      style.id = STYLE_ID;
+      doc.head.appendChild(style);
+    }
+    style.textContent = `
+      html, body {
+        background: ${t.bg} !important;
+        color: ${t.color} !important;
+      }
+      body {
+        font-size: ${scale * 100}% !important;
+      }
+      body * {
+        background-color: transparent !important;
+        border-color: rgba(127,127,127,0.25) !important;
+      }
+      body *:not(input):not(textarea):not(select):not(button):not(option) {
+        color: inherit !important;
+      }
+      input, textarea, select {
+        background: ${theme === "black" ? "#1a1a1a" : "rgba(255,255,255,0.6)"} !important;
+        color: ${t.color} !important;
+        border: 1px solid rgba(127,127,127,0.4) !important;
+      }
+      button {
+        color: inherit !important;
+      }
+      img, svg, video, audio, canvas { background: transparent !important; }
+    `;
+  }, [scale, theme, loaded]);
+
+  return (
+    <div
+      className="w-full flex flex-col"
+      style={{ height: "100vh", background: themeStyles[theme].bg }}
+    >
+      {/* Top toolbar */}
+      <div
+        className="flex items-center justify-between gap-3 px-4 py-2 border-b shrink-0"
+        style={{
+          background: themeStyles[theme].bg,
+          color: themeStyles[theme].color,
+          borderColor: "rgba(127,127,127,0.25)",
+        }}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <Link
+            to="/practice"
+            className="p-2 rounded-md hover:bg-black/10 dark:hover:bg-white/10 shrink-0"
+            aria-label="Back"
+          >
+            <ArrowLeft size={18} />
+          </Link>
+          <h1 className="font-heading font-semibold text-base md:text-lg truncate">
+            {topic}
+          </h1>
+        </div>
+        <button
+          onClick={() => setOpen(o => !o)}
+          className="p-2 rounded-md hover:bg-black/10 dark:hover:bg-white/10 shrink-0"
+          aria-label="Reader settings"
+        >
+          {open ? <X size={20} /> : <Menu size={20} />}
+        </button>
+      </div>
+
+      {/* Settings panel */}
+      {open && (
+        <div
+          className="border-b shrink-0 px-4 py-3 flex flex-wrap items-center gap-6"
+          style={{
+            background: themeStyles[theme].bg,
+            color: themeStyles[theme].color,
+            borderColor: "rgba(127,127,127,0.25)",
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-medium">Text Size</span>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setScale(s => Math.max(0.7, +(s - 0.1).toFixed(2)))}
+                className="px-3 py-1.5 rounded-md border text-sm font-semibold hover:bg-black/10 dark:hover:bg-white/10"
+                style={{ borderColor: "rgba(127,127,127,0.4)" }}
+                aria-label="Decrease text size"
+              >
+                <Minus size={14} className="inline" /> A
+              </button>
+              <span className="px-2 text-xs opacity-70 w-12 text-center">
+                {Math.round(scale * 100)}%
+              </span>
+              <button
+                onClick={() => setScale(s => Math.min(1.8, +(s + 0.1).toFixed(2)))}
+                className="px-3 py-1.5 rounded-md border text-sm font-semibold hover:bg-black/10 dark:hover:bg-white/10"
+                style={{ borderColor: "rgba(127,127,127,0.4)" }}
+                aria-label="Increase text size"
+              >
+                A <Plus size={14} className="inline" />
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-medium">Theme</span>
+            <div className="flex items-center gap-2">
+              {(["white", "black", "sunset"] as Theme[]).map(t => (
+                <button
+                  key={t}
+                  onClick={() => setTheme(t)}
+                  className={`w-8 h-8 rounded-full border-2 transition-transform ${
+                    theme === t ? "scale-110 ring-2 ring-offset-2 ring-primary" : ""
+                  }`}
+                  style={{
+                    background: themeStyles[t].bg,
+                    borderColor: t === "white" ? "#ccc" : themeStyles[t].bg,
+                  }}
+                  aria-label={`${t} theme`}
+                  title={t.charAt(0).toUpperCase() + t.slice(1)}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Iframe */}
+      <iframe
+        ref={iframeRef}
+        src={src}
+        title={topic}
+        className="w-full flex-1 border-0"
+        allow={allowAutoplay ? "autoplay; encrypted-media" : undefined}
+        onLoad={() => setLoaded(n => n + 1)}
+      />
+    </div>
+  );
+};
+
+export default TestViewer;
