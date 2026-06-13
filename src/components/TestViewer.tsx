@@ -24,25 +24,23 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(0);
 
-  const initial = (() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw) as { scale: number; theme: Theme };
-    } catch {}
-    return { scale: 1, theme: "white" as Theme };
-  })();
+  // Always start fresh on each load — no persistence, no auto-apply.
+  const [scale, setScale] = useState<number>(1);
+  const [theme, setTheme] = useState<Theme>("white");
+  const [touched, setTouched] = useState(false);
 
-  const [scale, setScale] = useState<number>(initial.scale);
-  const [theme, setTheme] = useState<Theme>(initial.theme);
+  const updateScale = (next: number) => {
+    setTouched(true);
+    setScale(next);
+  };
+  const updateTheme = (next: Theme) => {
+    setTouched(true);
+    setTheme(next);
+  };
 
+  // Only inject styles after the user has interacted with a setting.
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ scale, theme }));
-    } catch {}
-  }, [scale, theme]);
-
-  // Inject styles into iframe whenever settings change or iframe reloads
-  useEffect(() => {
+    if (!touched) return;
     const iframe = iframeRef.current;
     if (!iframe) return;
     let doc: Document | null = null;
@@ -85,7 +83,8 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
       }
       img, svg, video, audio, canvas { background: transparent !important; }
     `;
-  }, [scale, theme, loaded]);
+  }, [scale, theme, loaded, touched]);
+
 
   return (
     <div
