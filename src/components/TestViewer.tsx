@@ -162,7 +162,7 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
               {(["white", "black", "sunset"] as Theme[]).map(t => (
                 <button
                   key={t}
-                  onClick={() => setTheme(t)}
+                  onClick={() => updateTheme(t)}
                   className={`w-8 h-8 rounded-full border-2 transition-transform ${
                     theme === t ? "scale-110 ring-2 ring-offset-2 ring-primary" : ""
                   }`}
