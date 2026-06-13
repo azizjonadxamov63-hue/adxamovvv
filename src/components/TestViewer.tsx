@@ -146,7 +146,7 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
                 {Math.round(scale * 100)}%
               </span>
               <button
-                onClick={() => setScale(s => Math.min(1.8, +(s + 0.1).toFixed(2)))}
+                onClick={() => updateScale(Math.min(1.8, +(scale + 0.1).toFixed(2)))}
                 className="px-3 py-1.5 rounded-md border text-sm font-semibold hover:bg-black/10 dark:hover:bg-white/10"
                 style={{ borderColor: "rgba(127,127,127,0.4)" }}
                 aria-label="Increase text size"
