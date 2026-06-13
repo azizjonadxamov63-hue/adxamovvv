@@ -85,8 +85,6 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
     `;
   }, [scale, theme, loaded, touched]);
 
-
-  return (
   // Drop any previously stored reader settings from older versions
   useEffect(() => {
     try { localStorage.removeItem(STORAGE_KEY); } catch {}
