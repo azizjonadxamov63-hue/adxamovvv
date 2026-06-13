@@ -24,25 +24,23 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(0);
 
-  const initial = (() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw) as { scale: number; theme: Theme };
-    } catch {}
-    return { scale: 1, theme: "white" as Theme };
-  })();
+  // Always start fresh on each load — no persistence, no auto-apply.
+  const [scale, setScale] = useState<number>(1);
+  const [theme, setTheme] = useState<Theme>("white");
+  const [touched, setTouched] = useState(false);
 
-  const [scale, setScale] = useState<number>(initial.scale);
-  const [theme, setTheme] = useState<Theme>(initial.theme);
+  const updateScale = (next: number) => {
+    setTouched(true);
+    setScale(next);
+  };
+  const updateTheme = (next: Theme) => {
+    setTouched(true);
+    setTheme(next);
+  };
 
+  // Only inject styles after the user has interacted with a setting.
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ scale, theme }));
-    } catch {}
-  }, [scale, theme]);
-
-  // Inject styles into iframe whenever settings change or iframe reloads
-  useEffect(() => {
+    if (!touched) return;
     const iframe = iframeRef.current;
     if (!iframe) return;
     let doc: Document | null = null;
@@ -85,19 +83,27 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
       }
       img, svg, video, audio, canvas { background: transparent !important; }
     `;
-  }, [scale, theme, loaded]);
+  }, [scale, theme, loaded, touched]);
+
+  // Drop any previously stored reader settings from older versions
+  useEffect(() => {
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+  }, []);
+
+  const toolbarBg = touched ? themeStyles[theme].bg : undefined;
+  const toolbarFg = touched ? themeStyles[theme].color : undefined;
 
   return (
     <div
-      className="w-full flex flex-col"
-      style={{ height: "100vh", background: themeStyles[theme].bg }}
+      className="w-full flex flex-col bg-background text-foreground"
+      style={{ height: "100vh", background: toolbarBg }}
     >
       {/* Top toolbar */}
       <div
         className="flex items-center justify-between gap-3 px-4 py-2 border-b shrink-0"
         style={{
-          background: themeStyles[theme].bg,
-          color: themeStyles[theme].color,
+          background: toolbarBg,
+          color: toolbarFg,
           borderColor: "rgba(127,127,127,0.25)",
         }}
       >
@@ -136,7 +142,7 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
             <span className="text-sm font-medium">Text Size</span>
             <div className="flex items-center gap-1">
               <button
-                onClick={() => setScale(s => Math.max(0.7, +(s - 0.1).toFixed(2)))}
+                onClick={() => updateScale(Math.max(0.7, +(scale - 0.1).toFixed(2)))}
                 className="px-3 py-1.5 rounded-md border text-sm font-semibold hover:bg-black/10 dark:hover:bg-white/10"
                 style={{ borderColor: "rgba(127,127,127,0.4)" }}
                 aria-label="Decrease text size"
@@ -147,7 +153,7 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
                 {Math.round(scale * 100)}%
               </span>
               <button
-                onClick={() => setScale(s => Math.min(1.8, +(s + 0.1).toFixed(2)))}
+                onClick={() => updateScale(Math.min(1.8, +(scale + 0.1).toFixed(2)))}
                 className="px-3 py-1.5 rounded-md border text-sm font-semibold hover:bg-black/10 dark:hover:bg-white/10"
                 style={{ borderColor: "rgba(127,127,127,0.4)" }}
                 aria-label="Increase text size"
@@ -163,7 +169,7 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
               {(["white", "black", "sunset"] as Theme[]).map(t => (
                 <button
                   key={t}
-                  onClick={() => setTheme(t)}
+                  onClick={() => updateTheme(t)}
                   className={`w-8 h-8 rounded-full border-2 transition-transform ${
                     theme === t ? "scale-110 ring-2 ring-offset-2 ring-primary" : ""
                   }`}
