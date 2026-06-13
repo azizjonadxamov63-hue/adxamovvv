@@ -87,16 +87,25 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
 
 
   return (
+  // Drop any previously stored reader settings from older versions
+  useEffect(() => {
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+  }, []);
+
+  const toolbarBg = touched ? themeStyles[theme].bg : undefined;
+  const toolbarFg = touched ? themeStyles[theme].color : undefined;
+
+  return (
     <div
-      className="w-full flex flex-col"
-      style={{ height: "100vh", background: themeStyles[theme].bg }}
+      className="w-full flex flex-col bg-background text-foreground"
+      style={{ height: "100vh", background: toolbarBg }}
     >
       {/* Top toolbar */}
       <div
         className="flex items-center justify-between gap-3 px-4 py-2 border-b shrink-0"
         style={{
-          background: themeStyles[theme].bg,
-          color: themeStyles[theme].color,
+          background: toolbarBg,
+          color: toolbarFg,
           borderColor: "rgba(127,127,127,0.25)",
         }}
       >
