@@ -135,7 +135,7 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
             <span className="text-sm font-medium">Text Size</span>
             <div className="flex items-center gap-1">
               <button
-                onClick={() => setScale(s => Math.max(0.7, +(s - 0.1).toFixed(2)))}
+                onClick={() => updateScale(Math.max(0.7, +(scale - 0.1).toFixed(2)))}
                 className="px-3 py-1.5 rounded-md border text-sm font-semibold hover:bg-black/10 dark:hover:bg-white/10"
                 style={{ borderColor: "rgba(127,127,127,0.4)" }}
                 aria-label="Decrease text size"
