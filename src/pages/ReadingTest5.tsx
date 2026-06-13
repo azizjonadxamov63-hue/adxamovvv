@@ -1,14 +1,5 @@
-const ReadingTest5 = () => {
-  return (
-    <div className="w-full" style={{ height: "100vh" }}>
-      <iframe
-        src="/reading-test-5.html"
-        title="IELTS Real Exam Reading 5"
-        className="w-full h-full border-0"
-        style={{ minHeight: "100vh" }}
-      />
-    </div>
-  );
-};
-
+import TestViewer from "@/components/TestViewer";
+const ReadingTest5 = () => (
+  <TestViewer src="/reading-test-5.html" topic="Real Exam Reading 5" />
+);
 export default ReadingTest5;

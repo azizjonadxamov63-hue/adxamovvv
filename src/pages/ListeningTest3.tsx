@@ -1,15 +1,5 @@
-const ListeningTest3 = () => {
-  return (
-    <div className="w-full" style={{ height: "100vh" }}>
-      <iframe
-        src="/listening-test-3.html"
-        title="IELTS Pre-Test Listening 3"
-        className="w-full h-full border-0"
-        style={{ minHeight: "100vh" }}
-        allow="autoplay"
-      />
-    </div>
-  );
-};
-
+import TestViewer from "@/components/TestViewer";
+const ListeningTest3 = () => (
+  <TestViewer src="/listening-test-3.html" topic="Pre-Test Listening 1" allowAutoplay />
+);
 export default ListeningTest3;
