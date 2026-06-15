@@ -605,6 +605,15 @@ const WritingTab = () => {
   // Topic selection view
   return (
     <div className="space-y-6">
+      <EssayWriter
+        open={writerOpen}
+        onClose={() => setWriterOpen(false)}
+        title={writerConfig.title}
+        topic={writerConfig.topic}
+        imageUrl={writerConfig.imageUrl}
+        minWords={writerConfig.minWords}
+        defaultMinutes={writerConfig.minutes}
+      />
       <div className="flex gap-2 justify-center">
         <button onClick={() => { setWritingSubTab("task1"); setShowAllTopics(false); setSelectedTopic(null); }}
           className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${writingSubTab === "task1" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
