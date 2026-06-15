@@ -351,6 +351,21 @@ const WritingTab = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  // Fullscreen Essay Writer state
+  const [writerOpen, setWriterOpen] = useState(false);
+  const [writerConfig, setWriterConfig] = useState<{
+    title: string;
+    topic?: string;
+    imageUrl?: string | null;
+    minWords: number;
+    minutes: number;
+  }>({ title: "IELTS Writing", minWords: 250, minutes: 40 });
+
+  const openWriter = (cfg: { title: string; topic?: string; imageUrl?: string | null; minWords: number; minutes: number }) => {
+    setWriterConfig(cfg);
+    setWriterOpen(true);
+  };
+
   const topics = writingTask2Topics;
   const visibleTopics = showAllTopics ? topics : topics.slice(0, 1);
   const timerInit = 40 * 60;
