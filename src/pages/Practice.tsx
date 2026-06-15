@@ -683,9 +683,23 @@ const WritingTab = () => {
 
             {/* Right: Writing Area */}
             <div className="rounded-2xl border border-border bg-card p-4 flex flex-col">
-              <h4 className="font-heading font-semibold text-sm mb-3 flex items-center gap-2">
-                <Pen className="w-4 h-4 text-primary" /> Your Response
-              </h4>
+              <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
+                <h4 className="font-heading font-semibold text-sm flex items-center gap-2">
+                  <Pen className="w-4 h-4 text-primary" /> Your Response
+                </h4>
+                <button
+                  onClick={() => openWriter({
+                    title: "IELTS Writing Task 1",
+                    topic: "Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+                    imageUrl: task1Image,
+                    minWords: 150,
+                    minutes: 20,
+                  })}
+                  className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-semibold hover:opacity-90 transition-opacity inline-flex items-center gap-1.5"
+                >
+                  <Play className="w-3.5 h-3.5" /> Open Writing Window
+                </button>
+              </div>
               <p className="text-xs text-muted-foreground mb-3">Summarise the information by selecting and reporting the main features. Write at least 150 words.</p>
               <textarea
                 rows={16}
