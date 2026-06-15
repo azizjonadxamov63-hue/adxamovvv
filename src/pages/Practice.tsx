@@ -10,6 +10,7 @@ import {
 import SectionHeading from "@/components/SectionHeading";
 import { Badge } from "@/components/ui/badge";
 import { useTestProgress, statusLabel, type TestStatus } from "@/hooks/useTestProgress";
+import EssayWriter from "@/components/EssayWriter";
 
 const StatusBadge = ({ status }: { status: TestStatus }) => {
   const cls =
@@ -350,6 +351,21 @@ const WritingTab = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  // Fullscreen Essay Writer state
+  const [writerOpen, setWriterOpen] = useState(false);
+  const [writerConfig, setWriterConfig] = useState<{
+    title: string;
+    topic?: string;
+    imageUrl?: string | null;
+    minWords: number;
+    minutes: number;
+  }>({ title: "IELTS Writing", minWords: 250, minutes: 40 });
+
+  const openWriter = (cfg: { title: string; topic?: string; imageUrl?: string | null; minWords: number; minutes: number }) => {
+    setWriterConfig(cfg);
+    setWriterOpen(true);
+  };
+
   const topics = writingTask2Topics;
   const visibleTopics = showAllTopics ? topics : topics.slice(0, 1);
   const timerInit = 40 * 60;
@@ -589,6 +605,15 @@ const WritingTab = () => {
   // Topic selection view
   return (
     <div className="space-y-6">
+      <EssayWriter
+        open={writerOpen}
+        onClose={() => setWriterOpen(false)}
+        title={writerConfig.title}
+        topic={writerConfig.topic}
+        imageUrl={writerConfig.imageUrl}
+        minWords={writerConfig.minWords}
+        defaultMinutes={writerConfig.minutes}
+      />
       <div className="flex gap-2 justify-center">
         <button onClick={() => { setWritingSubTab("task1"); setShowAllTopics(false); setSelectedTopic(null); }}
           className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${writingSubTab === "task1" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
@@ -667,9 +692,23 @@ const WritingTab = () => {
 
             {/* Right: Writing Area */}
             <div className="rounded-2xl border border-border bg-card p-4 flex flex-col">
-              <h4 className="font-heading font-semibold text-sm mb-3 flex items-center gap-2">
-                <Pen className="w-4 h-4 text-primary" /> Your Response
-              </h4>
+              <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
+                <h4 className="font-heading font-semibold text-sm flex items-center gap-2">
+                  <Pen className="w-4 h-4 text-primary" /> Your Response
+                </h4>
+                <button
+                  onClick={() => openWriter({
+                    title: "IELTS Writing Task 1",
+                    topic: "Summarise the information by selecting and reporting the main features, and make comparisons where relevant.",
+                    imageUrl: task1Image,
+                    minWords: 150,
+                    minutes: 20,
+                  })}
+                  className="px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-semibold hover:opacity-90 transition-opacity inline-flex items-center gap-1.5"
+                >
+                  <Play className="w-3.5 h-3.5" /> Open Writing Window
+                </button>
+              </div>
               <p className="text-xs text-muted-foreground mb-3">Summarise the information by selecting and reporting the main features. Write at least 150 words.</p>
               <textarea
                 rows={16}
@@ -737,14 +776,12 @@ const WritingTab = () => {
                     <option value={90}>90 minutes</option>
                   </select>
                   <button onClick={() => {
-                    setSelectedTopic("own");
-                    setOwnWritingMode(true);
-                    setText("");
-                    setTimerOn(true);
-                    setTimerRunning(false);
-                    setTimerSeconds(ownTimerMinutes * 60);
-                    if (timerRef.current) clearInterval(timerRef.current);
-                    timerRef.current = null;
+                    openWriter({
+                      title: "IELTS Writing — Own Topic",
+                      topic: ownTopic || undefined,
+                      minWords: 250,
+                      minutes: ownTimerMinutes,
+                    });
                   }}
                     className="px-6 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors inline-flex items-center gap-2 ml-auto"
                   >
@@ -764,7 +801,7 @@ const WritingTab = () => {
             {visibleTopics.map((topic, i) => (
               <motion.div key={topic.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
                 className="p-5 rounded-2xl border border-border bg-card hover:border-primary/40 transition-colors cursor-pointer"
-                onClick={() => selectTopic(topic.id)}
+                onClick={() => openWriter({ title: "IELTS Writing Task 2", topic: topic.title, minWords: 250, minutes: 40 })}
               >
                 <p className="text-sm leading-relaxed">{topic.title}</p>
                 <p className="text-xs text-primary font-medium mt-2 flex items-center gap-1">
