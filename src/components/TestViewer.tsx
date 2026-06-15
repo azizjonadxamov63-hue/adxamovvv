@@ -66,12 +66,16 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
       body {
         font-size: ${scale * 100}% !important;
       }
-      body * {
+      body *:not([data-highlight-id]):not(.bg-yellow-300):not(.bg-yellow-200):not(mark) {
         background-color: transparent !important;
         border-color: rgba(127,127,127,0.25) !important;
       }
-      body *:not(input):not(textarea):not(select):not(button):not(option) {
+      body *:not(input):not(textarea):not(select):not(button):not(option):not([data-highlight-id]):not(.bg-yellow-300):not(.bg-yellow-200):not(mark) {
         color: inherit !important;
+      }
+      [data-highlight-id], .bg-yellow-300, .bg-yellow-200, mark {
+        background-color: #fde047 !important;
+        color: #111 !important;
       }
       input, textarea, select {
         background: ${theme === "black" ? "#1a1a1a" : "rgba(255,255,255,0.6)"} !important;
