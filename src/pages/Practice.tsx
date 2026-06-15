@@ -753,14 +753,12 @@ const WritingTab = () => {
                     <option value={90}>90 minutes</option>
                   </select>
                   <button onClick={() => {
-                    setSelectedTopic("own");
-                    setOwnWritingMode(true);
-                    setText("");
-                    setTimerOn(true);
-                    setTimerRunning(false);
-                    setTimerSeconds(ownTimerMinutes * 60);
-                    if (timerRef.current) clearInterval(timerRef.current);
-                    timerRef.current = null;
+                    openWriter({
+                      title: "IELTS Writing — Own Topic",
+                      topic: ownTopic || undefined,
+                      minWords: 250,
+                      minutes: ownTimerMinutes,
+                    });
                   }}
                     className="px-6 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors inline-flex items-center gap-2 ml-auto"
                   >
