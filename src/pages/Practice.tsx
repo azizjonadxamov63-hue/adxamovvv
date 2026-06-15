@@ -778,7 +778,7 @@ const WritingTab = () => {
             {visibleTopics.map((topic, i) => (
               <motion.div key={topic.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
                 className="p-5 rounded-2xl border border-border bg-card hover:border-primary/40 transition-colors cursor-pointer"
-                onClick={() => selectTopic(topic.id)}
+                onClick={() => openWriter({ title: "IELTS Writing Task 2", topic: topic.title, minWords: 250, minutes: 40 })}
               >
                 <p className="text-sm leading-relaxed">{topic.title}</p>
                 <p className="text-xs text-primary font-medium mt-2 flex items-center gap-1">
