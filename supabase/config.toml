@@ -1,1 +1,4 @@
 project_id = "nzgmyyvcwugpewfbmwpw"
+
+[functions.evaluate-essay]
+verify_jwt = false
