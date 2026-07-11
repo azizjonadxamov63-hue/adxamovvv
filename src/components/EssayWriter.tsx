@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Clock, Play, Pause, RotateCcw, Sparkles, CheckCircle2, Loader2 } from "lucide-react";
+import { X, Clock, Play, Pause, RotateCcw, Sparkles, CheckCircle2, Loader2, AlertTriangle, BookOpen, PenTool, Lightbulb } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 interface EssayWriterProps {
   open: boolean;
@@ -10,99 +11,40 @@ interface EssayWriterProps {
   imageUrl?: string | null;
   minWords: number;
   defaultMinutes: number;
+  taskType?: "task1" | "task2";
 }
 
-interface Rating {
-  band: number;
-  taskResponse: number;
-  coherence: number;
-  lexical: number;
-  grammar: number;
-  feedback: string[];
-  strengths: string[];
-  improvements: string[];
+interface Evaluation {
+  detectedTask: "task1" | "task2";
+  overallBand: number;
+  criteria: {
+    taskAchievementOrResponse: { label: string; band: number; feedback: string };
+    coherenceCohesion: { band: number; feedback: string };
+    lexicalResource: { band: number; feedback: string };
+    grammaticalRangeAccuracy: { band: number; feedback: string };
+  };
+  grammarMistakes: { incorrect: string; corrected: string; explanation: string }[];
+  vocabulary: {
+    strong: string[];
+    weakOrRepetitive: string[];
+    suggestions: { instead_of: string; use: string }[];
+    collocations: string[];
+  };
+  improvementAdvice: string[];
+  whatPreventsHigherBand: string;
+  modelAnswer: string;
 }
 
 const fmt = (s: number) =>
   `${Math.floor(s / 60).toString().padStart(2, "0")}:${(s % 60).toString().padStart(2, "0")}`;
 
-const pickBand = () => {
-  // 6.5, 7.0, 7.5, 8.0 (weighted slightly toward 7-7.5)
-  const pool = [6.5, 7.0, 7.0, 7.5, 7.5, 7.5, 8.0];
-  return pool[Math.floor(Math.random() * pool.length)];
-};
-
-const pick = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
-
-const buildRating = (wordCount: number, minWords: number): Rating => {
-  const baseBand = pickBand();
-  // tiny variance per criterion
-  const jitter = () => {
-    const choices = [-0.5, 0, 0, 0, 0.5];
-    return choices[Math.floor(Math.random() * choices.length)];
-  };
-  const clamp = (n: number) => Math.max(6, Math.min(8.5, n));
-  const tr = clamp(baseBand + jitter());
-  const cc = clamp(baseBand + jitter());
-  const lr = clamp(baseBand + jitter());
-  const gra = clamp(baseBand + jitter());
-
-  const strengthsPool = [
-    "Clear position is presented and maintained throughout the essay.",
-    "Ideas are logically organised with effective use of paragraphing.",
-    "A good range of cohesive devices is used naturally.",
-    "Vocabulary is used with flexibility and precision in most places.",
-    "A variety of complex grammatical structures is used accurately.",
-    "Main features are well summarised with appropriate data references.",
-    "Introduction and conclusion are well-crafted and on-topic.",
-  ];
-  const improvementsPool = [
-    "Develop main ideas more fully with specific examples.",
-    "Vary sentence openings to avoid repetition.",
-    "Use more precise collocations instead of general words like 'good' or 'bad'.",
-    "Watch article usage (a/an/the) and subject-verb agreement.",
-    "Use a wider range of linking words beyond 'and', 'but', 'so'.",
-    "Group related ideas into clearer paragraphs with stronger topic sentences.",
-    "Paraphrase the prompt more effectively in the introduction.",
-  ];
-  const feedbackPool = [
-    "Overall, this is a well-structured response that addresses the task effectively.",
-    "Your essay demonstrates a confident command of academic English.",
-    "The argument flows logically and your conclusion ties the ideas together nicely.",
-    "With a few refinements in lexical range, this response could push toward a higher band.",
-    "Excellent effort — your writing shows clear progression and depth of thought.",
-  ];
-
-  const strengths = Array.from(new Set([pick(strengthsPool), pick(strengthsPool), pick(strengthsPool)]));
-  const improvements = Array.from(new Set([pick(improvementsPool), pick(improvementsPool)]));
-  const feedback = [pick(feedbackPool)];
-
-  if (wordCount < minWords) {
-    feedback.push(
-      `Your response is under the recommended ${minWords} words (you wrote ${wordCount}). In a real exam this would slightly limit your Task Response score.`,
-    );
-  } else {
-    feedback.push(`You wrote ${wordCount} words — comfortably above the ${minWords}-word minimum.`);
-  }
-
-  return {
-    band: baseBand,
-    taskResponse: tr,
-    coherence: cc,
-    lexical: lr,
-    grammar: gra,
-    strengths,
-    improvements,
-    feedback,
-  };
-};
-
-const EssayWriter = ({ open, onClose, title, topic, imageUrl, minWords, defaultMinutes }: EssayWriterProps) => {
+const EssayWriter = ({ open, onClose, title, topic, imageUrl, minWords, defaultMinutes, taskType }: EssayWriterProps) => {
   const [text, setText] = useState("");
   const [seconds, setSeconds] = useState(defaultMinutes * 60);
   const [running, setRunning] = useState(false);
-  const [rating, setRating] = useState<Rating | null>(null);
-  const [rating_loading, setRatingLoading] = useState(false);
+  const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -110,8 +52,9 @@ const EssayWriter = ({ open, onClose, title, topic, imageUrl, minWords, defaultM
       setText("");
       setSeconds(defaultMinutes * 60);
       setRunning(false);
-      setRating(null);
-      setRatingLoading(false);
+      setEvaluation(null);
+      setLoading(false);
+      setError(null);
     }
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
@@ -144,14 +87,26 @@ const EssayWriter = ({ open, onClose, title, topic, imageUrl, minWords, defaultM
 
   const wordCount = text.split(/\s+/).filter(Boolean).length;
 
-  const handleRate = () => {
-    if (!text.trim() || rating_loading) return;
-    setRatingLoading(true);
+  const handleRate = async () => {
+    if (!text.trim() || loading) return;
+    setLoading(true);
+    setError(null);
+    setEvaluation(null);
     setRunning(false);
-    setTimeout(() => {
-      setRating(buildRating(wordCount, minWords));
-      setRatingLoading(false);
-    }, 1400);
+    try {
+      const hint: "task1" | "task2" | undefined = taskType ?? (minWords <= 180 ? "task1" : "task2");
+      const { data, error: fnErr } = await supabase.functions.invoke("evaluate-essay", {
+        body: { essay: text, topic, taskType: hint },
+      });
+      if (fnErr) throw new Error(fnErr.message || "AI evaluation failed.");
+      if ((data as any)?.error) throw new Error((data as any).error);
+      if (!(data as any)?.evaluation) throw new Error("AI returned an invalid response.");
+      setEvaluation((data as any).evaluation as Evaluation);
+    } catch (e: any) {
+      setError(e?.message || "AI evaluation failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -234,63 +189,185 @@ const EssayWriter = ({ open, onClose, title, topic, imageUrl, minWords, defaultM
                 style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
               />
 
-              {rating && (
+              {loading && (
+                <div className="rounded-xl border border-blue-200 bg-blue-50 p-5 flex items-center gap-3">
+                  <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
+                  <div>
+                    <p className="font-semibold text-blue-800">AI examiner is analyzing your essay…</p>
+                    <p className="text-sm text-blue-700">This usually takes 10–25 seconds.</p>
+                  </div>
+                </div>
+              )}
+
+              {error && !loading && (
+                <div className="rounded-xl border border-red-200 bg-red-50 p-5 flex items-start gap-3">
+                  <AlertTriangle className="w-5 h-5 text-red-600 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="font-semibold text-red-800">Evaluation failed</p>
+                    <p className="text-sm text-red-700">{error}</p>
+                    <button
+                      onClick={handleRate}
+                      className="mt-2 px-3 py-1.5 rounded-md bg-red-600 text-white text-sm font-medium hover:bg-red-700"
+                    >
+                      Try again
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {evaluation && !loading && (
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5 sm:p-6 shadow-sm"
+                  className="space-y-4"
                 >
-                  <div className="flex flex-wrap items-center gap-4 mb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-16 h-16 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl font-bold shadow-md">
-                        {rating.band.toFixed(1)}
+                  {/* Overall */}
+                  <div className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5 sm:p-6 shadow-sm">
+                    <div className="flex flex-wrap items-center gap-4 mb-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-16 h-16 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl font-bold shadow-md">
+                          {evaluation.overallBand.toFixed(1)}
+                        </div>
+                        <div>
+                          <p className="text-xs uppercase tracking-wider font-semibold text-emerald-700">
+                            Estimated Overall Band
+                          </p>
+                          <p className="text-sm text-slate-600">
+                            {evaluation.detectedTask === "task1" ? "Academic Task 1" : "Task 2"} • AI estimate, not an official IELTS score
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-xs uppercase tracking-wider font-semibold text-emerald-700">
-                          Estimated Band Score
-                        </p>
-                        <p className="text-sm text-slate-600">Out of 9.0</p>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1 min-w-[280px]">
+                        {[
+                          { label: evaluation.criteria.taskAchievementOrResponse.label, v: evaluation.criteria.taskAchievementOrResponse.band },
+                          { label: "Coherence & Cohesion", v: evaluation.criteria.coherenceCohesion.band },
+                          { label: "Lexical Resource", v: evaluation.criteria.lexicalResource.band },
+                          { label: "Grammar & Accuracy", v: evaluation.criteria.grammaticalRangeAccuracy.band },
+                        ].map((c) => (
+                          <div key={c.label} className="rounded-lg bg-white border border-slate-200 p-2 text-center">
+                            <p className="text-[10px] uppercase tracking-wider font-semibold text-slate-500 leading-tight">
+                              {c.label}
+                            </p>
+                            <p className="text-lg font-bold text-slate-800 mt-1">{c.v.toFixed(1)}</p>
+                          </div>
+                        ))}
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1 min-w-[280px]">
+
+                    <div className="space-y-3 text-sm">
                       {[
-                        { label: "Task Response", v: rating.taskResponse },
-                        { label: "Coherence & Cohesion", v: rating.coherence },
-                        { label: "Lexical Resource", v: rating.lexical },
-                        { label: "Grammar & Accuracy", v: rating.grammar },
+                        { title: evaluation.criteria.taskAchievementOrResponse.label, fb: evaluation.criteria.taskAchievementOrResponse.feedback },
+                        { title: "Coherence & Cohesion", fb: evaluation.criteria.coherenceCohesion.feedback },
+                        { title: "Lexical Resource", fb: evaluation.criteria.lexicalResource.feedback },
+                        { title: "Grammatical Range & Accuracy", fb: evaluation.criteria.grammaticalRangeAccuracy.feedback },
                       ].map((c) => (
-                        <div key={c.label} className="rounded-lg bg-white border border-slate-200 p-2 text-center">
-                          <p className="text-[10px] uppercase tracking-wider font-semibold text-slate-500 leading-tight">
-                            {c.label}
-                          </p>
-                          <p className="text-lg font-bold text-slate-800 mt-1">{c.v.toFixed(1)}</p>
+                        <div key={c.title} className="rounded-lg bg-white border border-slate-200 p-3">
+                          <p className="font-semibold text-slate-800">{c.title}</p>
+                          <p className="text-slate-700 leading-relaxed mt-1">{c.fb}</p>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="space-y-3 text-sm">
-                    {rating.feedback.map((f, i) => (
-                      <p key={i} className="text-slate-700 leading-relaxed">{f}</p>
-                    ))}
-
-                    <div>
-                      <p className="font-semibold text-emerald-700 flex items-center gap-1.5 mb-1">
-                        <CheckCircle2 className="w-4 h-4" /> Strengths
+                  {/* Grammar */}
+                  {evaluation.grammarMistakes?.length > 0 && (
+                    <div className="rounded-2xl border border-rose-200 bg-white p-5 shadow-sm">
+                      <p className="font-semibold text-rose-700 flex items-center gap-1.5 mb-3">
+                        <AlertTriangle className="w-4 h-4" /> Grammar Analysis
                       </p>
-                      <ul className="list-disc pl-5 space-y-1 text-slate-700">
-                        {rating.strengths.map((s, i) => <li key={i}>{s}</li>)}
+                      <ul className="space-y-3">
+                        {evaluation.grammarMistakes.map((m, i) => (
+                          <li key={i} className="rounded-lg border border-slate-200 p-3 text-sm">
+                            <p className="text-rose-700"><span className="font-semibold">✗ </span>{m.incorrect}</p>
+                            <p className="text-emerald-700 mt-1"><span className="font-semibold">✓ </span>{m.corrected}</p>
+                            <p className="text-slate-600 mt-1 italic">{m.explanation}</p>
+                          </li>
+                        ))}
                       </ul>
                     </div>
-                    <div>
-                      <p className="font-semibold text-amber-700 flex items-center gap-1.5 mb-1">
-                        <Sparkles className="w-4 h-4" /> Areas to Improve
-                      </p>
-                      <ul className="list-disc pl-5 space-y-1 text-slate-700">
-                        {rating.improvements.map((s, i) => <li key={i}>{s}</li>)}
-                      </ul>
+                  )}
+
+                  {/* Vocabulary */}
+                  <div className="rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm">
+                    <p className="font-semibold text-indigo-700 flex items-center gap-1.5 mb-3">
+                      <BookOpen className="w-4 h-4" /> Vocabulary Analysis
+                    </p>
+                    <div className="grid sm:grid-cols-2 gap-3 text-sm">
+                      <div>
+                        <p className="font-semibold text-emerald-700 mb-1">Strong vocabulary</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {evaluation.vocabulary.strong?.length
+                            ? evaluation.vocabulary.strong.map((w, i) => (
+                                <span key={i} className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs">{w}</span>
+                              ))
+                            : <span className="text-slate-500 text-xs">—</span>}
+                        </div>
+                      </div>
+                      <div>
+                        <p className="font-semibold text-amber-700 mb-1">Weak / repetitive</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {evaluation.vocabulary.weakOrRepetitive?.length
+                            ? evaluation.vocabulary.weakOrRepetitive.map((w, i) => (
+                                <span key={i} className="px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-xs">{w}</span>
+                              ))
+                            : <span className="text-slate-500 text-xs">—</span>}
+                        </div>
+                      </div>
+                    </div>
+                    {evaluation.vocabulary.suggestions?.length > 0 && (
+                      <div className="mt-4">
+                        <p className="font-semibold text-slate-800 mb-1 text-sm">Better word suggestions</p>
+                        <ul className="text-sm space-y-1">
+                          {evaluation.vocabulary.suggestions.map((s, i) => (
+                            <li key={i} className="text-slate-700">
+                              <span className="line-through text-slate-500">{s.instead_of}</span>
+                              <span className="mx-2">→</span>
+                              <span className="font-semibold text-indigo-700">{s.use}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {evaluation.vocabulary.collocations?.length > 0 && (
+                      <div className="mt-4">
+                        <p className="font-semibold text-slate-800 mb-1 text-sm">Natural collocations</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {evaluation.vocabulary.collocations.map((w, i) => (
+                            <span key={i} className="px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs">{w}</span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Advice */}
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-5 shadow-sm">
+                    <p className="font-semibold text-amber-800 flex items-center gap-1.5 mb-2">
+                      <Lightbulb className="w-4 h-4" /> How to Improve
+                    </p>
+                    <ul className="list-disc pl-5 space-y-1 text-slate-800 text-sm">
+                      {evaluation.improvementAdvice.map((s, i) => <li key={i}>{s}</li>)}
+                    </ul>
+                    {evaluation.whatPreventsHigherBand && (
+                      <div className="mt-3 pt-3 border-t border-amber-200">
+                        <p className="text-sm text-slate-700"><span className="font-semibold">What's holding back a higher band: </span>{evaluation.whatPreventsHigherBand}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Model answer */}
+                  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <p className="font-semibold text-slate-800 flex items-center gap-1.5 mb-2">
+                      <PenTool className="w-4 h-4" /> Model Answer
+                    </p>
+                    <div className="whitespace-pre-wrap text-slate-800 leading-relaxed text-[15px]" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>
+                      {evaluation.modelAnswer}
                     </div>
                   </div>
+
+                  <p className="text-xs text-slate-500 text-center pb-2">
+                    ⚠️ This band score is an AI estimate for study purposes and is not an official IELTS result.
+                  </p>
                 </motion.div>
               )}
             </div>
@@ -313,10 +390,10 @@ const EssayWriter = ({ open, onClose, title, topic, imageUrl, minWords, defaultM
               </button>
               <button
                 onClick={handleRate}
-                disabled={!text.trim() || rating_loading}
+                disabled={!text.trim() || loading}
                 className="px-5 py-2 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-sm font-semibold shadow-sm hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1.5"
               >
-                {rating_loading ? (
+                {loading ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" /> Rating...
                   </>
