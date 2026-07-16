@@ -40,6 +40,7 @@ import ListeningTest6 from "./pages/ListeningTest6";
 import ListeningTest7 from "./pages/ListeningTest7";
 import ReadingTest5 from "./pages/ReadingTest5";
 import ReadingTest6 from "./pages/ReadingTest6";
+import RealExamSpeaking from "./pages/RealExamSpeaking";
 
 const queryClient = new QueryClient();
 
@@ -83,6 +84,7 @@ const AppLayout = () => {
         <Route path="/reading-test-5" element={<ReadingTest5 />} />
         <Route path="/reading-test-6" element={<ReadingTest6 />} />
         <Route path="/speaking-mock" element={<SpeakingMock />} />
+        <Route path="/real-exam-speaking" element={<RealExamSpeaking />} />
         <Route path="/login" element={<Login />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
