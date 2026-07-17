@@ -153,22 +153,31 @@ interface AnswerRecord {
   answer: string;
 }
 
+interface PartFeedback {
+  mistakes: string[];
+  corrections: { incorrect: string; corrected: string; explanation: string }[];
+  feedback: string;
+  suggestions: string[];
+}
+
 interface Evaluation {
-  overallBand: number;
-  criteria: {
-    fluencyCoherence: { band: number; feedback: string };
-    lexicalResource: { band: number; feedback: string };
-    grammaticalRangeAccuracy: { band: number; feedback: string };
-    pronunciation: { band: number; feedback: string; audioOnly: boolean };
+  partFeedback: {
+    part1: PartFeedback;
+    part2: PartFeedback;
+    part3: PartFeedback;
   };
-  grammarMistakes: { incorrect: string; corrected: string; explanation: string }[];
-  vocabularyFeedback: {
-    strong: string[];
-    weakOrRepetitive: string[];
-    suggestions: { instead_of: string; use: string }[];
+  overall: {
+    band: number;
+    criteria: {
+      fluencyCoherence: { band: number; feedback: string };
+      lexicalResource: { band: number; feedback: string };
+      grammaticalRangeAccuracy: { band: number; feedback: string };
+      pronunciation: { band: number; feedback: string; audioOnly: boolean };
+    };
+    strengths: string[];
+    weaknesses: string[];
+    advice: string[];
   };
-  improvementTips: string[];
-  band9Samples: { question: string; sample: string }[];
 }
 
 // ---------- Speech recognition helpers ----------
