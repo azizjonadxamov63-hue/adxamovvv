@@ -13,41 +13,11 @@ interface Body {
   hasAudio?: boolean;
 }
 
-const schema = {
+const partFeedbackSchema = {
   type: 'object',
   properties: {
-    overallBand: { type: 'number' },
-    criteria: {
-      type: 'object',
-      properties: {
-        fluencyCoherence: {
-          type: 'object',
-          properties: { band: { type: 'number' }, feedback: { type: 'string' } },
-          required: ['band', 'feedback'],
-        },
-        lexicalResource: {
-          type: 'object',
-          properties: { band: { type: 'number' }, feedback: { type: 'string' } },
-          required: ['band', 'feedback'],
-        },
-        grammaticalRangeAccuracy: {
-          type: 'object',
-          properties: { band: { type: 'number' }, feedback: { type: 'string' } },
-          required: ['band', 'feedback'],
-        },
-        pronunciation: {
-          type: 'object',
-          properties: {
-            band: { type: 'number' },
-            feedback: { type: 'string' },
-            audioOnly: { type: 'boolean' },
-          },
-          required: ['band', 'feedback', 'audioOnly'],
-        },
-      },
-      required: ['fluencyCoherence', 'lexicalResource', 'grammaticalRangeAccuracy', 'pronunciation'],
-    },
-    grammarMistakes: {
+    mistakes: { type: 'array', items: { type: 'string' } },
+    corrections: {
       type: 'array',
       items: {
         type: 'object',
@@ -59,39 +29,60 @@ const schema = {
         required: ['incorrect', 'corrected', 'explanation'],
       },
     },
-    vocabularyFeedback: {
+    feedback: { type: 'string' },
+    suggestions: { type: 'array', items: { type: 'string' } },
+  },
+  required: ['mistakes', 'corrections', 'feedback', 'suggestions'],
+};
+
+const criterionSchema = {
+  type: 'object',
+  properties: { band: { type: 'number' }, feedback: { type: 'string' } },
+  required: ['band', 'feedback'],
+};
+
+const schema = {
+  type: 'object',
+  properties: {
+    partFeedback: {
       type: 'object',
       properties: {
-        strong: { type: 'array', items: { type: 'string' } },
-        weakOrRepetitive: { type: 'array', items: { type: 'string' } },
-        suggestions: {
-          type: 'array',
-          items: {
-            type: 'object',
-            properties: {
-              instead_of: { type: 'string' },
-              use: { type: 'string' },
-            },
-            required: ['instead_of', 'use'],
-          },
-        },
+        part1: partFeedbackSchema,
+        part2: partFeedbackSchema,
+        part3: partFeedbackSchema,
       },
-      required: ['strong', 'weakOrRepetitive', 'suggestions'],
+      required: ['part1', 'part2', 'part3'],
     },
-    improvementTips: { type: 'array', items: { type: 'string' } },
-    band9Samples: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          question: { type: 'string' },
-          sample: { type: 'string' },
+    overall: {
+      type: 'object',
+      properties: {
+        band: { type: 'number' },
+        criteria: {
+          type: 'object',
+          properties: {
+            fluencyCoherence: criterionSchema,
+            lexicalResource: criterionSchema,
+            grammaticalRangeAccuracy: criterionSchema,
+            pronunciation: {
+              type: 'object',
+              properties: {
+                band: { type: 'number' },
+                feedback: { type: 'string' },
+                audioOnly: { type: 'boolean' },
+              },
+              required: ['band', 'feedback', 'audioOnly'],
+            },
+          },
+          required: ['fluencyCoherence', 'lexicalResource', 'grammaticalRangeAccuracy', 'pronunciation'],
         },
-        required: ['question', 'sample'],
+        strengths: { type: 'array', items: { type: 'string' } },
+        weaknesses: { type: 'array', items: { type: 'string' } },
+        advice: { type: 'array', items: { type: 'string' } },
       },
+      required: ['band', 'criteria', 'strengths', 'weaknesses', 'advice'],
     },
   },
-  required: ['overallBand', 'criteria', 'grammarMistakes', 'vocabularyFeedback', 'improvementTips', 'band9Samples'],
+  required: ['partFeedback', 'overall'],
 };
 
 Deno.serve(async (req) => {
@@ -118,21 +109,35 @@ Deno.serve(async (req) => {
       });
     }
 
-    const transcript = answers.map((a, i) =>
-      `[Part ${a.part}] Q${i + 1}: ${a.question}\nAnswer: ${a.answer || '(no answer)'}\n`
-    ).join('\n');
+    const byPart = (p: 1 | 2 | 3) =>
+      answers.filter((a) => a.part === p)
+        .map((a, i) => `Q${i + 1}: ${a.question}\nAnswer: ${a.answer || '(no answer)'}`)
+        .join('\n\n') || '(no answers)';
 
-    const system = `You are a certified IELTS Speaking examiner with 15+ years of experience. Evaluate the candidate's Speaking test performance strictly using the official IELTS Speaking band descriptors (0-9, half bands allowed).
+    const transcript =
+      `=== PART 1 ===\n${byPart(1)}\n\n=== PART 2 ===\n${byPart(2)}\n\n=== PART 3 ===\n${byPart(3)}`;
 
-- Provide realistic, honest band scores. Do NOT inflate.
-- Pronunciation cannot be judged from text. If no audio is provided, set pronunciation.audioOnly = true and give a neutral estimated band with feedback stating pronunciation requires audio; otherwise judge naturally.
-- Grammar mistakes: extract up to 8 concrete examples from the candidate's actual answers.
-- Vocabulary: base on real words the candidate used.
-- Band 9 samples: choose 3-4 of the trickiest questions from the transcript and rewrite them as high-quality band 9 model answers (natural spoken English, not written essay style).
-- Keep feedback practical, specific, and examiner-like.
-- Output ONLY valid JSON matching the provided schema.`;
+    const system = `You are a certified IELTS Speaking examiner with 15+ years of experience. Evaluate the candidate's Speaking test using the official IELTS Speaking band descriptors (0-9, half bands allowed).
 
-    const userMsg = `Audio available: ${hasAudio ? 'no (text-only transcript)' : 'no (text-only transcript)'}\n\nCandidate transcript:\n"""\n${transcript}\n"""`;
+Return ONLY valid JSON matching the provided schema.
+
+For EACH part (Part 1, Part 2, Part 3) provide:
+- mistakes: 2-5 concrete mistakes the candidate made in that part (grammar, word choice, coherence, task response, etc.). Short bullet points.
+- corrections: 2-5 concrete corrections drawn from the candidate's actual sentences (incorrect -> corrected, with a short explanation).
+- feedback: 2-4 sentences of examiner-style feedback on how the candidate performed in that part.
+- suggestions: 3-5 short, practical suggestions for improving that specific part.
+
+For "overall":
+- band: realistic overall band score (0-9, half bands). Do NOT inflate.
+- criteria: honest band + short feedback for Fluency & Coherence, Lexical Resource, Grammatical Range & Accuracy, and Pronunciation.
+  - Pronunciation cannot be judged from text. If no audio is available, set pronunciation.audioOnly = true and give a neutral estimated band with feedback saying pronunciation needs audio to judge fully.
+- strengths: 3-5 clear overall strengths.
+- weaknesses: 3-5 clear overall weaknesses.
+- advice: 4-6 practical, specific pieces of advice the candidate can act on to achieve a higher band.
+
+Be honest, specific, and examiner-like. Ground every mistake, correction and comment in the candidate's actual transcript.`;
+
+    const userMsg = `Audio available: ${hasAudio ? 'no (text-only transcript from voice input)' : 'no (text-only transcript)'}\n\nCandidate transcript:\n"""\n${transcript}\n"""`;
 
     const resp = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',
@@ -150,7 +155,7 @@ Deno.serve(async (req) => {
           type: 'function',
           function: {
             name: 'submit_speaking_evaluation',
-            description: 'Submit the IELTS Speaking evaluation',
+            description: 'Submit the structured IELTS Speaking evaluation',
             parameters: schema,
           },
         }],

@@ -11,125 +11,137 @@ const PART1_BANK: { topic: string; questions: string[] }[] = [
   {
     topic: "Hometown",
     questions: [
-      "Where is your hometown?",
-      "What do you like most about it?",
-      "Is it a good place for young people to live?",
-      "Has your hometown changed much in recent years?",
-      "Would you like to live there in the future?",
-      "What kind of jobs are common in your hometown?",
-      "How is the weather in your hometown?",
-      "Do many tourists visit your hometown?",
+      "Where is your hometown, and how would you describe it?",
+      "What do you like most about living there?",
+      "Has your hometown changed much in the last few years?",
+      "Would you recommend it as a place to visit? Why?",
+      "Are there any famous places in your hometown?",
+      "Do you think you will live in your hometown in the future?",
+      "What kind of transport do people usually use there?",
+      "Is it a good place for young people to grow up?",
     ],
   },
   {
-    topic: "Work / Study",
+    topic: "Studies & Daily Routine",
     questions: [
-      "Do you work or are you a student?",
-      "What subject are you studying / what is your job?",
-      "Why did you choose it?",
-      "What do you enjoy most about it?",
-      "Is it a popular choice in your country?",
-      "What would you like to do in the future?",
-      "How many hours a day do you spend on work or study?",
-      "Do you find it stressful?",
-      "What skills are most important for your field?",
+      "Do you work or are you a student at the moment?",
+      "What is a typical day like for you?",
+      "Do you prefer studying in the morning or in the evening?",
+      "How do you usually relax after a long day?",
+      "Do you make plans for each day, or do you take things as they come?",
+      "What time of day are you most productive?",
+      "How has your daily routine changed in the last year?",
+      "Do you think a fixed routine is important?",
     ],
   },
   {
-    topic: "Hobbies & Free Time",
+    topic: "Social Media",
     questions: [
-      "What do you usually do in your free time?",
-      "Do you have any hobbies?",
-      "How did you become interested in this hobby?",
-      "Do you prefer indoor or outdoor activities?",
-      "Do you spend your free time alone or with others?",
-      "Has the way you spend free time changed over the years?",
-      "Do you think hobbies are important? Why?",
-      "Would you like to try a new hobby in the future?",
+      "How often do you use social media?",
+      "Which social media platform do you use most, and why?",
+      "Do you think social media has more advantages or disadvantages?",
+      "Do you follow any influencers or celebrities online?",
+      "Have you ever wanted to take a break from social media?",
+      "Do older people in your family use social media?",
+      "Do you think people share too much personal information online?",
+      "How do you decide what to post online?",
     ],
   },
   {
     topic: "Food & Cooking",
     questions: [
-      "What kind of food do you like?",
-      "Do you enjoy cooking?",
-      "Who cooks in your family?",
-      "Do you prefer eating at home or in restaurants?",
-      "What is a typical meal in your country?",
-      "Have your eating habits changed over the years?",
-      "Do you think it's important to eat healthily?",
-      "Would you like to learn to cook a new dish?",
+      "What kind of food do you usually eat during the week?",
+      "Do you enjoy cooking, or do you prefer eating out?",
+      "Who taught you how to cook?",
+      "Are there any dishes from your country that you would recommend?",
+      "Have your food preferences changed as you've grown older?",
+      "Do you think it's important to have meals with your family?",
+      "Do you ever cook for other people?",
+      "How often do you try new food?",
     ],
   },
   {
-    topic: "Technology",
+    topic: "Technology & Phones",
     questions: [
-      "How often do you use a smartphone?",
-      "What apps do you use most?",
-      "Do you prefer texting or calling?",
-      "Has technology changed the way you study or work?",
-      "Do you think people rely too much on technology?",
-      "What was the first electronic device you owned?",
-      "Do you enjoy learning about new technology?",
-      "How do you think technology will change in the next 10 years?",
+      "How many hours a day do you spend on your phone?",
+      "What do you usually use your phone for?",
+      "Do you think you rely on your phone too much?",
+      "Do you prefer texting or calling people?",
+      "Has your phone ever caused you any problems?",
+      "Do you often download new apps?",
+      "How do you feel when you forget your phone at home?",
+      "Do you think children should be allowed to use phones freely?",
+    ],
+  },
+  {
+    topic: "Travel & Holidays",
+    questions: [
+      "Do you enjoy travelling? Why or why not?",
+      "What is your favourite kind of holiday?",
+      "Do you prefer travelling alone or with other people?",
+      "How do you usually plan a trip?",
+      "Is there a place in your country you would recommend to a tourist?",
+      "Have you ever had a difficult experience while travelling?",
+      "Do you take a lot of photos when you travel?",
+      "Would you like to travel more in the future?",
     ],
   },
 ];
 
 const PART2_BANK: { prompt: string; points: string[]; part3: string[] }[] = [
   {
-    prompt: "Describe a person who has influenced you the most.",
-    points: ["who this person is", "how you know them", "what they are like", "and explain how they have influenced you"],
+    prompt: "Describe a skill you learned recently that you found useful.",
+    points: ["what the skill is", "how and where you learned it", "how long it took to learn", "and explain why you found it useful"],
     part3: [
-      "Who has more influence on children — parents or teachers?",
-      "How do role models affect young people's behaviour?",
-      "Do you think celebrities are good role models?",
-      "How has the idea of a role model changed over generations?",
-      "Can social media influencers be considered role models?",
+      "Why do you think adults continue learning new skills?",
+      "Is it easier to learn skills online or in a classroom?",
+      "Which skills will be most important in the next ten years?",
+      "Should schools teach more practical skills?",
+      "Do young people and older people learn differently?",
     ],
   },
   {
-    prompt: "Describe a place you have visited that you would recommend to others.",
-    points: ["where it is", "when you visited it", "what you did there", "and explain why you would recommend it"],
+    prompt: "Describe a person you know who is very hard-working.",
+    points: ["who this person is", "how you know them", "what kind of work they do", "and explain why you think they are hard-working"],
     part3: [
-      "Why do people enjoy travelling to new places?",
-      "How has tourism changed in your country?",
-      "What are the negative effects of mass tourism?",
-      "Do you think virtual travel could replace real travel?",
-      "Should governments protect popular tourist sites?",
+      "Why do some people work harder than others?",
+      "Is it always a good thing to be hard-working?",
+      "How has the idea of hard work changed in recent years?",
+      "Do you think a good work-life balance is possible today?",
+      "Should companies reward employees who work overtime?",
     ],
   },
   {
-    prompt: "Describe a skill you would like to learn in the future.",
-    points: ["what the skill is", "how you would learn it", "how long it might take", "and explain why you want to learn it"],
+    prompt: "Describe an interesting place in your city that not many tourists know about.",
+    points: ["what and where the place is", "how you found out about it", "what you can do there", "and explain why it is interesting"],
     part3: [
-      "Why is lifelong learning important?",
-      "Is it easier to learn skills online or in person?",
-      "Which skills will be most important in the next 20 years?",
-      "Should schools focus more on practical skills?",
-      "Do people learn better when they are young or when they are older?",
+      "Why do tourists usually visit only famous places?",
+      "How has tourism changed your city in recent years?",
+      "What are the negative effects of too much tourism?",
+      "How can local governments protect hidden or quiet places?",
+      "Do you think social media has changed the way people travel?",
     ],
   },
   {
-    prompt: "Describe a memorable event from your childhood.",
-    points: ["what happened", "when it happened", "who was with you", "and explain why it is memorable"],
+    prompt: "Describe a time when you helped someone.",
+    points: ["who you helped", "when and where it happened", "how you helped them", "and explain how you felt about it"],
     part3: [
-      "Why do people remember their childhood so clearly?",
-      "How have childhood experiences changed in modern times?",
-      "Do children today have more or less freedom than before?",
-      "How important is it for children to spend time outdoors?",
-      "Should parents record their children's childhood memories?",
+      "Why do some people find it difficult to ask for help?",
+      "Should schools teach children to help others?",
+      "Is it the government's job to help people in need?",
+      "How has technology changed the way people help each other?",
+      "Do people in cities help each other less than people in villages?",
     ],
   },
   {
-    prompt: "Describe a book or film that made a strong impression on you.",
-    points: ["what it was", "when you read or watched it", "what it was about", "and explain why it made an impression on you"],
+    prompt: "Describe a piece of technology you use every day.",
+    points: ["what it is", "when you started using it", "how often you use it", "and explain why it is important to you"],
     part3: [
-      "Do people read as much as they used to?",
-      "Are films a better way to tell stories than books?",
-      "How do books influence a person's thinking?",
-      "Should schools encourage children to read more?",
-      "Will digital media replace printed books in the future?",
+      "How has technology changed the way people communicate?",
+      "Do you think people depend too much on technology today?",
+      "What are the disadvantages of new technology for children?",
+      "Will future technology make our lives easier or more stressful?",
+      "How can older people be encouraged to use new technology?",
     ],
   },
 ];
@@ -141,22 +153,31 @@ interface AnswerRecord {
   answer: string;
 }
 
+interface PartFeedback {
+  mistakes: string[];
+  corrections: { incorrect: string; corrected: string; explanation: string }[];
+  feedback: string;
+  suggestions: string[];
+}
+
 interface Evaluation {
-  overallBand: number;
-  criteria: {
-    fluencyCoherence: { band: number; feedback: string };
-    lexicalResource: { band: number; feedback: string };
-    grammaticalRangeAccuracy: { band: number; feedback: string };
-    pronunciation: { band: number; feedback: string; audioOnly: boolean };
+  partFeedback: {
+    part1: PartFeedback;
+    part2: PartFeedback;
+    part3: PartFeedback;
   };
-  grammarMistakes: { incorrect: string; corrected: string; explanation: string }[];
-  vocabularyFeedback: {
-    strong: string[];
-    weakOrRepetitive: string[];
-    suggestions: { instead_of: string; use: string }[];
+  overall: {
+    band: number;
+    criteria: {
+      fluencyCoherence: { band: number; feedback: string };
+      lexicalResource: { band: number; feedback: string };
+      grammaticalRangeAccuracy: { band: number; feedback: string };
+      pronunciation: { band: number; feedback: string; audioOnly: boolean };
+    };
+    strengths: string[];
+    weaknesses: string[];
+    advice: string[];
   };
-  improvementTips: string[];
-  band9Samples: { question: string; sample: string }[];
 }
 
 // ---------- Speech recognition helpers ----------
@@ -174,12 +195,11 @@ const RealExamSpeaking = () => {
   // Build a randomized test session
   const session = useMemo(() => {
     const p1 = PART1_BANK[Math.floor(Math.random() * PART1_BANK.length)];
-    // Pick 8–12 questions
-    const count = 8 + Math.floor(Math.random() * 5);
-    const p1Questions = [...p1.questions].sort(() => Math.random() - 0.5).slice(0, Math.min(count, p1.questions.length));
+    // Exactly 6 Part 1 questions
+    const p1Questions = [...p1.questions].sort(() => Math.random() - 0.5).slice(0, 6);
     const p2 = PART2_BANK[Math.floor(Math.random() * PART2_BANK.length)];
-    // Pick 4–6 part 3 questions
-    const p3Count = 4 + Math.floor(Math.random() * 3);
+    // Pick 4–5 part 3 questions
+    const p3Count = 4 + Math.floor(Math.random() * 2);
     const p3Questions = [...p2.part3].sort(() => Math.random() - 0.5).slice(0, Math.min(p3Count, p2.part3.length));
     return { p1Topic: p1.topic, p1Questions, p2: p2, p3Questions };
   }, []);
@@ -532,95 +552,133 @@ const RealExamSpeaking = () => {
         )}
 
         {/* RESULTS */}
-        {phase === "results" && evaluation && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-8 space-y-4">
-            <div className="p-6 rounded-2xl border-2 border-primary/30 bg-gradient-to-r from-primary/5 to-primary/10 text-center">
-              <div className="text-xs uppercase tracking-wider text-muted-foreground">Estimated Overall Band</div>
-              <div className="text-5xl font-heading font-bold text-primary mt-2">{evaluation.overallBand.toFixed(1)}</div>
-              <div className="text-xs text-muted-foreground mt-2">AI estimate for practice only — not an official IELTS score.</div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {([
-                ["Fluency & Coherence", evaluation.criteria.fluencyCoherence],
-                ["Lexical Resource", evaluation.criteria.lexicalResource],
-                ["Grammatical Range & Accuracy", evaluation.criteria.grammaticalRangeAccuracy],
-                ["Pronunciation" + (evaluation.criteria.pronunciation.audioOnly ? " (audio only)" : ""), evaluation.criteria.pronunciation],
-              ] as const).map(([label, c]) => (
-                <div key={label} className="p-4 rounded-2xl border border-border bg-card">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold">{label}</span>
-                    <span className="text-lg font-heading font-bold text-primary">{c.band.toFixed(1)}</span>
+        {phase === "results" && evaluation && (() => {
+          const parts: { key: "part1" | "part2" | "part3"; label: string }[] = [
+            { key: "part1", label: "Part 1 — Introduction & Interview" },
+            { key: "part2", label: "Part 2 — Long Turn (Cue Card)" },
+            { key: "part3", label: "Part 3 — Discussion" },
+          ];
+          return (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-8 space-y-6">
+            {/* Per-part feedback */}
+            {parts.map(({ key, label }) => {
+              const pf = evaluation.partFeedback?.[key];
+              if (!pf) return null;
+              return (
+                <div key={key} className="rounded-2xl border border-border bg-card overflow-hidden">
+                  <div className="px-5 py-3 bg-primary/5 border-b border-border">
+                    <h3 className="font-heading font-semibold text-base">{label}</h3>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-2">{c.feedback}</p>
+                  <div className="p-5 space-y-4">
+                    {pf.mistakes?.length > 0 && (
+                      <div>
+                        <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Mistakes made</div>
+                        <ul className="text-sm list-disc pl-5 space-y-1">
+                          {pf.mistakes.map((m, i) => <li key={i}>{m}</li>)}
+                        </ul>
+                      </div>
+                    )}
+                    {pf.corrections?.length > 0 && (
+                      <div>
+                        <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Corrections</div>
+                        <div className="space-y-2">
+                          {pf.corrections.map((c, i) => (
+                            <div key={i} className="p-3 rounded-lg bg-muted/40 text-sm space-y-1">
+                              <div>
+                                <span className="line-through text-red-500">{c.incorrect}</span>
+                                {" → "}
+                                <span className="text-emerald-600 font-medium">{c.corrected}</span>
+                              </div>
+                              {c.explanation && <div className="text-xs text-muted-foreground">{c.explanation}</div>}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {pf.feedback && (
+                      <div>
+                        <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Feedback</div>
+                        <p className="text-sm leading-relaxed">{pf.feedback}</p>
+                      </div>
+                    )}
+                    {pf.suggestions?.length > 0 && (
+                      <div>
+                        <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Suggestions for improvement</div>
+                        <ul className="text-sm list-disc pl-5 space-y-1">
+                          {pf.suggestions.map((s, i) => <li key={i}>{s}</li>)}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              ))}
-            </div>
+              );
+            })}
 
-            {evaluation.grammarMistakes?.length > 0 && (
-              <div className="p-4 rounded-2xl border border-border bg-card">
-                <h4 className="font-semibold mb-3">Grammar corrections</h4>
-                <div className="space-y-2">
-                  {evaluation.grammarMistakes.map((m, i) => (
-                    <div key={i} className="p-3 rounded-lg bg-muted/40 text-sm space-y-1">
-                      <div><span className="line-through text-red-500">{m.incorrect}</span> → <span className="text-emerald-600 font-medium">{m.corrected}</span></div>
-                      <div className="text-xs text-muted-foreground">{m.explanation}</div>
-                    </div>
-                  ))}
+            {/* Overall Evaluation */}
+            <div className="rounded-2xl border-2 border-primary/30 bg-card overflow-hidden">
+              <div className="px-5 py-3 bg-gradient-to-r from-primary/10 to-primary/5 border-b border-border">
+                <h3 className="font-heading font-semibold text-base">Overall Evaluation</h3>
+              </div>
+              <div className="p-5 space-y-5">
+                <div className="text-center py-3">
+                  <div className="text-xs uppercase tracking-wider text-muted-foreground">Estimated Overall Band</div>
+                  <div className="text-5xl font-heading font-bold text-primary mt-2">
+                    {evaluation.overall.band.toFixed(1)}
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-2">
+                    AI estimate for practice only — not an official IELTS score.
+                  </div>
                 </div>
-              </div>
-            )}
 
-            <div className="p-4 rounded-2xl border border-border bg-card">
-              <h4 className="font-semibold mb-3">Vocabulary feedback</h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                {evaluation.vocabularyFeedback.strong?.length > 0 && (
-                  <div>
-                    <div className="text-xs uppercase text-muted-foreground mb-1">Strong words</div>
-                    <div className="flex flex-wrap gap-1.5">{evaluation.vocabularyFeedback.strong.map((w, i) => <span key={i} className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs">{w}</span>)}</div>
-                  </div>
-                )}
-                {evaluation.vocabularyFeedback.weakOrRepetitive?.length > 0 && (
-                  <div>
-                    <div className="text-xs uppercase text-muted-foreground mb-1">Repetitive / weak</div>
-                    <div className="flex flex-wrap gap-1.5">{evaluation.vocabularyFeedback.weakOrRepetitive.map((w, i) => <span key={i} className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs">{w}</span>)}</div>
-                  </div>
-                )}
-              </div>
-              {evaluation.vocabularyFeedback.suggestions?.length > 0 && (
-                <div className="mt-3">
-                  <div className="text-xs uppercase text-muted-foreground mb-1">Suggestions</div>
-                  <ul className="text-sm space-y-1">
-                    {evaluation.vocabularyFeedback.suggestions.map((s, i) => (
-                      <li key={i}><span className="line-through text-muted-foreground">{s.instead_of}</span> → <span className="font-medium">{s.use}</span></li>
+                <div>
+                  <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Criterion scores</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {([
+                      ["Fluency & Coherence", evaluation.overall.criteria.fluencyCoherence],
+                      ["Lexical Resource", evaluation.overall.criteria.lexicalResource],
+                      ["Grammatical Range & Accuracy", evaluation.overall.criteria.grammaticalRangeAccuracy],
+                      ["Pronunciation" + (evaluation.overall.criteria.pronunciation.audioOnly ? " (audio only)" : ""), evaluation.overall.criteria.pronunciation],
+                    ] as const).map(([label, c]) => (
+                      <div key={label} className="p-4 rounded-xl border border-border bg-muted/30">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-semibold">{label}</span>
+                          <span className="text-lg font-heading font-bold text-primary">{c.band.toFixed(1)}</span>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-2">{c.feedback}</p>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 </div>
-              )}
-            </div>
 
-            {evaluation.improvementTips?.length > 0 && (
-              <div className="p-4 rounded-2xl border border-border bg-card">
-                <h4 className="font-semibold mb-3">Improvement tips</h4>
-                <ul className="text-sm list-disc pl-5 space-y-1">
-                  {evaluation.improvementTips.map((tip, i) => <li key={i}>{tip}</li>)}
-                </ul>
-              </div>
-            )}
-
-            {evaluation.band9Samples?.length > 0 && (
-              <div className="p-4 rounded-2xl border border-border bg-card">
-                <h4 className="font-semibold mb-3">Band 9 sample answers</h4>
-                <div className="space-y-3">
-                  {evaluation.band9Samples.map((s, i) => (
-                    <div key={i} className="p-3 rounded-lg bg-muted/40">
-                      <div className="text-sm font-medium mb-1">{s.question}</div>
-                      <div className="text-sm text-muted-foreground whitespace-pre-wrap">{s.sample}</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {evaluation.overall.strengths?.length > 0 && (
+                    <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5">
+                      <div className="text-xs uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2 font-semibold">Overall strengths</div>
+                      <ul className="text-sm list-disc pl-5 space-y-1">
+                        {evaluation.overall.strengths.map((s, i) => <li key={i}>{s}</li>)}
+                      </ul>
                     </div>
-                  ))}
+                  )}
+                  {evaluation.overall.weaknesses?.length > 0 && (
+                    <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/5">
+                      <div className="text-xs uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-2 font-semibold">Overall weaknesses</div>
+                      <ul className="text-sm list-disc pl-5 space-y-1">
+                        {evaluation.overall.weaknesses.map((w, i) => <li key={i}>{w}</li>)}
+                      </ul>
+                    </div>
+                  )}
                 </div>
+
+                {evaluation.overall.advice?.length > 0 && (
+                  <div className="p-4 rounded-xl border border-primary/30 bg-primary/5">
+                    <div className="text-xs uppercase tracking-wider text-primary mb-2 font-semibold">Practical advice to achieve a higher band</div>
+                    <ul className="text-sm list-disc pl-5 space-y-1">
+                      {evaluation.overall.advice.map((a, i) => <li key={i}>{a}</li>)}
+                    </ul>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
 
             <div className="flex gap-2">
               <button onClick={restart} className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold inline-flex items-center gap-2">
@@ -631,7 +689,8 @@ const RealExamSpeaking = () => {
               </button>
             </div>
           </motion.div>
-        )}
+          );
+        })()}
       </div>
     </div>
   );
