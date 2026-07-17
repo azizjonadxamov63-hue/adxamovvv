@@ -552,95 +552,133 @@ const RealExamSpeaking = () => {
         )}
 
         {/* RESULTS */}
-        {phase === "results" && evaluation && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-8 space-y-4">
-            <div className="p-6 rounded-2xl border-2 border-primary/30 bg-gradient-to-r from-primary/5 to-primary/10 text-center">
-              <div className="text-xs uppercase tracking-wider text-muted-foreground">Estimated Overall Band</div>
-              <div className="text-5xl font-heading font-bold text-primary mt-2">{evaluation.overallBand.toFixed(1)}</div>
-              <div className="text-xs text-muted-foreground mt-2">AI estimate for practice only — not an official IELTS score.</div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {([
-                ["Fluency & Coherence", evaluation.criteria.fluencyCoherence],
-                ["Lexical Resource", evaluation.criteria.lexicalResource],
-                ["Grammatical Range & Accuracy", evaluation.criteria.grammaticalRangeAccuracy],
-                ["Pronunciation" + (evaluation.criteria.pronunciation.audioOnly ? " (audio only)" : ""), evaluation.criteria.pronunciation],
-              ] as const).map(([label, c]) => (
-                <div key={label} className="p-4 rounded-2xl border border-border bg-card">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold">{label}</span>
-                    <span className="text-lg font-heading font-bold text-primary">{c.band.toFixed(1)}</span>
+        {phase === "results" && evaluation && (() => {
+          const parts: { key: "part1" | "part2" | "part3"; label: string }[] = [
+            { key: "part1", label: "Part 1 — Introduction & Interview" },
+            { key: "part2", label: "Part 2 — Long Turn (Cue Card)" },
+            { key: "part3", label: "Part 3 — Discussion" },
+          ];
+          return (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-8 space-y-6">
+            {/* Per-part feedback */}
+            {parts.map(({ key, label }) => {
+              const pf = evaluation.partFeedback?.[key];
+              if (!pf) return null;
+              return (
+                <div key={key} className="rounded-2xl border border-border bg-card overflow-hidden">
+                  <div className="px-5 py-3 bg-primary/5 border-b border-border">
+                    <h3 className="font-heading font-semibold text-base">{label}</h3>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-2">{c.feedback}</p>
+                  <div className="p-5 space-y-4">
+                    {pf.mistakes?.length > 0 && (
+                      <div>
+                        <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Mistakes made</div>
+                        <ul className="text-sm list-disc pl-5 space-y-1">
+                          {pf.mistakes.map((m, i) => <li key={i}>{m}</li>)}
+                        </ul>
+                      </div>
+                    )}
+                    {pf.corrections?.length > 0 && (
+                      <div>
+                        <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Corrections</div>
+                        <div className="space-y-2">
+                          {pf.corrections.map((c, i) => (
+                            <div key={i} className="p-3 rounded-lg bg-muted/40 text-sm space-y-1">
+                              <div>
+                                <span className="line-through text-red-500">{c.incorrect}</span>
+                                {" → "}
+                                <span className="text-emerald-600 font-medium">{c.corrected}</span>
+                              </div>
+                              {c.explanation && <div className="text-xs text-muted-foreground">{c.explanation}</div>}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {pf.feedback && (
+                      <div>
+                        <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Feedback</div>
+                        <p className="text-sm leading-relaxed">{pf.feedback}</p>
+                      </div>
+                    )}
+                    {pf.suggestions?.length > 0 && (
+                      <div>
+                        <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Suggestions for improvement</div>
+                        <ul className="text-sm list-disc pl-5 space-y-1">
+                          {pf.suggestions.map((s, i) => <li key={i}>{s}</li>)}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              ))}
-            </div>
+              );
+            })}
 
-            {evaluation.grammarMistakes?.length > 0 && (
-              <div className="p-4 rounded-2xl border border-border bg-card">
-                <h4 className="font-semibold mb-3">Grammar corrections</h4>
-                <div className="space-y-2">
-                  {evaluation.grammarMistakes.map((m, i) => (
-                    <div key={i} className="p-3 rounded-lg bg-muted/40 text-sm space-y-1">
-                      <div><span className="line-through text-red-500">{m.incorrect}</span> → <span className="text-emerald-600 font-medium">{m.corrected}</span></div>
-                      <div className="text-xs text-muted-foreground">{m.explanation}</div>
-                    </div>
-                  ))}
+            {/* Overall Evaluation */}
+            <div className="rounded-2xl border-2 border-primary/30 bg-card overflow-hidden">
+              <div className="px-5 py-3 bg-gradient-to-r from-primary/10 to-primary/5 border-b border-border">
+                <h3 className="font-heading font-semibold text-base">Overall Evaluation</h3>
+              </div>
+              <div className="p-5 space-y-5">
+                <div className="text-center py-3">
+                  <div className="text-xs uppercase tracking-wider text-muted-foreground">Estimated Overall Band</div>
+                  <div className="text-5xl font-heading font-bold text-primary mt-2">
+                    {evaluation.overall.band.toFixed(1)}
+                  </div>
+                  <div className="text-xs text-muted-foreground mt-2">
+                    AI estimate for practice only — not an official IELTS score.
+                  </div>
                 </div>
-              </div>
-            )}
 
-            <div className="p-4 rounded-2xl border border-border bg-card">
-              <h4 className="font-semibold mb-3">Vocabulary feedback</h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                {evaluation.vocabularyFeedback.strong?.length > 0 && (
-                  <div>
-                    <div className="text-xs uppercase text-muted-foreground mb-1">Strong words</div>
-                    <div className="flex flex-wrap gap-1.5">{evaluation.vocabularyFeedback.strong.map((w, i) => <span key={i} className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs">{w}</span>)}</div>
-                  </div>
-                )}
-                {evaluation.vocabularyFeedback.weakOrRepetitive?.length > 0 && (
-                  <div>
-                    <div className="text-xs uppercase text-muted-foreground mb-1">Repetitive / weak</div>
-                    <div className="flex flex-wrap gap-1.5">{evaluation.vocabularyFeedback.weakOrRepetitive.map((w, i) => <span key={i} className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs">{w}</span>)}</div>
-                  </div>
-                )}
-              </div>
-              {evaluation.vocabularyFeedback.suggestions?.length > 0 && (
-                <div className="mt-3">
-                  <div className="text-xs uppercase text-muted-foreground mb-1">Suggestions</div>
-                  <ul className="text-sm space-y-1">
-                    {evaluation.vocabularyFeedback.suggestions.map((s, i) => (
-                      <li key={i}><span className="line-through text-muted-foreground">{s.instead_of}</span> → <span className="font-medium">{s.use}</span></li>
+                <div>
+                  <div className="text-xs uppercase tracking-wider text-muted-foreground mb-2">Criterion scores</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {([
+                      ["Fluency & Coherence", evaluation.overall.criteria.fluencyCoherence],
+                      ["Lexical Resource", evaluation.overall.criteria.lexicalResource],
+                      ["Grammatical Range & Accuracy", evaluation.overall.criteria.grammaticalRangeAccuracy],
+                      ["Pronunciation" + (evaluation.overall.criteria.pronunciation.audioOnly ? " (audio only)" : ""), evaluation.overall.criteria.pronunciation],
+                    ] as const).map(([label, c]) => (
+                      <div key={label} className="p-4 rounded-xl border border-border bg-muted/30">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-semibold">{label}</span>
+                          <span className="text-lg font-heading font-bold text-primary">{c.band.toFixed(1)}</span>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-2">{c.feedback}</p>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 </div>
-              )}
-            </div>
 
-            {evaluation.improvementTips?.length > 0 && (
-              <div className="p-4 rounded-2xl border border-border bg-card">
-                <h4 className="font-semibold mb-3">Improvement tips</h4>
-                <ul className="text-sm list-disc pl-5 space-y-1">
-                  {evaluation.improvementTips.map((tip, i) => <li key={i}>{tip}</li>)}
-                </ul>
-              </div>
-            )}
-
-            {evaluation.band9Samples?.length > 0 && (
-              <div className="p-4 rounded-2xl border border-border bg-card">
-                <h4 className="font-semibold mb-3">Band 9 sample answers</h4>
-                <div className="space-y-3">
-                  {evaluation.band9Samples.map((s, i) => (
-                    <div key={i} className="p-3 rounded-lg bg-muted/40">
-                      <div className="text-sm font-medium mb-1">{s.question}</div>
-                      <div className="text-sm text-muted-foreground whitespace-pre-wrap">{s.sample}</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {evaluation.overall.strengths?.length > 0 && (
+                    <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5">
+                      <div className="text-xs uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2 font-semibold">Overall strengths</div>
+                      <ul className="text-sm list-disc pl-5 space-y-1">
+                        {evaluation.overall.strengths.map((s, i) => <li key={i}>{s}</li>)}
+                      </ul>
                     </div>
-                  ))}
+                  )}
+                  {evaluation.overall.weaknesses?.length > 0 && (
+                    <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/5">
+                      <div className="text-xs uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-2 font-semibold">Overall weaknesses</div>
+                      <ul className="text-sm list-disc pl-5 space-y-1">
+                        {evaluation.overall.weaknesses.map((w, i) => <li key={i}>{w}</li>)}
+                      </ul>
+                    </div>
+                  )}
                 </div>
+
+                {evaluation.overall.advice?.length > 0 && (
+                  <div className="p-4 rounded-xl border border-primary/30 bg-primary/5">
+                    <div className="text-xs uppercase tracking-wider text-primary mb-2 font-semibold">Practical advice to achieve a higher band</div>
+                    <ul className="text-sm list-disc pl-5 space-y-1">
+                      {evaluation.overall.advice.map((a, i) => <li key={i}>{a}</li>)}
+                    </ul>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
 
             <div className="flex gap-2">
               <button onClick={restart} className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold inline-flex items-center gap-2">
@@ -651,7 +689,8 @@ const RealExamSpeaking = () => {
               </button>
             </div>
           </motion.div>
-        )}
+          );
+        })()}
       </div>
     </div>
   );
