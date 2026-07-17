@@ -195,12 +195,11 @@ const RealExamSpeaking = () => {
   // Build a randomized test session
   const session = useMemo(() => {
     const p1 = PART1_BANK[Math.floor(Math.random() * PART1_BANK.length)];
-    // Pick 8–12 questions
-    const count = 8 + Math.floor(Math.random() * 5);
-    const p1Questions = [...p1.questions].sort(() => Math.random() - 0.5).slice(0, Math.min(count, p1.questions.length));
+    // Exactly 6 Part 1 questions
+    const p1Questions = [...p1.questions].sort(() => Math.random() - 0.5).slice(0, 6);
     const p2 = PART2_BANK[Math.floor(Math.random() * PART2_BANK.length)];
-    // Pick 4–6 part 3 questions
-    const p3Count = 4 + Math.floor(Math.random() * 3);
+    // Pick 4–5 part 3 questions
+    const p3Count = 4 + Math.floor(Math.random() * 2);
     const p3Questions = [...p2.part3].sort(() => Math.random() - 0.5).slice(0, Math.min(p3Count, p2.part3.length));
     return { p1Topic: p1.topic, p1Questions, p2: p2, p3Questions };
   }, []);
