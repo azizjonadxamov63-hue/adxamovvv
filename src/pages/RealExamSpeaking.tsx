@@ -270,6 +270,189 @@ const PART1_BANK: { topic: string; questions: string[] }[] = [
   },
 ];
 
+const PART2_BANK: { prompt: string; points: string[]; part3: string[] }[] = [
+  {
+    prompt: "Describe a skill you learned recently that you found useful.",
+    points: ["what the skill is", "how and where you learned it", "how long it took to learn", "and explain why you found it useful"],
+    part3: [
+      "Why do you think adults continue learning new skills?",
+      "Is it easier to learn skills online or in a classroom?",
+      "Which skills will be most important in the next ten years?",
+      "Should schools teach more practical skills?",
+      "Do young people and older people learn differently?",
+      "How can governments encourage lifelong learning?",
+    ],
+  },
+  {
+    prompt: "Describe a person you know who is very hard-working.",
+    points: ["who this person is", "how you know them", "what kind of work they do", "and explain why you think they are hard-working"],
+    part3: [
+      "Why do some people work harder than others?",
+      "Is it always a good thing to be hard-working?",
+      "How has the idea of hard work changed in recent years?",
+      "Do you think a good work-life balance is possible today?",
+      "Should companies reward employees who work overtime?",
+      "Are people in your country working longer hours than before?",
+    ],
+  },
+  {
+    prompt: "Describe an interesting place in your city that not many tourists know about.",
+    points: ["what and where the place is", "how you found out about it", "what you can do there", "and explain why it is interesting"],
+    part3: [
+      "Why do tourists usually visit only famous places?",
+      "How has tourism changed your city in recent years?",
+      "What are the negative effects of too much tourism?",
+      "How can local governments protect quiet places?",
+      "Has social media changed the way people travel?",
+      "Should tourists pay more to visit protected sites?",
+    ],
+  },
+  {
+    prompt: "Describe a time when you helped someone.",
+    points: ["who you helped", "when and where it happened", "how you helped them", "and explain how you felt about it"],
+    part3: [
+      "Why do some people find it difficult to ask for help?",
+      "Should schools teach children to help others?",
+      "Is it the government's job to help people in need?",
+      "How has technology changed the way people help each other?",
+      "Do people in cities help each other less than in villages?",
+      "Should volunteering be encouraged more in society?",
+    ],
+  },
+  {
+    prompt: "Describe a piece of technology you use every day.",
+    points: ["what it is", "when you started using it", "how often you use it", "and explain why it is important to you"],
+    part3: [
+      "How has technology changed the way people communicate?",
+      "Do you think people depend too much on technology today?",
+      "What are the disadvantages of new technology for children?",
+      "Will future technology make our lives easier or more stressful?",
+      "How can older people be encouraged to use new technology?",
+      "Should schools rely more on digital tools?",
+    ],
+  },
+  {
+    prompt: "Describe a book you have read recently.",
+    points: ["what the book is about", "when you read it", "why you decided to read it", "and explain what you thought of it"],
+    part3: [
+      "Do young people read as much as they used to?",
+      "How can parents encourage children to read?",
+      "Are e-books replacing paper books?",
+      "Is reading fiction as valuable as reading non-fiction?",
+      "How does reading affect a person's imagination?",
+      "Should governments do more to promote reading?",
+    ],
+  },
+  {
+    prompt: "Describe a memorable meal you had.",
+    points: ["what you ate", "where you had it", "who you were with", "and explain why it was memorable"],
+    part3: [
+      "Why do people enjoy eating out?",
+      "How have eating habits changed in your country?",
+      "Is fast food a serious problem today?",
+      "Should governments regulate unhealthy food?",
+      "Do families still eat meals together?",
+      "How does food connect people to their culture?",
+    ],
+  },
+  {
+    prompt: "Describe a short trip that you often take but do not enjoy.",
+    points: ["where you go", "how often you take this trip", "who you go with", "and explain why you do not enjoy it"],
+    part3: [
+      "Why do people commute long distances for work?",
+      "Should companies offer more remote work?",
+      "How can cities reduce traffic problems?",
+      "Is public transport better than driving?",
+      "How will transportation change in the future?",
+      "Should cities charge cars to enter busy areas?",
+    ],
+  },
+  {
+    prompt: "Describe a goal you would like to achieve in the future.",
+    points: ["what the goal is", "when you decided on it", "how you plan to achieve it", "and explain why it is important to you"],
+    part3: [
+      "Are young people today more ambitious than before?",
+      "How important is it to set long-term goals?",
+      "Should parents choose goals for their children?",
+      "Why do some people fail to reach their goals?",
+      "Is success more about hard work or luck?",
+      "How does social media affect people's ambitions?",
+    ],
+  },
+  {
+    prompt: "Describe a website or app you often use.",
+    points: ["what it is", "how you found out about it", "how often you use it", "and explain why you find it useful"],
+    part3: [
+      "How have apps changed daily life?",
+      "Are people spending too much time online?",
+      "Should apps for children be more strictly controlled?",
+      "How can people protect their privacy online?",
+      "Will apps replace traditional services in the future?",
+      "What makes an app successful?",
+    ],
+  },
+  {
+    prompt: "Describe an important decision you made recently.",
+    points: ["what the decision was", "why you had to make it", "how you made it", "and explain how you felt afterwards"],
+    part3: [
+      "Do young people make good decisions on their own?",
+      "Should parents help their children make big decisions?",
+      "Why do some people struggle to make decisions?",
+      "Is it better to make decisions quickly or slowly?",
+      "How does technology influence the decisions we make?",
+      "Should important decisions be made in groups?",
+    ],
+  },
+  {
+    prompt: "Describe a piece of good news you recently received.",
+    points: ["what the news was", "who told you about it", "when you received it", "and explain how you felt about it"],
+    part3: [
+      "Do people prefer good news or bad news in the media?",
+      "Why does the news focus on negative events?",
+      "How has the way people get news changed?",
+      "Is social media a reliable source of news?",
+      "Should children watch the news?",
+      "How can we tell if news is true or fake?",
+    ],
+  },
+  {
+    prompt: "Describe an old person you know and admire.",
+    points: ["who the person is", "how you know them", "what they are like", "and explain why you admire them"],
+    part3: [
+      "How are older people treated in your country?",
+      "What can young people learn from older generations?",
+      "Should governments do more to support the elderly?",
+      "Do older people adapt well to modern technology?",
+      "Is it better for elderly people to live with family?",
+      "How is the role of grandparents changing?",
+    ],
+  },
+  {
+    prompt: "Describe a time you were very busy.",
+    points: ["when it was", "what you were doing", "why you were so busy", "and explain how you felt during that time"],
+    part3: [
+      "Why are people busier today than in the past?",
+      "How can people manage their time better?",
+      "Is being busy always a sign of success?",
+      "Do students today have too much to do?",
+      "Should employers give staff more free time?",
+      "How does stress affect people's health?",
+    ],
+  },
+  {
+    prompt: "Describe a piece of clothing you often wear.",
+    points: ["what it is", "when you got it", "when you wear it", "and explain why you like it"],
+    part3: [
+      "Do people care too much about fashion?",
+      "How does clothing reflect culture?",
+      "Should schools require uniforms?",
+      "Is fast fashion harmful to the environment?",
+      "How has fashion changed in your country?",
+      "Do men and women follow fashion differently?",
+    ],
+  },
+];
+
 // ---------- Types ----------
 interface AnswerRecord {
   part: 1 | 2 | 3;
