@@ -501,14 +501,19 @@ const RealExamSpeaking = () => {
 
   // Build a randomized test session
   const session = useMemo(() => {
-    const p1 = PART1_BANK[Math.floor(Math.random() * PART1_BANK.length)];
-    // Exactly 6 Part 1 questions
-    const p1Questions = [...p1.questions].sort(() => Math.random() - 0.5).slice(0, 6);
+    // Pick 3 different topics, take 2 questions from each = 6 Part 1 questions
+    const shuffledTopics = [...PART1_BANK].sort(() => Math.random() - 0.5).slice(0, 3);
+    const p1Questions: string[] = [];
+    shuffledTopics.forEach((t) => {
+      const qs = [...t.questions].sort(() => Math.random() - 0.5).slice(0, 2);
+      p1Questions.push(...qs);
+    });
+    const p1Topic = shuffledTopics.map((t) => t.topic).join(" · ");
     const p2 = PART2_BANK[Math.floor(Math.random() * PART2_BANK.length)];
-    // Pick 4–5 part 3 questions
-    const p3Count = 4 + Math.floor(Math.random() * 2);
+    // Pick 4–6 part 3 questions
+    const p3Count = 4 + Math.floor(Math.random() * 3);
     const p3Questions = [...p2.part3].sort(() => Math.random() - 0.5).slice(0, Math.min(p3Count, p2.part3.length));
-    return { p1Topic: p1.topic, p1Questions, p2: p2, p3Questions };
+    return { p1Topic, p1Questions, p2, p3Questions };
   }, []);
 
   const [phase, setPhase] = useState<Phase>("intro");
