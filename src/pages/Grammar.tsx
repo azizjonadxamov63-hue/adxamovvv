@@ -438,9 +438,13 @@ const Grammar = () => {
               <p className="text-sm text-muted-foreground">Question {index + 1} of {questions.length}</p>
             </div>
             <div className="flex items-center gap-3">
+              <div className="hidden sm:inline-flex items-center gap-1 text-sm font-medium text-muted-foreground">
+                <Timer className="w-4 h-4" /> {formatDuration(elapsed)}
+              </div>
               <div className="text-sm font-medium">
                 Score: <span className="text-primary font-bold">{score}</span>/{answered}
               </div>
+
               <button onClick={reset} className="p-2 rounded-lg border border-border hover:bg-muted transition-colors" title="Exit">
                 <RotateCcw className="w-4 h-4" />
               </button>
