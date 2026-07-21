@@ -40,7 +40,7 @@ export const catalog: CatalogItem[] = [
   { id: "wri-1", title: "Writing Task 1 Practice", skill: "writing", route: "/practice", duration: 20, description: "Graph / chart / map / process description (150+ words)." },
   { id: "wri-2", title: "Writing Task 2 Practice", skill: "writing", route: "/practice", duration: 40, description: "Discursive essay on academic topics (250+ words)." },
   // Speaking
-  { id: "spe-1", title: "Speaking Mock Exam",         skill: "speaking", route: "/speaking-mock",       duration: 15, description: "Full Parts 1-3 simulation with recording." },
+  { id: "spe-1", title: "Full Speaking Mock",         skill: "speaking", route: "/speaking-mock",       duration: 15, description: "Full Parts 1-3 examiner simulation with AI evaluation." },
   { id: "spe-2", title: "Speaking Question Generator", skill: "speaking", route: "/speaking-generator", duration: 10, description: "Random Part 1/2/3 questions for daily practice." },
   // Vocabulary / Grammar
   { id: "voc-1", title: "Vocabulary Builder",  skill: "vocabulary", route: "/vocabulary", duration: 15, description: "Curated IELTS word bank with examples + saved list." },

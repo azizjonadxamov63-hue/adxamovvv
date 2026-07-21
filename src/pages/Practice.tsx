@@ -1075,7 +1075,6 @@ const SpeakingTab = () => {
   if (!activePart) {
     return (
       <div className="space-y-6">
-        {/* Full Mock Test Banner */}
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
           className="p-6 rounded-2xl border-2 border-primary/30 bg-gradient-to-r from-primary/5 to-primary/10 text-center cursor-pointer hover:border-primary/50 transition-all"
           onClick={() => navigate("/speaking-mock")}
@@ -1083,24 +1082,10 @@ const SpeakingTab = () => {
           <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
             <Mic className="w-7 h-7 text-primary" />
           </div>
-          <h3 className="font-heading font-semibold text-xl mb-1">🎯 Full Speaking Mock Test</h3>
-          <p className="text-sm text-muted-foreground mb-3">Complete IELTS Speaking test — Parts 1, 2, and 3 with recording</p>
+          <h3 className="font-heading font-semibold text-xl mb-1">🎯 Full Speaking Mock</h3>
+          <p className="text-sm text-muted-foreground mb-3">One-question-at-a-time examiner simulation with AI evaluation — Parts 1, 2 & 3</p>
           <span className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold inline-flex items-center gap-2">
-            <Play className="w-4 h-4" /> Start Full Mock
-          </span>
-        </motion.div>
-
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-          className="p-6 rounded-2xl border-2 border-primary/30 bg-gradient-to-r from-primary/5 to-primary/10 text-center cursor-pointer hover:border-primary/50 transition-all"
-          onClick={() => navigate("/real-exam-speaking")}
-        >
-          <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-3">
-            <Target className="w-7 h-7 text-primary" />
-          </div>
-          <h3 className="font-heading font-semibold text-xl mb-1">🎓 Real Exam IELTS Speaking</h3>
-          <p className="text-sm text-muted-foreground mb-3">One-question-at-a-time examiner simulation with AI evaluation</p>
-          <span className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold inline-flex items-center gap-2">
-            <Play className="w-4 h-4" /> Start Real Exam
+            <Play className="w-4 h-4" /> Start Full Speaking Mock
           </span>
         </motion.div>
 
