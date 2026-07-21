@@ -97,14 +97,28 @@ const Grammar = () => {
     setSelected(null);
     setScore(0);
     setAnswered(0);
+    setElapsed(0);
+    startedAtRef.current = Date.now();
+    savedRef.current = false;
+  };
+
+  const persistSessionIfNeeded = (finalScore: number, finalAnswered: number) => {
+    if (savedRef.current) return;
+    if (finalAnswered === 0) return;
+    savedRef.current = true;
+    const timeSpent = Math.round((Date.now() - startedAtRef.current) / 1000);
+    recordSession(topicKey(), { attempts: finalAnswered, correct: finalScore, timeSpent });
   };
 
   const reset = () => {
+    // Save partial progress when exiting mid-session
+    persistSessionIfNeeded(score, answered);
     setStarted(false);
     setIndex(0);
     setSelected(null);
     setScore(0);
     setAnswered(0);
+    setElapsed(0);
   };
 
   const handleSelect = (opt: string) => {
@@ -121,6 +135,7 @@ const Grammar = () => {
     if (index + 1 >= questions.length) {
       // finished
       if (user) addPracticeHistory({ type: "Grammar", score, total: questions.length });
+      persistSessionIfNeeded(score, answered);
       setIndex(questions.length);
       setSelected(null);
       return;
@@ -128,6 +143,7 @@ const Grammar = () => {
     setIndex(i => i + 1);
     setSelected(null);
   };
+
 
   // ---------- SELECTION SCREEN ----------
   if (!started) {
