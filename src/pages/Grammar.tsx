@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle2, XCircle, BookOpen, ChevronRight, RotateCcw, Sparkles, Target } from "lucide-react";
+import { CheckCircle2, XCircle, BookOpen, ChevronRight, RotateCcw, Sparkles, Clock, Layers, Zap } from "lucide-react";
 import { grammarData, grammarCategories, GrammarQuestion } from "@/data/grammarData";
 import { useUser } from "@/contexts/UserContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -14,7 +14,7 @@ const tenseTags: Record<string, string> = {
   g17: "Past Continuous",
   g18: "Past Perfect",
   g19: "Future Continuous",
-  g45: "Past Simple",
+  g45: "Present Perfect",
   g51: "Present Simple",
   g52: "Present Continuous",
   g53: "Past Simple",
@@ -24,6 +24,19 @@ const tenseTags: Record<string, string> = {
   g57: "Past Continuous",
   g58: "Future Continuous",
 };
+
+// English tenses shown as first-class practice cards
+const ENGLISH_TENSES = [
+  "Present Simple",
+  "Present Continuous",
+  "Present Perfect",
+  "Past Simple",
+  "Past Continuous",
+  "Past Perfect",
+  "Future Simple",
+  "Future Continuous",
+  "Future Perfect",
+];
 
 const Grammar = () => {
   const { t } = useLanguage();
