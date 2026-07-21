@@ -112,88 +112,139 @@ const Grammar = () => {
 
   // ---------- SELECTION SCREEN ----------
   if (!started) {
+    // Precompute counts per topic and per tense
+    const mcPool = grammarData.filter(q => q.type === "multiple_choice" && q.options && q.options.length > 0);
+    const topicCount = (cat: string) => mcPool.filter(q => q.category === cat).length;
+    const tenseCount = (tn: string) => mcPool.filter(q => q.category === "Tenses" && tenseTags[q.id] === tn).length;
+    const otherTopics = grammarCategories.filter(c => c !== "All" && c !== "Tenses");
+
+    const selectedTense = topic === "Tenses" && tense !== "All" ? tense : null;
+
     return (
       <div className="min-h-screen pt-20">
         <section className="section-padding bg-background">
-          <div className="container mx-auto max-w-3xl">
+          <div className="container mx-auto max-w-5xl">
             <SectionHeading
               badge="Grammar"
               title={t("grammar.title")}
-              subtitle="Pick a topic and tense, then practice one question at a time with instant explanations."
+              subtitle="Pick a grammar topic or a specific English tense, then practice one question at a time with instant explanations."
             />
 
+            {/* English Tenses */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="p-6 md:p-8 rounded-3xl border border-border bg-card shadow-sm"
+              className="mb-8"
             >
-              <div className="flex items-center gap-2 mb-6">
-                <Target className="w-5 h-5 text-primary" />
-                <h3 className="font-heading font-semibold text-lg">Choose your focus</h3>
+              <div className="flex items-center gap-2 mb-4">
+                <Clock className="w-5 h-5 text-primary" />
+                <h3 className="font-heading font-semibold text-lg">English Tenses</h3>
+                <span className="text-xs text-muted-foreground ml-1">Present · Past · Future · Perfect · Continuous</span>
               </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3">
+                <button
+                  onClick={() => { setTopic("Tenses"); setTense("All"); }}
+                  className={`text-left p-4 rounded-2xl border-2 transition-all ${
+                    topic === "Tenses" && tense === "All"
+                      ? "border-primary bg-primary/5 shadow-md"
+                      : "border-border bg-card hover:border-primary/40"
+                  }`}
+                >
+                  <div className="flex items-center gap-2 mb-1">
+                    <Zap className="w-4 h-4 text-primary" />
+                    <span className="font-heading font-semibold">All Tenses</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">Mixed drill · {topicCount("Tenses")} questions</p>
+                </button>
+                {ENGLISH_TENSES.map(tn => {
+                  const count = tenseCount(tn);
+                  const active = selectedTense === tn;
+                  return (
+                    <button
+                      key={tn}
+                      onClick={() => { setTopic("Tenses"); setTense(tn); }}
+                      disabled={count === 0}
+                      className={`text-left p-4 rounded-2xl border-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
+                        active
+                          ? "border-primary bg-primary/5 shadow-md"
+                          : "border-border bg-card hover:border-primary/40"
+                      }`}
+                    >
+                      <div className="font-heading font-semibold mb-1">{tn}</div>
+                      <p className="text-xs text-muted-foreground">
+                        {count} question{count === 1 ? "" : "s"}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
 
-              {/* Topic */}
-              <div className="mb-6">
-                <label className="text-sm font-medium text-muted-foreground mb-3 block">Grammar Topic</label>
-                <div className="flex flex-wrap gap-2">
-                  {grammarCategories.filter(c => c !== "All").map(cat => (
+            {/* Grammar Topics */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.05 }}
+              className="mb-8"
+            >
+              <div className="flex items-center gap-2 mb-4">
+                <Layers className="w-5 h-5 text-primary" />
+                <h3 className="font-heading font-semibold text-lg">Grammar Topics</h3>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+                {otherTopics.map(cat => {
+                  const count = topicCount(cat);
+                  const active = topic === cat;
+                  return (
                     <button
                       key={cat}
                       onClick={() => { setTopic(cat); setTense("All"); }}
-                      className={`px-4 py-2 rounded-xl text-sm font-medium border transition-all ${
-                        topic === cat
-                          ? "bg-primary text-primary-foreground border-primary shadow-md"
-                          : "bg-background border-border hover:border-primary/40 hover:bg-muted"
+                      disabled={count === 0}
+                      className={`text-left p-4 rounded-2xl border-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed ${
+                        active
+                          ? "border-primary bg-primary/5 shadow-md"
+                          : "border-border bg-card hover:border-primary/40"
                       }`}
                     >
-                      {cat}
+                      <div className="font-heading font-semibold mb-1">{cat}</div>
+                      <p className="text-xs text-muted-foreground">
+                        {count} question{count === 1 ? "" : "s"}
+                      </p>
                     </button>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
+            </motion.div>
 
-              {/* Tense (only when Tenses topic) */}
-              {topic === "Tenses" && (
-                <div className="mb-6">
-                  <label className="text-sm font-medium text-muted-foreground mb-3 block">Specific Tense</label>
-                  <div className="flex flex-wrap gap-2">
-                    {tenseOptions.map(tn => (
-                      <button
-                        key={tn}
-                        onClick={() => setTense(tn)}
-                        className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-                          tense === tn
-                            ? "bg-primary/10 text-primary border-primary"
-                            : "bg-background border-border text-muted-foreground hover:bg-muted"
-                        }`}
-                      >
-                        {tn}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="flex items-center justify-between flex-wrap gap-3 pt-4 border-t border-border">
-                <p className="text-sm text-muted-foreground">
+            {/* Start bar */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="sticky bottom-4 flex items-center justify-between flex-wrap gap-3 p-4 rounded-2xl border border-border bg-card/95 backdrop-blur shadow-lg"
+            >
+              <div>
+                <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Selection</p>
+                <p className="font-heading font-semibold">
                   {topic
-                    ? `${questions.length} question${questions.length === 1 ? "" : "s"} ready`
-                    : "Select a topic to begin"}
+                    ? `${topic}${selectedTense ? ` · ${selectedTense}` : ""} — ${questions.length} question${questions.length === 1 ? "" : "s"}`
+                    : "Pick a topic or tense to begin"}
                 </p>
-                <button
-                  onClick={start}
-                  disabled={!topic || questions.length === 0}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <Sparkles className="w-4 h-4" /> Start Practice
-                </button>
               </div>
+              <button
+                onClick={start}
+                disabled={!topic || questions.length === 0}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <Sparkles className="w-4 h-4" /> Start Practice
+              </button>
             </motion.div>
           </div>
         </section>
       </div>
     );
   }
+
 
   // ---------- FINISHED SCREEN ----------
   if (isFinished) {
