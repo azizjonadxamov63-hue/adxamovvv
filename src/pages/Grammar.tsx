@@ -407,7 +407,11 @@ const Grammar = () => {
               <h2 className="text-3xl font-heading font-bold mb-2">Session Complete</h2>
               <p className="text-muted-foreground mb-6">{topic}{topic === "Tenses" && tense !== "All" ? ` · ${tense}` : ""}</p>
               <div className="text-6xl font-heading font-bold text-primary mb-2">{score}/{questions.length}</div>
-              <p className="text-sm text-muted-foreground mb-6">{pct}% correct</p>
+              <p className="text-sm text-muted-foreground mb-2">{pct}% correct</p>
+              <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground mb-6">
+                <Timer className="w-3.5 h-3.5" /> Time spent: {formatDuration(elapsed)}
+              </p>
+
               <div className="flex gap-3 justify-center flex-wrap">
                 <button onClick={() => { setStarted(false); }} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border font-medium hover:bg-muted transition-colors">
                   Change Topic
