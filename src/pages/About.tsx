@@ -25,16 +25,13 @@ const About = () => {
             transition={{ duration: 0.6 }}
             className="max-w-3xl mx-auto text-center"
           >
-            <span className="inline-block px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-semibold tracking-wider uppercase mb-6">
-              Meet Your Mentor
-            </span>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-primary-foreground leading-tight mb-6">
-              Adxamov
+              Adxamov's
               <br />
-              <span className="text-primary">IELTS Expert</span>
+              <span className="text-primary">IELTS</span>
             </h1>
             <p className="text-lg text-primary-foreground/60 leading-relaxed mb-8">
-              Adxamov Aziz's teaching approach focuses not only on understanding the IELTS format but also on building students' confidence and developing real language ability. I believe that every student has the potential to succeed if they receive clear guidance, consistent support, and the right learning methods.
+              Everything you need to score higher in one place — realistic full-length Listening, Reading, Writing and Speaking mocks built from authentic IELTS materials, AI-powered feedback that scores your essays and speaking with examiner-style band breakdowns, targeted grammar drills across every tense, a rich vocabulary builder with Uzbek translations, and a smart study planner that keeps your prep on track from day one to exam day.
             </p>
             <div className="flex gap-4 justify-center flex-wrap">
               <a href="https://instagram.com/adxamovv_7" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-5 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors">

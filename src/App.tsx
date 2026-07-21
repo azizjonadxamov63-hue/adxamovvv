@@ -34,7 +34,7 @@ import Login from "./pages/Login";
 import ListeningTest3 from "./pages/ListeningTest3";
 import ListeningTest4 from "./pages/ListeningTest4";
 import ReadingTest4 from "./pages/ReadingTest4";
-import SpeakingMock from "./pages/SpeakingMock";
+
 import ListeningTest5 from "./pages/ListeningTest5";
 import ListeningTest6 from "./pages/ListeningTest6";
 import ListeningTest7 from "./pages/ListeningTest7";
@@ -83,7 +83,7 @@ const AppLayout = () => {
         <Route path="/reading-test-4" element={<ReadingTest4 />} />
         <Route path="/reading-test-5" element={<ReadingTest5 />} />
         <Route path="/reading-test-6" element={<ReadingTest6 />} />
-        <Route path="/speaking-mock" element={<SpeakingMock />} />
+        <Route path="/speaking-mock" element={<RealExamSpeaking />} />
         <Route path="/real-exam-speaking" element={<RealExamSpeaking />} />
         <Route path="/login" element={<Login />} />
         <Route path="*" element={<NotFound />} />
