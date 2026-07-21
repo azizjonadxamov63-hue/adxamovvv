@@ -43,6 +43,7 @@ const ENGLISH_TENSES = [
 const Grammar = () => {
   const { t } = useLanguage();
   const { user, addPoints, addPracticeHistory } = useUser();
+  const { stats, recordSession, resetAll } = useGrammarProgress();
 
   const [topic, setTopic] = useState<string>("");
   const [tense, setTense] = useState<string>("All");
@@ -52,6 +53,22 @@ const Grammar = () => {
   const [selected, setSelected] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [answered, setAnswered] = useState(0);
+
+  // session timing
+  const startedAtRef = useRef<number>(0);
+  const savedRef = useRef<boolean>(false);
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    if (!started) return;
+    const id = setInterval(() => {
+      setElapsed(Math.round((Date.now() - startedAtRef.current) / 1000));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [started]);
+
+  const topicKey = () => (topic === "Tenses" && tense !== "All" ? `Tenses:${tense}` : topic);
+
 
   const tenseOptions = useMemo(() => {
     if (topic !== "Tenses") return [];
