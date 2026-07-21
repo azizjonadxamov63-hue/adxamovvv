@@ -155,6 +155,27 @@ const Grammar = () => {
 
     const selectedTense = topic === "Tenses" && tense !== "All" ? tense : null;
 
+    // Aggregate progress
+    const entries = Object.entries(stats);
+    const totals = entries.reduce(
+      (acc, [, s]) => ({
+        attempts: acc.attempts + s.attempts,
+        correct: acc.correct + s.correct,
+        timeSpent: acc.timeSpent + s.timeSpent,
+        sessions: acc.sessions + s.sessions,
+      }),
+      { attempts: 0, correct: 0, timeSpent: 0, sessions: 0 }
+    );
+    const overallAcc = totals.attempts ? Math.round((totals.correct / totals.attempts) * 100) : 0;
+    const topicsTouched = entries.length;
+
+    // Build ordered list of all topic keys (Tenses split by sub-tense)
+    const allKeys: { key: string; label: string; total: number }[] = [
+      ...ENGLISH_TENSES.map(tn => ({ key: `Tenses:${tn}`, label: tn, total: tenseCount(tn) })),
+      { key: "Tenses", label: "Tenses (mixed)", total: topicCount("Tenses") },
+      ...otherTopics.map(cat => ({ key: cat, label: cat, total: topicCount(cat) })),
+    ].filter(k => k.total > 0);
+
     return (
       <div className="min-h-screen pt-20">
         <section className="section-padding bg-background">
@@ -163,6 +184,7 @@ const Grammar = () => {
               badge="Grammar"
               title={t("grammar.title")}
               subtitle="Pick a grammar topic or a specific English tense, then practice one question at a time with instant explanations."
+
             />
 
             {/* English Tenses */}
