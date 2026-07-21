@@ -1,10 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle2, XCircle, BookOpen, ChevronRight, RotateCcw, Sparkles, Clock, Layers, Zap } from "lucide-react";
+import { CheckCircle2, XCircle, BookOpen, ChevronRight, RotateCcw, Sparkles, Clock, Layers, Zap, Target, Timer, TrendingUp, Trash2 } from "lucide-react";
 import { grammarData, grammarCategories, GrammarQuestion } from "@/data/grammarData";
 import { useUser } from "@/contexts/UserContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import SectionHeading from "@/components/SectionHeading";
+import { useGrammarProgress, formatDuration } from "@/hooks/useGrammarProgress";
+
 
 // Tense sub-tags for questions in the "Tenses" category (derived from question content)
 const tenseTags: Record<string, string> = {
@@ -41,6 +43,7 @@ const ENGLISH_TENSES = [
 const Grammar = () => {
   const { t } = useLanguage();
   const { user, addPoints, addPracticeHistory } = useUser();
+  const { stats, recordSession, resetAll } = useGrammarProgress();
 
   const [topic, setTopic] = useState<string>("");
   const [tense, setTense] = useState<string>("All");
@@ -50,6 +53,22 @@ const Grammar = () => {
   const [selected, setSelected] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [answered, setAnswered] = useState(0);
+
+  // session timing
+  const startedAtRef = useRef<number>(0);
+  const savedRef = useRef<boolean>(false);
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    if (!started) return;
+    const id = setInterval(() => {
+      setElapsed(Math.round((Date.now() - startedAtRef.current) / 1000));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [started]);
+
+  const topicKey = () => (topic === "Tenses" && tense !== "All" ? `Tenses:${tense}` : topic);
+
 
   const tenseOptions = useMemo(() => {
     if (topic !== "Tenses") return [];
@@ -78,14 +97,28 @@ const Grammar = () => {
     setSelected(null);
     setScore(0);
     setAnswered(0);
+    setElapsed(0);
+    startedAtRef.current = Date.now();
+    savedRef.current = false;
+  };
+
+  const persistSessionIfNeeded = (finalScore: number, finalAnswered: number) => {
+    if (savedRef.current) return;
+    if (finalAnswered === 0) return;
+    savedRef.current = true;
+    const timeSpent = Math.round((Date.now() - startedAtRef.current) / 1000);
+    recordSession(topicKey(), { attempts: finalAnswered, correct: finalScore, timeSpent });
   };
 
   const reset = () => {
+    // Save partial progress when exiting mid-session
+    persistSessionIfNeeded(score, answered);
     setStarted(false);
     setIndex(0);
     setSelected(null);
     setScore(0);
     setAnswered(0);
+    setElapsed(0);
   };
 
   const handleSelect = (opt: string) => {
@@ -102,6 +135,7 @@ const Grammar = () => {
     if (index + 1 >= questions.length) {
       // finished
       if (user) addPracticeHistory({ type: "Grammar", score, total: questions.length });
+      persistSessionIfNeeded(score, answered);
       setIndex(questions.length);
       setSelected(null);
       return;
@@ -109,6 +143,7 @@ const Grammar = () => {
     setIndex(i => i + 1);
     setSelected(null);
   };
+
 
   // ---------- SELECTION SCREEN ----------
   if (!started) {
@@ -120,6 +155,27 @@ const Grammar = () => {
 
     const selectedTense = topic === "Tenses" && tense !== "All" ? tense : null;
 
+    // Aggregate progress
+    const entries = Object.entries(stats);
+    const totals = entries.reduce(
+      (acc, [, s]) => ({
+        attempts: acc.attempts + s.attempts,
+        correct: acc.correct + s.correct,
+        timeSpent: acc.timeSpent + s.timeSpent,
+        sessions: acc.sessions + s.sessions,
+      }),
+      { attempts: 0, correct: 0, timeSpent: 0, sessions: 0 }
+    );
+    const overallAcc = totals.attempts ? Math.round((totals.correct / totals.attempts) * 100) : 0;
+    const topicsTouched = entries.length;
+
+    // Build ordered list of all topic keys (Tenses split by sub-tense)
+    const allKeys: { key: string; label: string; total: number }[] = [
+      ...ENGLISH_TENSES.map(tn => ({ key: `Tenses:${tn}`, label: tn, total: tenseCount(tn) })),
+      { key: "Tenses", label: "Tenses (mixed)", total: topicCount("Tenses") },
+      ...otherTopics.map(cat => ({ key: cat, label: cat, total: topicCount(cat) })),
+    ].filter(k => k.total > 0);
+
     return (
       <div className="min-h-screen pt-20">
         <section className="section-padding bg-background">
@@ -128,9 +184,96 @@ const Grammar = () => {
               badge="Grammar"
               title={t("grammar.title")}
               subtitle="Pick a grammar topic or a specific English tense, then practice one question at a time with instant explanations."
+
             />
 
-            {/* English Tenses */}
+            {/* Progress Tracker */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-8 p-5 md:p-6 rounded-3xl border border-border bg-card shadow-sm"
+            >
+              <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-primary" />
+                  <h3 className="font-heading font-semibold text-lg">Your Progress</h3>
+                </div>
+                {totals.attempts > 0 && (
+                  <button
+                    onClick={() => { if (confirm("Reset all grammar progress?")) resetAll(); }}
+                    className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive transition-colors"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" /> Reset
+                  </button>
+                )}
+              </div>
+
+              {/* Summary tiles */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+                <div className="p-3 rounded-2xl bg-primary/5 border border-primary/10">
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1">
+                    <Layers className="w-3.5 h-3.5" /> Topics
+                  </div>
+                  <div className="text-2xl font-heading font-bold">{topicsTouched}<span className="text-sm text-muted-foreground">/{allKeys.length}</span></div>
+                </div>
+                <div className="p-3 rounded-2xl bg-primary/5 border border-primary/10">
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1">
+                    <Target className="w-3.5 h-3.5" /> Accuracy
+                  </div>
+                  <div className="text-2xl font-heading font-bold">{overallAcc}<span className="text-sm text-muted-foreground">%</span></div>
+                </div>
+                <div className="p-3 rounded-2xl bg-primary/5 border border-primary/10">
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Answered
+                  </div>
+                  <div className="text-2xl font-heading font-bold">{totals.correct}<span className="text-sm text-muted-foreground">/{totals.attempts}</span></div>
+                </div>
+                <div className="p-3 rounded-2xl bg-primary/5 border border-primary/10">
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1">
+                    <Timer className="w-3.5 h-3.5" /> Time
+                  </div>
+                  <div className="text-2xl font-heading font-bold">{formatDuration(totals.timeSpent)}</div>
+                </div>
+              </div>
+
+              {/* Per-topic breakdown */}
+              {totals.attempts === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-4">
+                  No sessions yet — pick a topic below to start tracking your progress.
+                </p>
+              ) : (
+                <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                  {allKeys
+                    .filter(k => stats[k.key])
+                    .sort((a, b) => (stats[b.key]?.lastAt ?? 0) - (stats[a.key]?.lastAt ?? 0))
+                    .map(k => {
+                      const s = stats[k.key]!;
+                      const acc = s.attempts ? Math.round((s.correct / s.attempts) * 100) : 0;
+                      const coverage = k.total ? Math.min(100, Math.round((s.attempts / k.total) * 100)) : 0;
+                      return (
+                        <div key={k.key} className="p-3 rounded-xl border border-border bg-background">
+                          <div className="flex items-center justify-between gap-3 mb-1.5 flex-wrap">
+                            <p className="font-heading font-semibold text-sm">{k.label}</p>
+                            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                              <span className="inline-flex items-center gap-1"><Target className="w-3 h-3" />{acc}%</span>
+                              <span className="inline-flex items-center gap-1"><Timer className="w-3 h-3" />{formatDuration(s.timeSpent)}</span>
+                              <span>{s.sessions} session{s.sessions === 1 ? "" : "s"}</span>
+                            </div>
+                          </div>
+                          <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                            <div className="h-full bg-primary" style={{ width: `${coverage}%` }} />
+                          </div>
+                          <p className="text-[11px] text-muted-foreground mt-1">
+                            {s.correct}/{s.attempts} correct · covered {coverage}% of {k.total} questions
+                          </p>
+                        </div>
+                      );
+                    })}
+                </div>
+              )}
+            </motion.div>
+
+
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -264,7 +407,11 @@ const Grammar = () => {
               <h2 className="text-3xl font-heading font-bold mb-2">Session Complete</h2>
               <p className="text-muted-foreground mb-6">{topic}{topic === "Tenses" && tense !== "All" ? ` · ${tense}` : ""}</p>
               <div className="text-6xl font-heading font-bold text-primary mb-2">{score}/{questions.length}</div>
-              <p className="text-sm text-muted-foreground mb-6">{pct}% correct</p>
+              <p className="text-sm text-muted-foreground mb-2">{pct}% correct</p>
+              <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground mb-6">
+                <Timer className="w-3.5 h-3.5" /> Time spent: {formatDuration(elapsed)}
+              </p>
+
               <div className="flex gap-3 justify-center flex-wrap">
                 <button onClick={() => { setStarted(false); }} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border font-medium hover:bg-muted transition-colors">
                   Change Topic
@@ -295,9 +442,13 @@ const Grammar = () => {
               <p className="text-sm text-muted-foreground">Question {index + 1} of {questions.length}</p>
             </div>
             <div className="flex items-center gap-3">
+              <div className="hidden sm:inline-flex items-center gap-1 text-sm font-medium text-muted-foreground">
+                <Timer className="w-4 h-4" /> {formatDuration(elapsed)}
+              </div>
               <div className="text-sm font-medium">
                 Score: <span className="text-primary font-bold">{score}</span>/{answered}
               </div>
+
               <button onClick={reset} className="p-2 rounded-lg border border-border hover:bg-muted transition-colors" title="Exit">
                 <RotateCcw className="w-4 h-4" />
               </button>
