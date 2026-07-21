@@ -1,10 +1,12 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle2, XCircle, BookOpen, ChevronRight, RotateCcw, Sparkles, Clock, Layers, Zap } from "lucide-react";
+import { CheckCircle2, XCircle, BookOpen, ChevronRight, RotateCcw, Sparkles, Clock, Layers, Zap, Target, Timer, TrendingUp, Trash2 } from "lucide-react";
 import { grammarData, grammarCategories, GrammarQuestion } from "@/data/grammarData";
 import { useUser } from "@/contexts/UserContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import SectionHeading from "@/components/SectionHeading";
+import { useGrammarProgress, formatDuration } from "@/hooks/useGrammarProgress";
+
 
 // Tense sub-tags for questions in the "Tenses" category (derived from question content)
 const tenseTags: Record<string, string> = {
