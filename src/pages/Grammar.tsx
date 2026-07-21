@@ -187,7 +187,93 @@ const Grammar = () => {
 
             />
 
-            {/* English Tenses */}
+            {/* Progress Tracker */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-8 p-5 md:p-6 rounded-3xl border border-border bg-card shadow-sm"
+            >
+              <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-primary" />
+                  <h3 className="font-heading font-semibold text-lg">Your Progress</h3>
+                </div>
+                {totals.attempts > 0 && (
+                  <button
+                    onClick={() => { if (confirm("Reset all grammar progress?")) resetAll(); }}
+                    className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive transition-colors"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" /> Reset
+                  </button>
+                )}
+              </div>
+
+              {/* Summary tiles */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5">
+                <div className="p-3 rounded-2xl bg-primary/5 border border-primary/10">
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1">
+                    <Layers className="w-3.5 h-3.5" /> Topics
+                  </div>
+                  <div className="text-2xl font-heading font-bold">{topicsTouched}<span className="text-sm text-muted-foreground">/{allKeys.length}</span></div>
+                </div>
+                <div className="p-3 rounded-2xl bg-primary/5 border border-primary/10">
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1">
+                    <Target className="w-3.5 h-3.5" /> Accuracy
+                  </div>
+                  <div className="text-2xl font-heading font-bold">{overallAcc}<span className="text-sm text-muted-foreground">%</span></div>
+                </div>
+                <div className="p-3 rounded-2xl bg-primary/5 border border-primary/10">
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Answered
+                  </div>
+                  <div className="text-2xl font-heading font-bold">{totals.correct}<span className="text-sm text-muted-foreground">/{totals.attempts}</span></div>
+                </div>
+                <div className="p-3 rounded-2xl bg-primary/5 border border-primary/10">
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1">
+                    <Timer className="w-3.5 h-3.5" /> Time
+                  </div>
+                  <div className="text-2xl font-heading font-bold">{formatDuration(totals.timeSpent)}</div>
+                </div>
+              </div>
+
+              {/* Per-topic breakdown */}
+              {totals.attempts === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-4">
+                  No sessions yet — pick a topic below to start tracking your progress.
+                </p>
+              ) : (
+                <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                  {allKeys
+                    .filter(k => stats[k.key])
+                    .sort((a, b) => (stats[b.key]?.lastAt ?? 0) - (stats[a.key]?.lastAt ?? 0))
+                    .map(k => {
+                      const s = stats[k.key]!;
+                      const acc = s.attempts ? Math.round((s.correct / s.attempts) * 100) : 0;
+                      const coverage = k.total ? Math.min(100, Math.round((s.attempts / k.total) * 100)) : 0;
+                      return (
+                        <div key={k.key} className="p-3 rounded-xl border border-border bg-background">
+                          <div className="flex items-center justify-between gap-3 mb-1.5 flex-wrap">
+                            <p className="font-heading font-semibold text-sm">{k.label}</p>
+                            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                              <span className="inline-flex items-center gap-1"><Target className="w-3 h-3" />{acc}%</span>
+                              <span className="inline-flex items-center gap-1"><Timer className="w-3 h-3" />{formatDuration(s.timeSpent)}</span>
+                              <span>{s.sessions} session{s.sessions === 1 ? "" : "s"}</span>
+                            </div>
+                          </div>
+                          <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                            <div className="h-full bg-primary" style={{ width: `${coverage}%` }} />
+                          </div>
+                          <p className="text-[11px] text-muted-foreground mt-1">
+                            {s.correct}/{s.attempts} correct · covered {coverage}% of {k.total} questions
+                          </p>
+                        </div>
+                      );
+                    })}
+                </div>
+              )}
+            </motion.div>
+
+
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
