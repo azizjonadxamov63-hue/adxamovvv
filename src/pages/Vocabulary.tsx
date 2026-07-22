@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Heart, Search, Star, Volume2, ChevronLeft, ChevronRight, RotateCcw, Shuffle, Sparkles, CheckCircle2, XCircle, Brain, Layers, ListChecks, BookOpen } from "lucide-react";
+import { Heart, Search, Star, Volume2, ChevronRight, RotateCcw, Shuffle, Sparkles, CheckCircle2, XCircle, Brain, Layers, ListChecks, BookOpen } from "lucide-react";
 import { vocabularyData, vocabCategories, VocabWord } from "@/data/vocabularyData";
 import { useUser } from "@/contexts/UserContext";
 import { useLanguage } from "@/contexts/LanguageContext";
