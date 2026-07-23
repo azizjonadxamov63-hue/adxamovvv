@@ -163,18 +163,35 @@ const Vocabulary = () => {
                         </button>
                       )}
                     </div>
-                    <span className="inline-block px-2 py-0.5 rounded bg-muted text-xs font-medium text-muted-foreground mb-2">{word.category}</span>
+                    <div className="flex gap-1 flex-wrap mb-2">
+                      <span className="inline-block px-2 py-0.5 rounded bg-muted text-xs font-medium text-muted-foreground">{word.category}</span>
+                      {word.cefr && <span className="inline-block px-2 py-0.5 rounded bg-primary/10 text-xs font-medium text-primary">{word.cefr}</span>}
+                      {word.pos && <span className="inline-block px-2 py-0.5 rounded bg-muted text-xs font-medium text-muted-foreground">{word.pos}</span>}
+                    </div>
                     <h3 className="font-heading font-semibold text-lg leading-tight text-foreground pr-14">{word.word}</h3>
+                    {word.pronunciation && <p className="text-xs text-muted-foreground font-mono">{word.pronunciation}</p>}
                     <p className="text-sm font-semibold text-primary mt-0.5 mb-2">🇺🇿 {word.uzbek}</p>
                     {flipped === word.word ? (
                       <div className="space-y-2">
                         <p className="text-sm text-muted-foreground">{word.meaning}</p>
                         <p className="text-sm italic text-muted-foreground">"{word.example}"</p>
-                        <div className="flex gap-1 flex-wrap">
-                          {word.synonyms.map(s => (
-                            <span key={s} className="px-2 py-0.5 rounded bg-primary/10 text-xs text-primary font-medium">{s}</span>
-                          ))}
-                        </div>
+                        {word.synonyms.length > 0 && (
+                          <div className="flex gap-1 flex-wrap">
+                            {word.synonyms.map(s => (
+                              <span key={s} className="px-2 py-0.5 rounded bg-primary/10 text-xs text-primary font-medium">{s}</span>
+                            ))}
+                          </div>
+                        )}
+                        {word.collocations && word.collocations.length > 0 && (
+                          <div>
+                            <p className="text-xs font-semibold text-foreground mb-1">Collocations</p>
+                            <div className="flex gap-1 flex-wrap">
+                              {word.collocations.map(c => (
+                                <span key={c} className="px-2 py-0.5 rounded bg-muted text-xs text-muted-foreground">{c}</span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     ) : (
                       <p className="text-xs text-muted-foreground">Tap to reveal meaning & example</p>
