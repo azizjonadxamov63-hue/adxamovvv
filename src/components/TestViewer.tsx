@@ -39,6 +39,16 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
     setTheme(next);
   };
 
+  // Always propagate the selected theme to the test document so the
+  // results panel can theme itself, even before any style injection.
+  useEffect(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+    try {
+      iframe.contentDocument?.documentElement.setAttribute("data-reader-theme", theme);
+    } catch {}
+  }, [theme, loaded]);
+
   // Only inject styles after the user has interacted with a setting.
   useEffect(() => {
     if (!touched) return;
@@ -60,6 +70,8 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
       doc.head.appendChild(style);
     }
     const isDark = theme !== "day";
+    // The redesigned results panel styles itself — never restyle it here.
+    const skipPanel = ":not([data-rr])";
     style.textContent = `
       html, body {
         background: ${t.bg} !important;
@@ -68,15 +80,15 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
       body {
         font-size: ${scale * 100}% !important;
       }
-      body *:not([data-highlight-id]):not(.highlight):not(.bg-yellow-300):not(.bg-yellow-200):not(.bg-yellow-100):not(mark) {
+      body *${skipPanel}:not([data-highlight-id]):not(.highlight):not(.bg-yellow-300):not(.bg-yellow-200):not(.bg-yellow-100):not(mark) {
         background-color: transparent !important;
         border-color: rgba(127,127,127,0.3) !important;
       }
-      body *:not(input):not(textarea):not(select):not(button):not(option):not([data-highlight-id]):not(.highlight):not(.bg-yellow-300):not(.bg-yellow-200):not(.bg-yellow-100):not(mark) {
+      body *${skipPanel}:not(input):not(textarea):not(select):not(button):not(option):not([data-highlight-id]):not(.highlight):not(.bg-yellow-300):not(.bg-yellow-200):not(.bg-yellow-100):not(mark) {
         color: ${t.color} !important;
       }
       /* keep secondary text readable but distinguishable */
-      .text-gray-400, .text-gray-500, .text-gray-600 { color: ${t.muted} !important; }
+      .text-gray-400${skipPanel}, .text-gray-500${skipPanel}, .text-gray-600${skipPanel} { color: ${t.muted} !important; }
       /* highlights: always high contrast, independent of theme */
       [data-highlight-id], .highlight, .bg-yellow-300, .bg-yellow-200, .bg-yellow-100, mark {
         background-color: ${isDark ? "#ffd54a" : "#fde047"} !important;
@@ -86,7 +98,7 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
       }
       [data-highlight-id] *, .highlight *, mark * { color: #111111 !important; background-color: transparent !important; }
       /* answers / inputs / selects stay legible in dark themes */
-      input, textarea, select, option {
+      input${skipPanel}, textarea${skipPanel}, select${skipPanel}, option${skipPanel} {
         background: ${isDark ? t.surface : "#ffffff"} !important;
         color: ${t.color} !important;
         border: 1px solid rgba(127,127,127,0.45) !important;
@@ -95,9 +107,9 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
       }
       input::placeholder, textarea::placeholder { color: ${t.muted} !important; opacity: 1 !important; }
       input[type="radio"], input[type="checkbox"] { accent-color: #dc2626; }
-      button, a { color: ${t.color} !important; }
+      button${skipPanel}, a${skipPanel} { color: ${t.color} !important; }
       /* modals, cards and floating panels need a surface, not transparency */
-      [class*="shadow"], [role="dialog"], .fixed > div, [id$="-modal"] > div, [id$="-button"] {
+      [class*="shadow"]${skipPanel}, [role="dialog"]${skipPanel}, .fixed > div${skipPanel}, [id$="-modal"] > div${skipPanel}, [id$="-button"]${skipPanel} {
         background-color: ${isDark ? t.surface : "#ffffff"} !important;
       }
       table, th, td { border-color: rgba(127,127,127,0.35) !important; }
@@ -105,6 +117,7 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
     `;
 
   }, [scale, theme, loaded, touched]);
+
 
   // Drop any previously stored reader settings from older versions
   useEffect(() => {
