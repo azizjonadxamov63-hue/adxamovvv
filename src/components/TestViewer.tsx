@@ -27,7 +27,7 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
 
   // Always start fresh on each load — no persistence, no auto-apply.
   const [scale, setScale] = useState<number>(1);
-  const [theme, setTheme] = useState<Theme>("white");
+  const [theme, setTheme] = useState<Theme>("day");
   const [touched, setTouched] = useState(false);
 
   const updateScale = (next: number) => {
@@ -59,6 +59,7 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
       style.id = STYLE_ID;
       doc.head.appendChild(style);
     }
+    const isDark = theme !== "day";
     style.textContent = `
       html, body {
         background: ${t.bg} !important;
@@ -67,27 +68,42 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
       body {
         font-size: ${scale * 100}% !important;
       }
-      body *:not([data-highlight-id]):not(.bg-yellow-300):not(.bg-yellow-200):not(mark) {
+      body *:not([data-highlight-id]):not(.highlight):not(.bg-yellow-300):not(.bg-yellow-200):not(.bg-yellow-100):not(mark) {
         background-color: transparent !important;
-        border-color: rgba(127,127,127,0.25) !important;
+        border-color: rgba(127,127,127,0.3) !important;
       }
-      body *:not(input):not(textarea):not(select):not(button):not(option):not([data-highlight-id]):not(.bg-yellow-300):not(.bg-yellow-200):not(mark) {
-        color: inherit !important;
-      }
-      [data-highlight-id], .bg-yellow-300, .bg-yellow-200, mark {
-        background-color: #fde047 !important;
-        color: #111 !important;
-      }
-      input, textarea, select {
-        background: ${theme === "black" ? "#1a1a1a" : "rgba(255,255,255,0.6)"} !important;
+      body *:not(input):not(textarea):not(select):not(button):not(option):not([data-highlight-id]):not(.highlight):not(.bg-yellow-300):not(.bg-yellow-200):not(.bg-yellow-100):not(mark) {
         color: ${t.color} !important;
-        border: 1px solid rgba(127,127,127,0.4) !important;
       }
-      button {
-        color: inherit !important;
+      /* keep secondary text readable but distinguishable */
+      .text-gray-400, .text-gray-500, .text-gray-600 { color: ${t.muted} !important; }
+      /* highlights: always high contrast, independent of theme */
+      [data-highlight-id], .highlight, .bg-yellow-300, .bg-yellow-200, .bg-yellow-100, mark {
+        background-color: ${isDark ? "#ffd54a" : "#fde047"} !important;
+        color: #111111 !important;
+        border-radius: 2px;
+        box-shadow: ${isDark ? "0 0 0 1px rgba(0,0,0,0.35)" : "none"};
       }
+      [data-highlight-id] *, .highlight *, mark * { color: #111111 !important; background-color: transparent !important; }
+      /* answers / inputs / selects stay legible in dark themes */
+      input, textarea, select, option {
+        background: ${isDark ? t.surface : "#ffffff"} !important;
+        color: ${t.color} !important;
+        border: 1px solid rgba(127,127,127,0.45) !important;
+        -webkit-text-fill-color: ${t.color} !important;
+        opacity: 1 !important;
+      }
+      input::placeholder, textarea::placeholder { color: ${t.muted} !important; opacity: 1 !important; }
+      input[type="radio"], input[type="checkbox"] { accent-color: #dc2626; }
+      button, a { color: ${t.color} !important; }
+      /* modals, cards and floating panels need a surface, not transparency */
+      [class*="shadow"], [role="dialog"], .fixed > div, [id$="-modal"] > div, [id$="-button"] {
+        background-color: ${isDark ? t.surface : "#ffffff"} !important;
+      }
+      table, th, td { border-color: rgba(127,127,127,0.35) !important; }
       img, svg, video, audio, canvas { background: transparent !important; }
     `;
+
   }, [scale, theme, loaded, touched]);
 
   // Drop any previously stored reader settings from older versions
