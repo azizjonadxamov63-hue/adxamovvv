@@ -187,7 +187,7 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
           <div className="flex items-center gap-3">
             <span className="text-sm font-medium">Theme</span>
             <div className="flex items-center gap-2">
-              {(["white", "black", "sunset"] as Theme[]).map(t => (
+              {(["day", "night", "midnight"] as Theme[]).map(t => (
                 <button
                   key={t}
                   onClick={() => updateTheme(t)}
@@ -196,10 +196,10 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
                   }`}
                   style={{
                     background: themeStyles[t].bg,
-                    borderColor: t === "white" ? "#ccc" : themeStyles[t].bg,
+                    borderColor: t === "day" ? "#ccc" : themeStyles[t].bg,
                   }}
-                  aria-label={`${t} theme`}
-                  title={t.charAt(0).toUpperCase() + t.slice(1)}
+                  aria-label={`${themeStyles[t].label} theme`}
+                  title={themeStyles[t].label}
                 />
               ))}
             </div>
