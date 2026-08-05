@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Menu, X, Minus, Plus, ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 
-type Theme = "white" | "black" | "sunset";
+type Theme = "day" | "night" | "midnight";
 
 interface TestViewerProps {
   src: string;
@@ -13,11 +13,12 @@ interface TestViewerProps {
 const STORAGE_KEY = "test-reader-settings";
 const STYLE_ID = "__reader_injected_styles__";
 
-const themeStyles: Record<Theme, { bg: string; color: string }> = {
-  white: { bg: "#ffffff", color: "#111111" },
-  black: { bg: "#0d0d0d", color: "#ececec" },
-  sunset: { bg: "#fbe7c6", color: "#3a2a13" },
+const themeStyles: Record<Theme, { bg: string; color: string; label: string; surface: string; muted: string }> = {
+  day: { bg: "#ffffff", color: "#111111", label: "Day", surface: "rgba(0,0,0,0.03)", muted: "#4b5563" },
+  night: { bg: "#1a1a1a", color: "#f2f2f2", label: "Night", surface: "#262626", muted: "#c9c9c9" },
+  midnight: { bg: "#0b1020", color: "#e8ecff", label: "Midnight", surface: "#141c33", muted: "#b9c2e0" },
 };
+
 
 const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
   const iframeRef = useRef<HTMLIFrameElement>(null);
