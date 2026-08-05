@@ -1,0 +1,165 @@
+/* Redesigned IELTS Reading "Test Results" panel.
+   Independent of the reading content: no absolute positioning over the passage,
+   own background / padding / scrolling / z-index, and theme aware
+   (data-reader-theme = day | night | midnight). */
+
+:root,
+html[data-reader-theme="day"] {
+  --rr-bg: #ffffff;
+  --rr-surface: #f8fafc;
+  --rr-text: #111827;
+  --rr-muted: #4b5563;
+  --rr-border: #e5e7eb;
+  --rr-accent: #dc2626;
+  --rr-ok-bg: #ecfdf5;
+  --rr-ok-text: #047857;
+  --rr-bad-bg: #fef2f2;
+  --rr-bad-text: #b91c1c;
+  --rr-shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
+}
+html[data-reader-theme="night"] {
+  --rr-bg: #1a1a1a;
+  --rr-surface: #262626;
+  --rr-text: #f5f5f5;
+  --rr-muted: #c9c9c9;
+  --rr-border: #3a3a3a;
+  --rr-accent: #ff6b6b;
+  --rr-ok-bg: #14321f;
+  --rr-ok-text: #6ee7a8;
+  --rr-bad-bg: #3a1a1a;
+  --rr-bad-text: #ff9c9c;
+  --rr-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+}
+html[data-reader-theme="midnight"] {
+  --rr-bg: #0b1020;
+  --rr-surface: #141c33;
+  --rr-text: #e8ecff;
+  --rr-muted: #b9c2e0;
+  --rr-border: #24304f;
+  --rr-accent: #ff7a7a;
+  --rr-ok-bg: #0f2a24;
+  --rr-ok-text: #7ff0c4;
+  --rr-bad-bg: #2a1220;
+  --rr-bad-text: #ffa3b5;
+  --rr-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+}
+
+#rr-results[hidden] { display: none !important; }
+
+#rr-results {
+  position: fixed !important;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(520px, 100%);
+  z-index: 2147483000;
+  display: flex !important;
+  flex-direction: column;
+  background: var(--rr-bg) !important;
+  color: var(--rr-text) !important;
+  border-left: 1px solid var(--rr-border) !important;
+  box-shadow: var(--rr-shadow);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Push the test content aside on desktop so nothing is ever covered. */
+body.rr-open { overflow: hidden !important; }
+@media (min-width: 1024px) {
+  body.rr-open { padding-right: min(520px, 100%) !important; }
+}
+@media (max-width: 1023px) {
+  #rr-results { left: 0; width: 100% !important; border-left: 0 !important; }
+}
+
+#rr-results .rr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--rr-border) !important;
+  background: var(--rr-surface) !important;
+  color: var(--rr-text) !important;
+  flex: 0 0 auto;
+}
+#rr-results .rr-title { font-size: 18px; font-weight: 700; margin: 0; color: var(--rr-text) !important; }
+#rr-results .rr-close {
+  background: var(--rr-accent) !important;
+  color: #ffffff !important;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#rr-results .rr-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px;
+  background: var(--rr-bg) !important;
+}
+
+#rr-results .rr-score {
+  background: var(--rr-surface) !important;
+  border: 1px solid var(--rr-border) !important;
+  border-radius: 14px;
+  padding: 18px;
+  text-align: center;
+  margin-bottom: 18px;
+}
+#rr-results .rr-score-value { font-size: 40px; font-weight: 800; color: var(--rr-accent) !important; line-height: 1.1; }
+#rr-results .rr-score-sub { color: var(--rr-text) !important; font-size: 15px; margin-top: 4px; }
+#rr-results .rr-score-time { color: var(--rr-muted) !important; font-size: 13px; margin-top: 2px; }
+
+#rr-results .rr-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+#rr-results .rr-stat {
+  border: 1px solid var(--rr-border) !important;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: var(--rr-surface) !important;
+}
+#rr-results .rr-stat-label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--rr-muted) !important; }
+#rr-results .rr-stat-value { font-size: 22px; font-weight: 700; margin-top: 2px; }
+#rr-results .rr-stat.ok .rr-stat-value { color: var(--rr-ok-text) !important; }
+#rr-results .rr-stat.bad .rr-stat-value { color: var(--rr-bad-text) !important; }
+
+#rr-results .rr-section-title { font-size: 15px; font-weight: 700; margin: 0 0 12px; color: var(--rr-text) !important; }
+
+#rr-results .rr-list { display: flex; flex-direction: column; gap: 14px; }
+#rr-results .rr-card {
+  border: 1px solid var(--rr-border) !important;
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--rr-surface) !important;
+}
+#rr-results .rr-card.ok { background: var(--rr-ok-bg) !important; }
+#rr-results .rr-card.bad { background: var(--rr-bad-bg) !important; }
+#rr-results .rr-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+#rr-results .rr-qno { font-weight: 700; color: var(--rr-text) !important; }
+#rr-results .rr-badge { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+#rr-results .rr-card.ok .rr-badge { background: rgba(16, 185, 129, .18) !important; color: var(--rr-ok-text) !important; }
+#rr-results .rr-card.bad .rr-badge { background: rgba(239, 68, 68, .18) !important; color: var(--rr-bad-text) !important; }
+
+#rr-results .rr-row { display: flex; gap: 8px; font-size: 14px; margin-bottom: 6px; }
+#rr-results .rr-row-label { color: var(--rr-muted) !important; min-width: 108px; flex: 0 0 auto; }
+#rr-results .rr-row-value { color: var(--rr-text) !important; font-weight: 600; word-break: break-word; }
+#rr-results .rr-row.correct .rr-row-value { color: var(--rr-ok-text) !important; }
+#rr-results .rr-row.wrong .rr-row-value { color: var(--rr-bad-text) !important; }
+
+#rr-results .rr-exp {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--rr-border) !important;
+  background: var(--rr-bg) !important;
+  color: var(--rr-text) !important;
+  font-size: 13.5px;
+}
+#rr-results .rr-exp strong { color: var(--rr-text) !important; }
