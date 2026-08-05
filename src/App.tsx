@@ -40,11 +40,12 @@ import ListeningTest6 from "./pages/ListeningTest6";
 import ListeningTest7 from "./pages/ListeningTest7";
 import ReadingTest5 from "./pages/ReadingTest5";
 import ReadingTest6 from "./pages/ReadingTest6";
+import ReadingTest7 from "./pages/ReadingTest7";
 import RealExamSpeaking from "./pages/RealExamSpeaking";
 
 const queryClient = new QueryClient();
 
-const HIDE_CHROME_ROUTES = ["/listening-test", "/listening-test-2", "/listening-test-3", "/listening-test-4", "/listening-test-5", "/listening-test-6", "/listening-test-7", "/reading-test", "/reading-test-2", "/reading-test-3", "/reading-test-4", "/reading-test-5", "/reading-test-6"];
+const HIDE_CHROME_ROUTES = ["/listening-test", "/listening-test-2", "/listening-test-3", "/listening-test-4", "/listening-test-5", "/listening-test-6", "/listening-test-7", "/reading-test", "/reading-test-2", "/reading-test-3", "/reading-test-4", "/reading-test-5", "/reading-test-6", "/reading-test-7"];
 
 const AppLayout = () => {
   const location = useLocation();
@@ -83,6 +84,7 @@ const AppLayout = () => {
         <Route path="/reading-test-4" element={<ReadingTest4 />} />
         <Route path="/reading-test-5" element={<ReadingTest5 />} />
         <Route path="/reading-test-6" element={<ReadingTest6 />} />
+        <Route path="/reading-test-7" element={<ReadingTest7 />} />
         <Route path="/speaking-mock" element={<RealExamSpeaking />} />
         <Route path="/real-exam-speaking" element={<RealExamSpeaking />} />
         <Route path="/login" element={<Login />} />
