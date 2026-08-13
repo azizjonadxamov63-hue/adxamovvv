@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useUser } from "@/contexts/UserContext";
 import { catalog, skillMeta, type CatalogSkill } from "@/data/plannerCatalog";
+import StudyCoach from "@/components/StudyCoach";
 
 /* ───────── Types & storage ───────── */
 type Status = "todo" | "in_progress" | "done";
@@ -185,6 +186,9 @@ const StudyPlanner = () => {
             <Plus className="w-4 h-4" /> Plan a Mission
           </button>
         </motion.div>
+
+        {/* PERSONALISED COACH PLAN */}
+        <StudyCoach />
 
         {/* SCOPE & FILTER BAR */}
         <div className="mb-6 flex flex-wrap items-center gap-2">
