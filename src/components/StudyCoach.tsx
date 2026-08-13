@@ -190,7 +190,7 @@ const StudyCoach = () => {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="h-2.5 rounded-full bg-muted overflow-hidden">
-                  <motion.div initial={{ width: 0 }} animate={{ width: `${Math.max(2, a.share * 2)}%` }}
+                  <motion.div initial={{ width: 0 }} animate={{ width: `${Math.max(4, (a.minutes / Math.max(1, alloc[0].minutes)) * 100)}%` }}
                     transition={{ duration: 0.6 }} className={`h-full rounded-full ${barColor[a.skill]}`} />
                 </div>
                 <p className="text-[11px] text-muted-foreground mt-1">{a.share}% · {a.reason}</p>
