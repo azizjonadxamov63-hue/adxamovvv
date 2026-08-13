@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useUser } from "@/contexts/UserContext";
 import { catalog, skillMeta, type CatalogSkill } from "@/data/plannerCatalog";
+import StudyCoach from "@/components/StudyCoach";
 
 /* ───────── Types & storage ───────── */
 type Status = "todo" | "in_progress" | "done";
