@@ -186,6 +186,9 @@ const StudyPlanner = () => {
           </button>
         </motion.div>
 
+        {/* PERSONALISED COACH PLAN */}
+        <StudyCoach />
+
         {/* SCOPE & FILTER BAR */}
         <div className="mb-6 flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-xl border border-border bg-card p-1">
