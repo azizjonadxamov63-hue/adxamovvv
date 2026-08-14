@@ -12,7 +12,7 @@
 - [Grammar](/grammar): Grammar practice across all 12 English tenses with explanations.
 - [Vocabulary](/vocabulary): IELTS vocabulary with meanings, flashcards and quizzes.
 - [Tools](/tools): Study planner, mistake analysis, timers and other IELTS tools.
-- [Study Planner](/study-planner): Personalised study plan based on band, target and test date.
+- [Study Planner](/tools): Personalised study plan based on band, target and test date (inside Tools).
 - [Model Answers](/model-answers): Band 9 sample answers for Writing and Speaking.
 - [Daily Challenge](/daily-challenge): Short daily IELTS practice tasks.
 - [Testimonials](/testimonials): Student reviews and score improvements.

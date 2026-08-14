@@ -28,7 +28,6 @@ import SpeakingGenerator from "./pages/SpeakingGenerator";
 import ModelAnswers from "./pages/ModelAnswers";
 import DailyChallenge from "./pages/DailyChallenge";
 import Leaderboard from "./pages/Leaderboard";
-import StudyPlanner from "./pages/StudyPlanner";
 import MistakeAnalysis from "./pages/MistakeAnalysis";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
@@ -75,7 +74,6 @@ const AppLayout = () => {
         <Route path="/model-answers" element={<ModelAnswers />} />
         <Route path="/daily-challenge" element={<DailyChallenge />} />
         <Route path="/leaderboard" element={<Leaderboard />} />
-        <Route path="/study-planner" element={<StudyPlanner />} />
         <Route path="/mistake-analysis" element={<MistakeAnalysis />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/listening-test-3" element={<ListeningTest3 />} />
