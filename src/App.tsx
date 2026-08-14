@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { UserProvider } from "@/contexts/UserContext";
 import Navbar from "./components/Navbar";
+import Seo from "./components/Seo";
 import Footer from "./components/Footer";
 import Index from "./pages/Index";
 import About from "./pages/About";
@@ -53,6 +54,7 @@ const AppLayout = () => {
 
   return (
     <>
+      <Seo />
       {!hideChrome && <Navbar />}
       <Routes>
         <Route path="/" element={<Index />} />
