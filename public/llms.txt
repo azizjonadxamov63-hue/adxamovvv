@@ -1,0 +1,23 @@
+# Adxamov's IELTS
+
+> Premium IELTS preparation platform with real exam style practice tests, AI feedback on writing and speaking, grammar drills, vocabulary training and a personalised study coach.
+
+## Pages
+
+- [Home](/): Overview of the platform, skills covered and student results.
+- [About](/about): How the platform works and who is behind it.
+- [Practice](/practice): Real exam IELTS Listening, Reading and Writing practice tests.
+- [Full Speaking Mock](/speaking-mock): Parts 1-3 speaking simulation with AI scoring.
+- [Speaking Generator](/speaking-generator): Authentic Speaking Part 1-3 question generator.
+- [Grammar](/grammar): Grammar practice across all 12 English tenses with explanations.
+- [Vocabulary](/vocabulary): IELTS vocabulary with meanings, flashcards and quizzes.
+- [Tools](/tools): Study planner, mistake analysis, timers and other IELTS tools.
+- [Study Planner](/study-planner): Personalised study plan based on band, target and test date.
+- [Model Answers](/model-answers): Band 9 sample answers for Writing and Speaking.
+- [Daily Challenge](/daily-challenge): Short daily IELTS practice tasks.
+- [Testimonials](/testimonials): Student reviews and score improvements.
+- [Contact](/contact): Contact details and free consultation requests.
+
+## Optional
+
+- [Leaderboard](/leaderboard): Community practice score rankings.
