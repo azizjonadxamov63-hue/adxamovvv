@@ -8,6 +8,7 @@ import {
   BookMarked, Type, ArrowRight, ArrowLeft, Check, X
 } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
+import StudyPlanner from "@/pages/StudyPlanner";
 
 const stagger = {
   initial: { opacity: 0, y: 20 },
@@ -77,69 +78,6 @@ const ScoreCalculator = () => {
               </span>
             ))}
           </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-/* ───── Study Planner ───── */
-const StudyPlanner = () => {
-  const [weeks, setWeeks] = useState(8);
-  const [target, setTarget] = useState(7);
-
-  const planItems = [
-    { label: "Reading Practice", icon: BookOpen, min: Math.max(30, Math.round(120 / weeks * 2)), accent: "bg-blue-500" },
-    { label: "Writing Tasks", icon: Pen, min: Math.max(20, Math.round(90 / weeks * 2)), accent: "bg-emerald-500" },
-    { label: "Listening Drills", icon: Headphones, min: Math.max(20, Math.round(60 / weeks * 2)), accent: "bg-amber-500" },
-    { label: "Speaking Practice", icon: MessageCircle, min: Math.max(15, Math.round(45 / weeks * 2)), accent: "bg-purple-500" },
-    { label: "Vocabulary", icon: BookMarked, min: Math.max(10, Math.round(30 / weeks * 2)), accent: "bg-pink-500" },
-  ];
-  const totalMin = planItems.reduce((s, i) => s + i.min, 0);
-
-  return (
-    <div className="max-w-3xl mx-auto space-y-8">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <div className="p-5 rounded-2xl bg-card border border-border shadow-sm">
-          <div className="flex justify-between items-center mb-4">
-            <label className="text-sm font-bold flex items-center gap-2"><Calendar className="w-4 h-4 text-primary" /> Weeks until exam</label>
-            <span className="px-3 py-1 rounded-xl bg-primary/10 text-primary text-lg font-black">{weeks}w</span>
-          </div>
-          <input type="range" min="2" max="24" value={weeks} onChange={(e) => setWeeks(parseInt(e.target.value))} className="w-full accent-primary h-2 rounded-full" />
-          <div className="flex justify-between text-[10px] text-muted-foreground mt-1"><span>2w</span><span>12w</span><span>24w</span></div>
-        </div>
-        <div className="p-5 rounded-2xl bg-card border border-border shadow-sm">
-          <div className="flex justify-between items-center mb-4">
-            <label className="text-sm font-bold flex items-center gap-2"><Target className="w-4 h-4 text-primary" /> Target Band</label>
-            <span className="px-3 py-1 rounded-xl bg-primary/10 text-primary text-lg font-black">{target}</span>
-          </div>
-          <input type="range" min="5" max="9" step="0.5" value={target} onChange={(e) => setTarget(parseFloat(e.target.value))} className="w-full accent-primary h-2 rounded-full" />
-          <div className="flex justify-between text-[10px] text-muted-foreground mt-1"><span>5.0</span><span>7.0</span><span>9.0</span></div>
-        </div>
-      </div>
-
-      <div className="p-6 rounded-2xl bg-card border border-border shadow-sm">
-        <div className="flex items-center justify-between mb-6">
-          <div className="text-base font-bold flex items-center gap-2"><Sparkles className="w-5 h-5 text-primary" /> Your Daily Plan</div>
-          <span className="px-3 py-1.5 rounded-xl bg-primary/10 text-primary text-sm font-bold">~{totalMin} min/day</span>
-        </div>
-        <div className="space-y-3">
-          {planItems.map((item) => {
-            const pct = Math.min(100, (item.min / 60) * 100);
-            return (
-              <div key={item.label} className="flex items-center gap-4 p-4 rounded-xl bg-muted/50 border border-border/30 hover:bg-muted/80 transition-colors">
-                <div className={`w-10 h-10 rounded-xl ${item.accent} bg-opacity-20 flex items-center justify-center`}>
-                  <item.icon className="w-5 h-5 text-foreground/70" />
-                </div>
-                <span className="text-sm font-semibold flex-1">{item.label}</span>
-                <div className="w-28 h-2.5 rounded-full bg-muted overflow-hidden">
-                  <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.8, delay: 0.2 }}
-                    className="h-full rounded-full bg-primary/60" />
-                </div>
-                <span className="text-sm font-black text-primary w-16 text-right">{item.min} min</span>
-              </div>
-            );
-          })}
         </div>
       </div>
     </div>
