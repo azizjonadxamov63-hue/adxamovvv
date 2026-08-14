@@ -19,7 +19,6 @@ const entries: SitemapEntry[] = [
   { path: "/grammar", changefreq: "weekly", priority: "0.8" },
   { path: "/vocabulary", changefreq: "weekly", priority: "0.8" },
   { path: "/tools", changefreq: "monthly", priority: "0.8" },
-  { path: "/study-planner", changefreq: "monthly", priority: "0.7" },
   { path: "/model-answers", changefreq: "monthly", priority: "0.7" },
   { path: "/daily-challenge", changefreq: "daily", priority: "0.6" },
   { path: "/mistake-analysis", changefreq: "monthly", priority: "0.5" },
