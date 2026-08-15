@@ -11,6 +11,7 @@ import SectionHeading from "@/components/SectionHeading";
 import { Badge } from "@/components/ui/badge";
 import { useTestProgress, statusLabel, type TestStatus } from "@/hooks/useTestProgress";
 import EssayWriter from "@/components/EssayWriter";
+import MyAttempts from "@/components/MyAttempts";
 
 const StatusBadge = ({ status }: { status: TestStatus }) => {
   const cls =
@@ -171,6 +172,7 @@ const ListeningTab = () => {
           );
         })}
       </div>
+      <MyAttempts type="listening" />
     </div>
   );
 };
@@ -301,6 +303,7 @@ const ReadingTab = () => {
           );
         })}
       </div>
+      <MyAttempts type="reading" />
     </div>
   );
 };

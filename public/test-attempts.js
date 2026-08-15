@@ -1,0 +1,114 @@
+/* Records every completed Reading / Listening attempt into localStorage so the
+   app can show a full "My Attempts" history. Never overwrites past attempts. */
+(function () {
+  var KEY = "ielts-attempts-v1";
+  var PROGRESS_KEY = "ielts-test-progress-v1";
+
+  var MAP = {
+    "reading-test.html": { id: "r1", name: "Real Exam Reading 1", type: "reading" },
+    "reading-test-2.html": { id: "r2", name: "Real Exam Reading 2", type: "reading" },
+    "reading-test-3.html": { id: "r3", name: "Real Exam Reading 3", type: "reading" },
+    "reading-test-4.html": { id: "r4", name: "Real Exam Reading 4", type: "reading" },
+    "reading-test-5.html": { id: "r5", name: "Real Exam Reading 5", type: "reading" },
+    "reading-test-6.html": { id: "r6", name: "Real Exam Reading 6", type: "reading" },
+    "reading-test-7.html": { id: "r7", name: "Real Exam Reading 7", type: "reading" },
+    "listening-test.html": { id: "l1", name: "Real Exam Listening 1", type: "listening" },
+    "listening-test-2.html": { id: "l2", name: "Real Exam Listening 2", type: "listening" },
+    "listening-test-4.html": { id: "l3", name: "Real Exam Listening 3", type: "listening" },
+    "listening-test-5.html": { id: "l4", name: "Real Exam Listening 4", type: "listening" },
+    "listening-test-6.html": { id: "l5", name: "Real Exam Listening 5", type: "listening" },
+    "listening-test-7.html": { id: "l7", name: "Real Exam Listening 6", type: "listening" },
+    "listening-test-3.html": { id: "l6", name: "Pre-Test Listening 1", type: "listening" }
+  };
+
+  function meta() {
+    var file = (location.pathname.split("/").pop() || "").toLowerCase();
+    return MAP[file] || {
+      id: file || "unknown",
+      name: file.replace(".html", "") || "Test",
+      type: file.indexOf("listening") > -1 ? "listening" : "reading"
+    };
+  }
+
+  function save(attempt) {
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { list = []; }
+    if (!Array.isArray(list)) list = [];
+    list.push(attempt);
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+    try {
+      var p = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}");
+      p[attempt.testId] = "completed";
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
+    } catch (e) {}
+  }
+
+  function normalise(r) {
+    return {
+      question: String(r.questionId != null ? r.questionId : (r.question != null ? r.question : "")),
+      userAnswer: r.userAnswer == null ? "" : String(r.userAnswer),
+      correctAnswer: r.correctAnswer == null ? "" : String(r.correctAnswer),
+      isCorrect: !!r.isCorrect,
+      explanation: r.explanation ? String(r.explanation).replace(/<[^>]*>/g, "") : ""
+    };
+  }
+
+  function record(args) {
+    var m = meta();
+    var correct, total, timeSpent = 0, results;
+
+    if (m.type === "reading") {
+      // showResults(score, correct, total, timeSpent, results)
+      correct = Number(args[1]) || 0;
+      total = Number(args[2]) || 40;
+      timeSpent = Number(args[3]) || 0;
+      results = args[4];
+    } else {
+      // showResults(correct, answered, results)
+      correct = Number(args[0]) || 0;
+      total = 40;
+      results = args[2];
+    }
+    results = Array.isArray(results) ? results.map(normalise) : [];
+
+    save({
+      id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 7),
+      testId: m.id,
+      testName: m.name,
+      type: m.type,
+      date: new Date().toISOString(),
+      correct: correct,
+      incorrect: Math.max(0, total - correct),
+      total: total,
+      percentage: total > 0 ? Math.round((correct / total) * 100) : 0,
+      timeSpent: timeSpent,
+      results: results
+    });
+  }
+
+  function wrap() {
+    var orig = window.showResults;
+    if (typeof orig !== "function" || orig.__attemptWrapped) return;
+    var wrapped = function () {
+      try { record(arguments); } catch (e) {}
+      return orig.apply(this, arguments);
+    };
+    wrapped.__attemptWrapped = true;
+    window.showResults = wrapped;
+  }
+
+  function install() {
+    wrap();
+    // Re-wrap in case a later script (e.g. reading-results.js) replaces it.
+    setTimeout(wrap, 0);
+    setTimeout(wrap, 500);
+    setTimeout(wrap, 1500);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", install);
+  } else {
+    install();
+  }
+  window.addEventListener("load", function () { setTimeout(install, 50); });
+})();
