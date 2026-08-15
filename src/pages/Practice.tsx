@@ -172,6 +172,7 @@ const ListeningTab = () => {
           );
         })}
       </div>
+      <MyAttempts type="listening" />
     </div>
   );
 };
