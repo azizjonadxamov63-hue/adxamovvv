@@ -303,6 +303,7 @@ const ReadingTab = () => {
           );
         })}
       </div>
+      <MyAttempts type="reading" />
     </div>
   );
 };
