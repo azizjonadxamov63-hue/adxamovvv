@@ -1,14 +1,18 @@
-import { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Calculator, Calendar, BookOpen, Brain, Pen, BarChart3,
-  Headphones, MessageCircle, Lightbulb, CheckCircle, Target, TrendingUp,
-  Sparkles, ChevronDown, ChevronUp, RefreshCw, Award, Zap,
-  BookMarked, Type, ArrowRight, ArrowLeft, Check, X
+  Calendar, BookOpen, Pen, Headphones, MessageCircle, Lightbulb, CheckCircle,
+  Target, TrendingUp, RefreshCw, Award, Zap, BookMarked, ArrowRight, ArrowLeft,
+  Check, X, Search, Flame, Timer, Shuffle, Copy, ListChecks, Brain, Sparkles,
+  Repeat, Trophy, ChevronRight,
 } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 import StudyPlanner from "@/pages/StudyPlanner";
+import { logActivity } from "@/lib/activityLog";
+import {
+  paraphraseTasks, vocabQuizData, bandData, quickQuizQuestions,
+  quickQuizCategories, ideaTopics, type QuickQuizQuestion,
+} from "@/data/toolsData";
 
 const stagger = {
   initial: { opacity: 0, y: 20 },
@@ -16,456 +20,477 @@ const stagger = {
   viewport: { once: true },
 };
 
-/* ───── Score Calculator ───── */
-const ScoreCalculator = () => {
-  const [scores, setScores] = useState({ listening: 7, reading: 7, writing: 7, speaking: 7 });
-  const overall = (scores.listening + scores.reading + scores.writing + scores.speaking) / 4;
-  const rounded = Math.round(overall * 2) / 2;
+const shuffle = <T,>(arr: T[]): T[] => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
 
-  const getColor = (score: number) => {
-    if (score >= 8) return "text-emerald-500";
-    if (score >= 6.5) return "text-primary";
-    if (score >= 5) return "text-amber-500";
-    return "text-destructive";
+/* ───────── Shared UI bits ───────── */
+const ProgressBar = ({ value }: { value: number }) => (
+  <div className="h-2 rounded-full bg-muted overflow-hidden">
+    <motion.div
+      initial={false}
+      animate={{ width: `${Math.min(100, Math.max(0, value))}%` }}
+      transition={{ duration: 0.4 }}
+      className="h-full rounded-full bg-gradient-to-r from-primary to-primary/60"
+    />
+  </div>
+);
+
+const StatChip = ({ icon: Icon, label, value, tone = "primary" }: any) => {
+  const tones: Record<string, string> = {
+    primary: "bg-primary/10 text-primary",
+    emerald: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+    amber: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    muted: "bg-muted text-muted-foreground",
   };
-
-  const getBandLabel = (s: number) => {
-    if (s >= 8.5) return "Expert User";
-    if (s >= 7.5) return "Very Good User";
-    if (s >= 6.5) return "Good User";
-    if (s >= 5.5) return "Competent User";
-    if (s >= 4.5) return "Modest User";
-    return "Limited User";
-  };
-
   return (
-    <div className="max-w-3xl mx-auto space-y-8">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        {(["listening", "reading", "writing", "speaking"] as const).map((skill) => {
-          const icons = { listening: Headphones, reading: BookOpen, writing: Pen, speaking: MessageCircle };
-          const Icon = icons[skill];
-          return (
-            <div key={skill} className="p-5 rounded-2xl bg-card border border-border shadow-sm hover:shadow-md transition-shadow">
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <Icon className="w-4 h-4 text-primary" />
-                </div>
-                <label className="text-sm font-bold capitalize">{skill}</label>
-                <span className={`ml-auto text-2xl font-heading font-black ${getColor(scores[skill])}`}>{scores[skill]}</span>
-              </div>
-              <input type="range" min="1" max="9" step="0.5" value={scores[skill]}
-                onChange={(e) => setScores({ ...scores, [skill]: parseFloat(e.target.value) })}
-                className="w-full accent-primary h-2 rounded-full"
-              />
-              <div className="flex justify-between text-[10px] text-muted-foreground mt-1.5">
-                <span>1</span><span>3</span><span>5</span><span>7</span><span>9</span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="relative p-10 rounded-3xl bg-gradient-to-br from-primary/10 via-primary/5 to-transparent text-center border border-primary/20 shadow-lg">
-        <div className="absolute inset-0 rounded-3xl bg-[radial-gradient(circle_at_50%_0%,hsl(var(--primary)/0.1),transparent_70%)]" />
-        <div className="relative">
-          <div className="text-xs font-bold text-muted-foreground uppercase tracking-[0.25em] mb-3">Overall Band Score</div>
-          <div className={`text-7xl font-heading font-black ${getColor(rounded)} drop-shadow-sm`}>{rounded}</div>
-          <div className="mt-3 text-base text-muted-foreground font-semibold">{getBandLabel(rounded)}</div>
-          <div className="mt-4 flex justify-center gap-3 flex-wrap">
-            {(["listening", "reading", "writing", "speaking"] as const).map(s => (
-              <span key={s} className="px-3 py-1 rounded-lg bg-muted text-xs font-medium capitalize">
-                {s}: <span className="font-bold text-primary">{scores[s]}</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
+    <div className={`px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 ${tones[tone]}`}>
+      <Icon className="w-3.5 h-3.5" /> {label}: {value}
     </div>
   );
 };
 
-/* ───── Interactive Paraphrasing Practice ───── */
-const paraphraseTasks = [
-  { original: "Many people think that technology is beneficial.", acceptable: ["it is widely believed that technology offers significant advantages", "a large number of individuals consider technology to be advantageous", "technology is generally regarded as having positive effects"] },
-  { original: "The government should spend more money on education.", acceptable: ["greater financial investment in education by authorities is essential", "governments ought to allocate more funds towards educational development", "increased government expenditure on education is necessary"] },
-  { original: "Children who play sports are healthier.", acceptable: ["young people who engage in physical activities tend to enjoy better health", "children participating in sports generally have improved health outcomes", "engaging in sports contributes to better health among children"] },
-  { original: "Social media has changed the way people communicate.", acceptable: ["social networking platforms have transformed interpersonal communication", "the way people interact has been altered by social media", "communication patterns have shifted due to the rise of social media"] },
-  { original: "Air pollution is a major problem in big cities.", acceptable: ["urban areas suffer significantly from contaminated air", "large cities face serious issues related to air quality", "pollution of the atmosphere poses a critical challenge in metropolitan areas"] },
-  { original: "Reading books improves vocabulary.", acceptable: ["engaging with literature enhances one's lexical range", "book reading contributes to the expansion of vocabulary", "one's word knowledge can be enriched through reading"] },
-  { original: "Tourism brings money to local communities.", acceptable: ["the tourism industry generates significant income for local economies", "host communities receive substantial financial benefits from tourism", "local areas profit considerably from visiting tourists"] },
-  { original: "Online learning has become very popular.", acceptable: ["digital education has gained widespread acceptance", "e-learning has experienced a dramatic surge in popularity", "remote study has emerged as a mainstream form of education"] },
-  { original: "Working from home saves time and money.", acceptable: ["remote work offers considerable savings in both time and finances", "telecommuting reduces expenses and minimises wasted hours", "home-based employment cuts costs and conserves time"] },
-  { original: "Climate change affects every country in the world.", acceptable: ["global warming has consequences for nations worldwide", "no country remains immune to the impact of climate change", "every nation on the planet is influenced by shifting climate patterns"] },
-  { original: "Young people spend too much time on smartphones.", acceptable: ["adolescents devote excessive hours to mobile devices", "the youth spend a disproportionate amount of time using smartphones", "young individuals are overly attached to their mobile phones"] },
-  { original: "Healthy food is often more expensive than junk food.", acceptable: ["nutritious meals frequently cost more than processed alternatives", "wholesome diets tend to be pricier than fast food options", "the cost of nutritious food often exceeds that of unhealthy fast food"] },
-];
-
+/* ═════════════ Paraphrasing Practice ═════════════ */
 const ParaphrasingPractice = () => {
-  const [currentIdx, setCurrentIdx] = useState(0);
+  const [order, setOrder] = useState<number[]>(() => paraphraseTasks.map((_, i) => i));
+  const [pos, setPos] = useState(0);
   const [userInput, setUserInput] = useState("");
-  const [feedback, setFeedback] = useState<null | { good: boolean; message: string }>(null);
+  const [feedback, setFeedback] = useState<null | { good: boolean; message: string; overlap: number }>(null);
   const [showSuggestion, setShowSuggestion] = useState(false);
+  const [attempts, setAttempts] = useState(0);
+  const [good, setGood] = useState(0);
+  const [copied, setCopied] = useState<number | null>(null);
 
-  const checkParaphrase = () => {
-    const input = userInput.trim().toLowerCase();
-    if (input.length < 10) { setFeedback({ good: false, message: "Your paraphrase is too short. Try writing a complete sentence." }); return; }
-    const originalWords = paraphraseTasks[currentIdx].original.toLowerCase().split(/\s+/);
-    const inputWords = input.split(/\s+/);
-    const overlap = inputWords.filter(w => originalWords.includes(w) && w.length > 3).length;
-    const overlapRatio = overlap / originalWords.filter(w => w.length > 3).length;
+  const currentIdx = order[pos];
+  const task = paraphraseTasks[currentIdx];
+  const words = userInput.trim() ? userInput.trim().split(/\s+/).length : 0;
 
+  const overlapRatio = useMemo(() => {
+    const original = task.original.toLowerCase().split(/\s+/).filter(w => w.length > 3);
+    const input = userInput.toLowerCase().split(/\s+/);
+    if (!original.length || !input.length) return 0;
+    const overlap = input.filter(w => original.includes(w.replace(/[^a-z]/g, ""))).length;
+    return Math.min(1, overlap / original.length);
+  }, [userInput, task]);
+
+  const check = () => {
+    const input = userInput.trim();
+    if (input.length < 10) {
+      setFeedback({ good: false, message: "Your paraphrase is too short. Write a complete sentence.", overlap: overlapRatio });
+      return;
+    }
+    setAttempts(a => a + 1);
     if (overlapRatio > 0.6) {
-      setFeedback({ good: false, message: "Too similar to the original. Try using more synonyms and different sentence structures." });
-    } else if (inputWords.length < 5) {
-      setFeedback({ good: false, message: "Your paraphrase seems incomplete. Ensure it conveys the full meaning." });
+      setFeedback({ good: false, message: "Too similar to the original. Change more words and restructure the sentence.", overlap: overlapRatio });
+    } else if (words < 5) {
+      setFeedback({ good: false, message: "Your paraphrase seems incomplete — keep the full meaning of the original.", overlap: overlapRatio });
     } else {
-      setFeedback({ good: true, message: "Good paraphrase! You've used different words while keeping the meaning." });
+      setGood(g => g + 1);
+      setFeedback({ good: true, message: "Strong paraphrase! Different wording, same meaning.", overlap: overlapRatio });
     }
   };
 
-  const next = () => {
-    setCurrentIdx((prev) => (prev + 1) % paraphraseTasks.length);
+  const goTo = (nextPos: number) => {
+    setPos((nextPos + order.length) % order.length);
     setUserInput("");
     setFeedback(null);
     setShowSuggestion(false);
   };
 
-  const task = paraphraseTasks[currentIdx];
+  const reshuffle = () => {
+    setOrder(shuffle(paraphraseTasks.map((_, i) => i)));
+    setPos(0);
+    setUserInput("");
+    setFeedback(null);
+    setShowSuggestion(false);
+  };
+
+  const copy = (text: string, i: number) => {
+    navigator.clipboard?.writeText(text);
+    setCopied(i);
+    window.setTimeout(() => setCopied(null), 1500);
+  };
+
+  const originalityPct = Math.round((1 - overlapRatio) * 100);
+
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div className="p-5 rounded-2xl bg-muted border border-border">
-        <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Original Sentence</div>
+    <div className="max-w-3xl mx-auto space-y-6">
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center gap-2 justify-between">
+        <div className="flex flex-wrap gap-2">
+          <StatChip icon={ListChecks} label="Sentence" value={`${pos + 1}/${order.length}`} tone="muted" />
+          <StatChip icon={CheckCircle} label="Good" value={`${good}/${attempts}`} tone="emerald" />
+        </div>
+        <button onClick={reshuffle}
+          className="px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-muted transition-colors">
+          <Shuffle className="w-3.5 h-3.5" /> Shuffle
+        </button>
+      </div>
+
+      <ProgressBar value={((pos + 1) / order.length) * 100} />
+
+      {/* Original */}
+      <div className="p-5 rounded-2xl bg-card border border-border shadow-sm">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Original sentence</div>
         <p className="text-base font-medium leading-relaxed">{task.original}</p>
       </div>
 
-      <div>
-        <label className="text-sm font-bold mb-2 block">Write your paraphrase:</label>
+      {/* Input */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <label className="text-sm font-bold">Your paraphrase</label>
+          <span className="text-[11px] text-muted-foreground">{words} words · Ctrl + Enter to check</span>
+        </div>
         <textarea
           rows={3}
           value={userInput}
           onChange={(e) => { setUserInput(e.target.value); setFeedback(null); }}
-          placeholder="Rewrite the sentence using different words..."
+          onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && userInput.trim()) check(); }}
+          placeholder="Rewrite the sentence using synonyms and a different structure..."
           className="w-full px-4 py-3 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
         />
-      </div>
-
-      <div className="flex gap-3">
-        <button onClick={checkParaphrase} disabled={!userInput.trim()}
-          className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-40 inline-flex items-center gap-2"
-        ><Check className="w-4 h-4" /> Check</button>
-        <button onClick={() => setShowSuggestion(!showSuggestion)}
-          className="px-5 py-2.5 rounded-xl bg-muted text-sm font-semibold hover:bg-muted/80 transition-colors inline-flex items-center gap-2"
-        ><Lightbulb className="w-4 h-4" /> {showSuggestion ? "Hide" : "Show"} Suggestion</button>
-        <button onClick={next} className="px-5 py-2.5 rounded-xl border border-border text-sm font-medium hover:bg-muted transition-colors ml-auto inline-flex items-center gap-2">
-          Next <ArrowRight className="w-4 h-4" />
-        </button>
-      </div>
-
-      {feedback && (
-        <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}
-          className={`p-4 rounded-xl border ${feedback.good ? "bg-primary/5 border-primary/20" : "bg-destructive/5 border-destructive/20"}`}
-        >
-          <div className="flex items-start gap-2">
-            {feedback.good ? <CheckCircle className="w-5 h-5 text-primary shrink-0 mt-0.5" /> : <X className="w-5 h-5 text-destructive shrink-0 mt-0.5" />}
-            <p className="text-sm">{feedback.message}</p>
+        {/* Live originality meter */}
+        {userInput.trim().length > 0 && (
+          <div className="space-y-1">
+            <div className="flex justify-between text-[11px] text-muted-foreground">
+              <span>Originality</span>
+              <span className={originalityPct >= 60 ? "text-emerald-600 dark:text-emerald-400 font-semibold" : "text-amber-600 dark:text-amber-400 font-semibold"}>
+                {originalityPct}%
+              </span>
+            </div>
+            <ProgressBar value={originalityPct} />
           </div>
-        </motion.div>
-      )}
+        )}
+      </div>
 
-      {showSuggestion && (
-        <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}
-          className="p-4 rounded-xl bg-primary/5 border border-primary/20"
-        >
-          <div className="text-xs font-bold uppercase tracking-wider text-primary mb-2">Suggested Paraphrases</div>
-          <ul className="space-y-1.5">
-            {task.acceptable.map((s, i) => (
-              <li key={i} className="text-sm text-muted-foreground flex items-start gap-2">
-                <CheckCircle className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
-                {s.charAt(0).toUpperCase() + s.slice(1)}.
-              </li>
-            ))}
-          </ul>
-        </motion.div>
-      )}
+      {/* Actions */}
+      <div className="flex flex-wrap gap-2">
+        <button onClick={check} disabled={!userInput.trim()}
+          className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-40 inline-flex items-center gap-2">
+          <Check className="w-4 h-4" /> Check
+        </button>
+        <button onClick={() => setShowSuggestion(v => !v)}
+          className="px-5 py-2.5 rounded-xl bg-muted text-sm font-semibold hover:bg-muted/80 transition-colors inline-flex items-center gap-2">
+          <Lightbulb className="w-4 h-4" /> {showSuggestion ? "Hide" : "Show"} model answers
+        </button>
+        <div className="ml-auto flex gap-2">
+          <button onClick={() => goTo(pos - 1)}
+            className="px-4 py-2.5 rounded-xl border border-border text-sm font-medium hover:bg-muted transition-colors inline-flex items-center gap-1.5">
+            <ArrowLeft className="w-4 h-4" /> Prev
+          </button>
+          <button onClick={() => goTo(pos + 1)}
+            className="px-4 py-2.5 rounded-xl border border-border text-sm font-medium hover:bg-muted transition-colors inline-flex items-center gap-1.5">
+            Next <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
 
-      <div className="text-xs text-muted-foreground text-center">{currentIdx + 1} / {paraphraseTasks.length}</div>
+      <AnimatePresence>
+        {feedback && (
+          <motion.div key="fb" initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+            className={`p-4 rounded-xl border ${feedback.good ? "bg-emerald-500/5 border-emerald-500/20" : "bg-destructive/5 border-destructive/20"}`}>
+            <div className="flex items-start gap-2">
+              {feedback.good
+                ? <CheckCircle className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
+                : <X className="w-5 h-5 text-destructive shrink-0 mt-0.5" />}
+              <p className="text-sm">{feedback.message}</p>
+            </div>
+          </motion.div>
+        )}
+
+        {showSuggestion && (
+          <motion.div key="sug" initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+            className="p-4 rounded-2xl bg-primary/5 border border-primary/20">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-primary mb-3">Band 8 model paraphrases</div>
+            <ul className="space-y-2">
+              {task.acceptable.map((s, i) => (
+                <li key={i} className="flex items-start gap-2 text-sm p-2.5 rounded-xl bg-background/70 border border-border/40">
+                  <CheckCircle className="w-3.5 h-3.5 text-primary mt-1 shrink-0" />
+                  <span className="flex-1">{s.charAt(0).toUpperCase() + s.slice(1)}.</span>
+                  <button onClick={() => copy(s.charAt(0).toUpperCase() + s.slice(1) + ".", i)}
+                    className="text-[11px] font-semibold text-primary inline-flex items-center gap-1 hover:underline shrink-0">
+                    <Copy className="w-3 h-3" /> {copied === i ? "Copied" : "Copy"}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
 
-/* ───── Vocabulary Builder (Uzbek → English) ───── */
-const vocabQuizData = [
-  { english: "Hypothesis", uzbek: "Gipoteza", hint: "A proposed explanation" },
-  { english: "Significant", uzbek: "Muhim", hint: "Having great importance" },
-  { english: "Consequence", uzbek: "Oqibat", hint: "A result or effect" },
-  { english: "Contribute", uzbek: "Hissa qo'shmoq", hint: "To give something" },
-  { english: "Evidence", uzbek: "Dalil", hint: "Proof or facts" },
-  { english: "Perspective", uzbek: "Nuqtai nazar", hint: "A point of view" },
-  { english: "Implement", uzbek: "Amalga oshirmoq", hint: "To put into effect" },
-  { english: "Acquire", uzbek: "Egallash", hint: "To gain or obtain" },
-  { english: "Enhance", uzbek: "Yaxshilamoq", hint: "To improve" },
-  { english: "Sustain", uzbek: "Davom ettirmoq", hint: "To maintain over time" },
-  { english: "Analyze", uzbek: "Tahlil qilmoq", hint: "To examine in detail" },
-  { english: "Demonstrate", uzbek: "Ko'rsatmoq", hint: "To show clearly" },
-  { english: "Establish", uzbek: "Tashkil etmoq", hint: "To set up or found" },
-  { english: "Challenge", uzbek: "Qiyinchilik", hint: "A difficult task" },
-  { english: "Environment", uzbek: "Atrof-muhit", hint: "Surroundings or conditions" },
-  { english: "Economy", uzbek: "Iqtisodiyot", hint: "System of production and trade" },
-  { english: "Technology", uzbek: "Texnologiya", hint: "Scientific applications" },
-  { english: "Culture", uzbek: "Madaniyat", hint: "Beliefs and customs" },
-  { english: "Education", uzbek: "Ta'lim", hint: "Process of learning" },
-  { english: "Government", uzbek: "Hukumat", hint: "Ruling authority" },
-  { english: "Achieve", uzbek: "Erishmoq", hint: "To accomplish a goal" },
-  { english: "Decline", uzbek: "Pasayish", hint: "To go down or decrease" },
-  { english: "Maintain", uzbek: "Saqlab qolmoq", hint: "To keep in good condition" },
-  { english: "Reduce", uzbek: "Kamaytirmoq", hint: "To make smaller in size" },
-  { english: "Improve", uzbek: "Yaxshilamoq", hint: "To make better" },
-  { english: "Solution", uzbek: "Yechim", hint: "Answer to a problem" },
-  { english: "Opportunity", uzbek: "Imkoniyat", hint: "A favorable chance" },
-  { english: "Recognize", uzbek: "Tan olmoq", hint: "To identify or acknowledge" },
-  { english: "Encourage", uzbek: "Rag'batlantirmoq", hint: "To give support or confidence" },
-  { english: "Determine", uzbek: "Aniqlash", hint: "To decide firmly" },
-  { english: "Industry", uzbek: "Sanoat", hint: "Production of goods" },
-  { english: "Pollution", uzbek: "Ifloslanish", hint: "Contamination of environment" },
-  { english: "Influence", uzbek: "Ta'sir", hint: "Power to affect" },
-  { english: "Reliable", uzbek: "Ishonchli", hint: "Can be trusted" },
-  { english: "Sufficient", uzbek: "Yetarli", hint: "Enough for a purpose" },
-];
+/* ═════════════ Vocabulary Builder ═════════════ */
+type VocabMode = "type-uz" | "choose-en";
+const ROUND_SIZE = 10;
 
 const VocabularyBuilder = () => {
-  const [currentIdx, setCurrentIdx] = useState(0);
+  const [mode, setMode] = useState<VocabMode>("type-uz");
+  const [round, setRound] = useState(() => shuffle(vocabQuizData).slice(0, ROUND_SIZE));
+  const [idx, setIdx] = useState(0);
   const [userInput, setUserInput] = useState("");
+  const [picked, setPicked] = useState<string | null>(null);
   const [result, setResult] = useState<null | boolean>(null);
   const [showHint, setShowHint] = useState(false);
   const [score, setScore] = useState(0);
-  const [total, setTotal] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [best, setBest] = useState(0);
+  const [missed, setMissed] = useState<typeof vocabQuizData>([]);
+
+  const item = round[idx];
+  const done = idx >= round.length;
+
+  const options = useMemo(() => {
+    if (!item) return [] as string[];
+    const distractors = shuffle(vocabQuizData.filter(v => v.english !== item.english)).slice(0, 3).map(v => v.english);
+    return shuffle([item.english, ...distractors]);
+  }, [item, mode]);
+
+  const register = (correct: boolean) => {
+    setResult(correct);
+    if (correct) {
+      setScore(s => s + 1);
+      setStreak(s => { const n = s + 1; setBest(b => Math.max(b, n)); return n; });
+    } else {
+      setStreak(0);
+      setMissed(m => [...m, item]);
+    }
+  };
 
   const check = () => {
-    const correct = userInput.trim().toLowerCase() === vocabQuizData[currentIdx].uzbek.toLowerCase();
-    setResult(correct);
-    setTotal(t => t + 1);
-    if (correct) setScore(s => s + 1);
+    if (result !== null || !item) return;
+    register(userInput.trim().toLowerCase() === item.uzbek.toLowerCase());
+  };
+
+  const pick = (opt: string) => {
+    if (result !== null || !item) return;
+    setPicked(opt);
+    register(opt === item.english);
   };
 
   const next = () => {
-    setCurrentIdx((prev) => (prev + 1) % vocabQuizData.length);
+    setIdx(i => i + 1);
     setUserInput("");
+    setPicked(null);
     setResult(null);
     setShowHint(false);
   };
 
-  const item = vocabQuizData[currentIdx];
-  return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      {total > 0 && (
-        <div className="flex justify-center">
-          <span className="px-4 py-1.5 rounded-xl bg-primary/10 text-primary text-sm font-bold">Score: {score}/{total}</span>
-        </div>
-      )}
+  const startRound = (source = vocabQuizData) => {
+    setRound(shuffle(source).slice(0, Math.min(ROUND_SIZE, source.length)));
+    setIdx(0); setUserInput(""); setPicked(null); setResult(null);
+    setShowHint(false); setScore(0); setStreak(0); setMissed([]);
+  };
 
+  useEffect(() => {
+    if (done && round.length > 0) {
+      logActivity("tools:vocabulary", "Vocabulary Builder round", score, round.length);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [done]);
+
+  if (done) {
+    const pct = Math.round((score / round.length) * 100);
+    return (
+      <div className="max-w-2xl mx-auto space-y-5">
+        <div className="p-8 rounded-3xl bg-card border border-border shadow-sm text-center">
+          <Trophy className="w-10 h-10 mx-auto mb-3 text-primary" />
+          <div className="text-5xl font-heading font-black text-primary">{score}/{round.length}</div>
+          <p className="text-sm text-muted-foreground mt-2">{pct}% correct · best streak {best}</p>
+          <div className="flex flex-wrap gap-3 justify-center mt-6">
+            <button onClick={() => startRound()} className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold inline-flex items-center gap-2">
+              <RefreshCw className="w-4 h-4" /> New round
+            </button>
+            {missed.length > 0 && (
+              <button onClick={() => startRound(missed)} className="px-5 py-2.5 rounded-xl border border-border text-sm font-semibold inline-flex items-center gap-2 hover:bg-muted">
+                <Repeat className="w-4 h-4" /> Practise {missed.length} missed
+              </button>
+            )}
+          </div>
+        </div>
+
+        {missed.length > 0 && (
+          <div className="p-5 rounded-2xl border border-border bg-card">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-3">Words to review</div>
+            <div className="space-y-2">
+              {missed.map(m => (
+                <div key={m.english} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-muted/60">
+                  <span className="text-sm font-semibold">{m.english}</span>
+                  <span className="text-sm text-muted-foreground">{m.uzbek}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-2xl mx-auto space-y-5">
+      {/* Mode switch + stats */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex rounded-xl border border-border bg-card p-1">
+          {([["type-uz", "EN → UZ (type)"], ["choose-en", "UZ → EN (choose)"]] as [VocabMode, string][]).map(([m, label]) => (
+            <button key={m} onClick={() => { setMode(m); startRound(); }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${mode === m ? "bg-primary text-primary-foreground shadow" : "text-muted-foreground hover:text-foreground"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <StatChip icon={CheckCircle} label="Score" value={`${score}/${idx}`} tone="emerald" />
+          <StatChip icon={Flame} label="Streak" value={streak} tone="amber" />
+        </div>
+      </div>
+
+      <ProgressBar value={(idx / round.length) * 100} />
+
+      {/* Prompt */}
       <div className="p-6 rounded-2xl bg-card border border-border shadow-sm text-center">
-        <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">What is the Uzbek meaning of:</div>
-        <div className="text-3xl font-heading font-black text-primary mb-2">{item.english}</div>
+        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-3">
+          {mode === "type-uz" ? "Translate into Uzbek" : "Choose the English word"}
+        </div>
+        <div className="text-3xl font-heading font-black text-primary mb-2">
+          {mode === "type-uz" ? item.english : item.uzbek}
+        </div>
         {showHint && <p className="text-sm text-muted-foreground italic">Hint: {item.hint}</p>}
       </div>
 
-      <div>
+      {/* Answer area */}
+      {mode === "type-uz" ? (
         <input
           type="text"
           value={userInput}
-          onChange={(e) => { setUserInput(e.target.value); setResult(null); }}
-          onKeyDown={(e) => { if (e.key === "Enter" && userInput.trim()) check(); }}
+          autoFocus
+          onChange={(e) => setUserInput(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter") { result === null ? check() : next(); } }}
           placeholder="O'zbek tilida yozing..."
           className="w-full px-4 py-3 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
         />
-      </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {options.map(opt => {
+            let style = "bg-muted hover:bg-muted/80 text-foreground border border-transparent";
+            if (result !== null) {
+              if (opt === item.english) style = "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30";
+              else if (opt === picked) style = "bg-destructive/10 text-destructive border border-destructive/30";
+            }
+            return (
+              <button key={opt} onClick={() => pick(opt)}
+                className={`px-4 py-3 rounded-xl text-sm font-medium text-left transition-all ${style}`}>
+                {opt}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-      <div className="flex gap-3 justify-center">
-        <button onClick={check} disabled={!userInput.trim()}
-          className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-40"
-        >Check</button>
-        <button onClick={() => setShowHint(true)} className="px-5 py-2.5 rounded-xl bg-muted text-sm font-semibold hover:bg-muted/80 transition-colors">Hint</button>
-        <button onClick={next} className="px-5 py-2.5 rounded-xl border border-border text-sm font-medium hover:bg-muted transition-colors inline-flex items-center gap-2">
-          Next <ArrowRight className="w-4 h-4" />
+      {/* Controls */}
+      <div className="flex flex-wrap gap-2 justify-center">
+        {mode === "type-uz" && result === null && (
+          <button onClick={check} disabled={!userInput.trim()}
+            className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:opacity-40">
+            Check
+          </button>
+        )}
+        <button onClick={() => setShowHint(true)} className="px-5 py-2.5 rounded-xl bg-muted text-sm font-semibold hover:bg-muted/80 inline-flex items-center gap-2">
+          <Lightbulb className="w-4 h-4" /> Hint
+        </button>
+        <button onClick={next} className="px-5 py-2.5 rounded-xl border border-border text-sm font-medium hover:bg-muted inline-flex items-center gap-2">
+          {result === null ? "Skip" : "Next"} <ArrowRight className="w-4 h-4" />
         </button>
       </div>
 
       {result !== null && (
         <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}
-          className={`p-4 rounded-xl border text-center ${result ? "bg-primary/5 border-primary/20" : "bg-destructive/5 border-destructive/20"}`}
-        >
+          className={`p-4 rounded-xl border text-center ${result ? "bg-emerald-500/5 border-emerald-500/20" : "bg-destructive/5 border-destructive/20"}`}>
           {result ? (
-            <p className="text-sm font-semibold text-primary flex items-center justify-center gap-2"><CheckCircle className="w-4 h-4" /> Correct! ✨</p>
+            <p className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-2">
+              <CheckCircle className="w-4 h-4" /> Correct!
+            </p>
           ) : (
             <div>
-              <p className="text-sm font-semibold text-destructive flex items-center justify-center gap-2 mb-1"><X className="w-4 h-4" /> Incorrect</p>
-              <p className="text-sm text-muted-foreground">Correct answer: <span className="font-bold text-foreground">{item.uzbek}</span></p>
+              <p className="text-sm font-semibold text-destructive inline-flex items-center gap-2 mb-1"><X className="w-4 h-4" /> Incorrect</p>
+              <p className="text-sm text-muted-foreground">
+                {item.english} — <span className="font-bold text-foreground">{item.uzbek}</span>
+              </p>
             </div>
           )}
         </motion.div>
       )}
 
-      <div className="text-xs text-muted-foreground text-center">{currentIdx + 1} / {vocabQuizData.length}</div>
+      <div className="text-xs text-muted-foreground text-center">{idx + 1} / {round.length}</div>
     </div>
   );
 };
 
-/* ───── Band Score Helper ───── */
-const bandData: Record<number, {
-  label: string; desc: string;
-  tips: string[];
-  examples: { before: string; after: string; why: string }[];
-  mistakes: { mistake: string; fix: string }[];
-  strategies: string[];
-}> = {
-  5: {
-    label: "Modest", desc: "Partial command of the language. You cope with overall meaning in most situations but make frequent errors.",
-    tips: [
-      "Focus on mastering basic tenses — present simple, past simple, present perfect",
-      "Learn 10 new academic words every day with example sentences",
-      "Practice writing simple, clear paragraphs with a topic sentence + 2 supporting sentences",
-      "Record yourself speaking for 1 minute daily and listen back for errors",
-    ],
-    examples: [
-      { before: "The graph show that people is more using internet.", after: "The graph shows that internet usage has increased significantly.", why: "Subject-verb agreement ('graph shows') and natural collocation ('internet usage')." },
-      { before: "I think education is important because it is good.", after: "I believe education is essential because it equips individuals with critical thinking skills.", why: "Replace vague words ('good') with specific reasons and stronger vocabulary." },
-    ],
-    mistakes: [
-      { mistake: "Using 'very' too much: 'very big', 'very important'", fix: "Use stronger adjectives: 'enormous', 'crucial', 'vital', 'significant'." },
-      { mistake: "No paragraphing — writing one long block of text", fix: "Start a new paragraph for each new main idea. Use: Introduction → Body 1 → Body 2 → Conclusion." },
-      { mistake: "Mixing up tenses randomly within sentences", fix: "Decide the time frame first. If describing a graph trend, stick to past simple for past data, present perfect for 'up to now'." },
-    ],
-    strategies: [
-      "Step 1: Read the question twice — underline key words",
-      "Step 2: Plan for 3–5 minutes before writing (bullet-point your ideas)",
-      "Step 3: Write short, clear sentences — avoid overly complex grammar you can't control",
-      "Step 4: Leave 3 minutes to check for basic errors (spelling, articles, verb forms)",
-      "Speaking: Pause briefly before answering to organize your thoughts — silence is better than 'um um um'",
-    ],
-  },
-  6: {
-    label: "Competent", desc: "Generally effective command. You communicate fairly well but with noticeable errors in complex language.",
-    tips: [
-      "Start using complex sentences: 'Although...', 'Despite the fact that...', 'Not only... but also...'",
-      "Learn topic-specific collocations: 'pose a threat', 'raise awareness', 'bridge the gap'",
-      "Practice cohesion: use linking words naturally, not mechanically",
-      "Work on pronunciation — focus on word stress and sentence rhythm, not just individual sounds",
-    ],
-    examples: [
-      { before: "Firstly, education is important. Secondly, it helps people. Thirdly, it is good for the economy.", after: "Education plays a pivotal role in personal development. Furthermore, it contributes significantly to economic growth by producing a skilled workforce.", why: "Avoid mechanical listing. Develop ideas with explanations and use varied connectors." },
-      { before: "The chart shows that the number of students increased. It went up a lot.", after: "The number of students rose sharply from 2,000 in 2010 to 5,500 in 2020, representing a nearly threefold increase.", why: "Add specific data, use precise verbs ('rose sharply'), and quantify changes." },
-    ],
-    mistakes: [
-      { mistake: "Overusing 'In my opinion' and 'I think' in every sentence", fix: "Vary your expressions: 'From my perspective', 'It could be argued that', 'Evidence suggests that'." },
-      { mistake: "Using memorized phrases unnaturally: 'In this day and age'", fix: "Use simpler, natural phrasing: 'Currently', 'In recent years', 'Nowadays'." },
-      { mistake: "Under-developing ideas — stating a point but never explaining WHY", fix: "Use the PEE structure: Point → Explain → Example. Every main idea needs support." },
-    ],
-    strategies: [
-      "Step 1: Analyze the task — is it an opinion essay, discussion, or problem-solution?",
-      "Step 2: Brainstorm 2–3 strong ideas (not 5 weak ones)",
-      "Step 3: For each idea, ask yourself 'Why?' and 'For example?' before writing",
-      "Step 4: Vary your sentence lengths — mix short punchy sentences with longer complex ones",
-      "Speaking: Extend answers naturally — give a reason, then an example from your experience",
-    ],
-  },
-  7: {
-    label: "Good", desc: "Operational command with occasional inaccuracies. You handle complex language well but may have difficulty with unfamiliar situations.",
-    tips: [
-      "Master less common vocabulary: 'exacerbate', 'mitigate', 'unprecedented', 'ubiquitous'",
-      "Use a mix of simple, compound, and complex sentences with high accuracy",
-      "Work on coherence at paragraph level — each paragraph should have a clear central theme",
-      "In speaking, develop the skill of self-correction without losing fluency",
-    ],
-    examples: [
-      { before: "Many people think technology is bad for children because they spend too much time on screens.", after: "There is a growing concern that excessive screen time may hinder children's cognitive development, as it often replaces activities that foster creativity and physical well-being.", why: "Use nominalisation ('growing concern'), hedging ('may hinder'), and develop the reasoning chain." },
-      { before: "The percentage of people using public transport decreased.", after: "The proportion of commuters opting for public transport witnessed a gradual decline, falling from 45% to 28% over the decade.", why: "Use precise vocabulary ('proportion', 'commuters', 'gradual decline') and include specific data." },
-    ],
-    mistakes: [
-      { mistake: "Using 'which' and 'that' incorrectly in relative clauses", fix: "'That' for defining clauses (no comma): 'The policy that was introduced...'. 'Which' for non-defining (with comma): 'The policy, which was controversial, ...'." },
-      { mistake: "Inconsistent register — mixing informal and formal language", fix: "Avoid contractions (don't → do not), slang, and overly casual phrases in academic writing." },
-      { mistake: "Weak conclusions that just repeat the introduction", fix: "Summarize your key arguments AND add a final thought, prediction, or recommendation." },
-    ],
-    strategies: [
-      "Step 1: Spend 5 minutes planning — write a thesis statement before your essay",
-      "Step 2: Each body paragraph: topic sentence → explanation → specific example → link back to thesis",
-      "Step 3: Use referencing (this, such, the former) to avoid repetition",
-      "Step 4: Proofread specifically for articles (a/an/the) — this is where Band 7 writers lose marks",
-      "Speaking: Use discourse markers naturally — 'That's an interesting question', 'I suppose...', 'Having said that...'",
-    ],
-  },
-  8: {
-    label: "Very Good", desc: "Fully operational command with only occasional unsystematic inaccuracies. You handle complex arguments skillfully.",
-    tips: [
-      "Achieve near-perfect grammar — errors should be rare and minor",
-      "Use idiomatic expressions naturally: 'a double-edged sword', 'the crux of the matter'",
-      "Develop sophisticated argumentation: concession + counter-argument patterns",
-      "In speaking, maintain fluency even on abstract or unfamiliar topics",
-    ],
-    examples: [
-      { before: "Some people argue that governments should invest in renewable energy. I agree with this view.", after: "While the initial capital required for renewable energy infrastructure is substantial, the long-term environmental and economic dividends far outweigh these costs. Governments that fail to invest now risk being locked into fossil fuel dependency.", why: "Show nuance with concession ('While...'), use sophisticated vocabulary ('dividends', 'infrastructure'), and add a forward-looking argument." },
-      { before: "In conclusion, I think both sides have valid points.", after: "In light of the evidence presented, it is clear that a balanced approach — one that acknowledges economic constraints while prioritising environmental sustainability — offers the most pragmatic path forward.", why: "Band 8 conclusions synthesize, not just summarize. Use conditional phrasing and demonstrate critical thinking." },
-    ],
-    mistakes: [
-      { mistake: "Occasional article errors with abstract nouns: 'the education is important'", fix: "Abstract/uncountable nouns in general statements take no article: 'Education is important.' Use 'the' only for specific references: 'The education system in Japan...'" },
-      { mistake: "Slightly unnatural collocations: 'do a significant impact'", fix: "Learn verb-noun collocations: 'have/make an impact', 'pose a challenge', 'draw a conclusion', 'raise a concern'." },
-      { mistake: "Losing coherence in Part 3 speaking when ideas get complex", fix: "Use a framework: state your position → give a reason → add a specific example → conclude briefly." },
-    ],
-    strategies: [
-      "Step 1: Master essay planning in under 4 minutes — thesis + 2 main ideas with examples",
-      "Step 2: Use hedging language strategically: 'tend to', 'arguably', 'it is widely acknowledged'",
-      "Step 3: Include a concession paragraph: 'Admittedly, ... However, ...'",
-      "Step 4: Aim for error-free writing — at this level, even small mistakes cost marks",
-      "Speaking: Practice discussing abstract topics (justice, progress, morality) with specific examples from different countries or fields",
-    ],
-  },
-  9: {
-    label: "Expert", desc: "Full operational command with complete accuracy, appropriateness, and fluency. You demonstrate complete understanding.",
-    tips: [
-      "Maintain flawless accuracy even in highly complex and abstract discussions",
-      "Use language with full flexibility — switch between formal, semi-formal, and nuanced tones effortlessly",
-      "Demonstrate complete naturalness — your writing and speech should sound like an educated native speaker",
-      "Handle any topic with precision, depth, and sophistication",
-    ],
-    examples: [
-      { before: "Technology has both advantages and disadvantages for society.", after: "The relationship between technological advancement and societal well-being is inherently paradoxical: the very innovations that streamline productivity and democratise information also engender unprecedented challenges to privacy, mental health, and equitable access.", why: "Band 9 writing shows intellectual depth, uses nominalisation ('advancement', 'well-being'), and presents complex ideas in a single, flawless sentence." },
-      { before: "To solve this problem, governments should take action.", after: "Addressing this multifaceted issue demands a coordinated, multi-stakeholder approach — one in which governmental policy, corporate accountability, and grassroots advocacy converge to produce systemic change.", why: "Demonstrate breadth of vocabulary, precise word choice, and an ability to propose nuanced solutions." },
-    ],
-    mistakes: [
-      { mistake: "Even at Band 9, watch for occasional awkward phrasing in time-pressured conditions", fix: "Practice writing full essays within 40 minutes weekly. Speed and accuracy must coexist." },
-      { mistake: "Overthinking simple questions in speaking Part 1", fix: "Keep Part 1 answers natural and conversational (2–3 sentences). Save complex language for Parts 2 and 3." },
-      { mistake: "Using overly complex language where simple language is more effective", fix: "Band 9 isn't about using the hardest words — it's about using the RIGHT words. Precision > complexity." },
-    ],
-    strategies: [
-      "Step 1: Read high-quality English daily — The Economist, academic journals, quality journalism",
-      "Step 2: Practice writing on unfamiliar topics without preparation to build adaptability",
-      "Step 3: Record 5-minute monologues on abstract topics — review for any hesitation or inaccuracy",
-      "Step 4: Get feedback from an experienced examiner — at this level, self-study alone is insufficient",
-      "Mindset: Focus on consistency. Band 9 isn't a single perfect answer — it's performing at this level across ALL four skills.",
-    ],
-  },
-};
-
+/* ═════════════ Band Score Helper ═════════════ */
 const BandScoreHelper = () => {
   const [selectedBand, setSelectedBand] = useState(7);
+  const [targetBand, setTargetBand] = useState(8);
   const [openSection, setOpenSection] = useState<string>("tips");
   const current = bandData[selectedBand];
 
   const sections = [
     { key: "tips", label: "Improvement Tips", icon: TrendingUp },
-    { key: "examples", label: "Before → After Examples", icon: Lightbulb },
-    { key: "mistakes", label: "Common Mistakes & Fixes", icon: Target },
-    { key: "strategies", label: "Step-by-Step Strategies", icon: Zap },
+    { key: "examples", label: "Before → After", icon: Lightbulb },
+    { key: "mistakes", label: "Mistakes & Fixes", icon: Target },
+    { key: "strategies", label: "Strategies", icon: Zap },
   ];
+
+  const roadmap = useMemo(() => {
+    const from = Math.min(selectedBand, targetBand);
+    const to = Math.max(selectedBand, targetBand);
+    const steps: number[] = [];
+    for (let b = from; b <= to; b++) steps.push(b);
+    return steps;
+  }, [selectedBand, targetBand]);
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      {/* Band selector */}
-      <div className="flex gap-3 justify-center">
-        {[5, 6, 7, 8, 9].map((b) => (
-          <button key={b} onClick={() => { setSelectedBand(b); setOpenSection("tips"); }}
-            className={`w-14 h-14 rounded-2xl text-base font-bold transition-all duration-200 ${selectedBand === b ? "bg-primary text-primary-foreground scale-110 shadow-lg" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
-          >{b}</button>
+      {/* Selectors */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {([["Current band", selectedBand, setSelectedBand], ["Target band", targetBand, setTargetBand]] as const).map(([label, value, setter]) => (
+          <div key={label} className="p-4 rounded-2xl border border-border bg-card">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-3">{label}</div>
+            <div className="flex gap-2">
+              {[5, 6, 7, 8, 9].map(b => (
+                <button key={b} onClick={() => { (setter as any)(b); if (label === "Current band") setOpenSection("tips"); }}
+                  className={`flex-1 h-11 rounded-xl text-sm font-bold transition-all ${value === b ? "bg-primary text-primary-foreground shadow-lg scale-105" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}>
+                  {b}
+                </button>
+              ))}
+            </div>
+          </div>
         ))}
+      </div>
+
+      {/* Roadmap */}
+      <div className="p-5 rounded-2xl border border-primary/20 bg-primary/5">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-primary mb-3">Your band roadmap</div>
+        <div className="flex items-center gap-2 flex-wrap">
+          {roadmap.map((b, i) => (
+            <div key={b} className="flex items-center gap-2">
+              <button onClick={() => setSelectedBand(b)}
+                className={`px-3.5 py-2 rounded-xl text-sm font-bold transition-colors ${b === selectedBand ? "bg-primary text-primary-foreground" : "bg-card border border-border hover:border-primary/40"}`}>
+                Band {b} · {bandData[b].label}
+              </button>
+              {i < roadmap.length - 1 && <ChevronRight className="w-4 h-4 text-muted-foreground" />}
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground mt-3">
+          {targetBand > selectedBand
+            ? `You need ${(targetBand - selectedBand).toFixed(0)} band level${targetBand - selectedBand > 1 ? "s" : ""} of improvement. Work through each level below in order.`
+            : "Select a higher target band to see your improvement path."}
+        </p>
       </div>
 
       {/* Band overview */}
@@ -473,32 +498,24 @@ const BandScoreHelper = () => {
         <div className="text-4xl font-heading font-black text-primary mb-2">Band {selectedBand}</div>
         <div className="text-base font-bold mb-1">{current.label} User</div>
         <p className="text-sm text-muted-foreground leading-relaxed">{current.desc}</p>
-        {selectedBand < 9 && (
-          <p className="text-xs text-primary font-semibold mt-3 flex items-center justify-center gap-1">
-            <ArrowRight className="w-3.5 h-3.5" /> See below for how to reach Band {selectedBand + 1}
-          </p>
-        )}
       </div>
 
-      {/* Section tabs */}
+      {/* Tabs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {sections.map(s => (
           <button key={s.key} onClick={() => setOpenSection(s.key)}
-            className={`px-3 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${openSection === s.key ? "bg-primary text-primary-foreground shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
-          >
+            className={`px-3 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${openSection === s.key ? "bg-primary text-primary-foreground shadow-md" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}>
             <s.icon className="w-3.5 h-3.5" /> {s.label}
           </button>
         ))}
       </div>
 
-      {/* Tips */}
       <AnimatePresence mode="wait">
         {openSection === "tips" && (
           <motion.div key="tips" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-            className="p-5 rounded-2xl bg-muted/50 border border-border space-y-2.5"
-          >
+            className="p-5 rounded-2xl bg-muted/50 border border-border space-y-2.5">
             <div className="text-xs font-bold uppercase tracking-wider text-primary mb-3">
-              {selectedBand < 9 ? `How to move from Band ${selectedBand} → ${selectedBand + 1}` : "Maintaining Band 9 Excellence"}
+              {selectedBand < 9 ? `How to move from Band ${selectedBand} → ${selectedBand + 1}` : "Maintaining Band 9 excellence"}
             </div>
             {current.tips.map((tip, i) => (
               <div key={i} className="flex items-start gap-3 p-3 rounded-xl bg-background/60 border border-border/30">
@@ -509,11 +526,8 @@ const BandScoreHelper = () => {
           </motion.div>
         )}
 
-        {/* Examples */}
         {openSection === "examples" && (
-          <motion.div key="examples" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-            className="space-y-4"
-          >
+          <motion.div key="examples" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="space-y-4">
             {current.examples.map((ex, i) => (
               <div key={i} className="p-5 rounded-2xl bg-card border border-border shadow-sm space-y-3">
                 <div className="p-3 rounded-xl bg-destructive/5 border border-destructive/15">
@@ -525,7 +539,7 @@ const BandScoreHelper = () => {
                   <p className="text-sm font-medium">"{ex.after}"</p>
                 </div>
                 <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/15">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-amber-600 mb-1 flex items-center gap-1"><Lightbulb className="w-3 h-3" /> Why it's better</div>
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1 flex items-center gap-1"><Lightbulb className="w-3 h-3" /> Why it's better</div>
                   <p className="text-sm text-muted-foreground">{ex.why}</p>
                 </div>
               </div>
@@ -533,11 +547,8 @@ const BandScoreHelper = () => {
           </motion.div>
         )}
 
-        {/* Mistakes */}
         {openSection === "mistakes" && (
-          <motion.div key="mistakes" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-            className="space-y-3"
-          >
+          <motion.div key="mistakes" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="space-y-3">
             {current.mistakes.map((m, i) => (
               <div key={i} className="p-4 rounded-2xl bg-card border border-border shadow-sm">
                 <div className="flex items-start gap-3 mb-3">
@@ -545,7 +556,7 @@ const BandScoreHelper = () => {
                     <X className="w-4 h-4 text-destructive" />
                   </div>
                   <div>
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-destructive mb-1">Common Mistake</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-destructive mb-1">Common mistake</div>
                     <p className="text-sm">{m.mistake}</p>
                   </div>
                 </div>
@@ -554,7 +565,7 @@ const BandScoreHelper = () => {
                     <Check className="w-4 h-4 text-primary" />
                   </div>
                   <div>
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-primary mb-1">How to Fix</div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-primary mb-1">How to fix</div>
                     <p className="text-sm text-muted-foreground">{m.fix}</p>
                   </div>
                 </div>
@@ -563,15 +574,13 @@ const BandScoreHelper = () => {
           </motion.div>
         )}
 
-        {/* Strategies */}
         {openSection === "strategies" && (
           <motion.div key="strategies" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-            className="p-5 rounded-2xl bg-muted/50 border border-border space-y-2"
-          >
-            <div className="text-xs font-bold uppercase tracking-wider text-primary mb-3">Practical Action Plan</div>
+            className="p-5 rounded-2xl bg-muted/50 border border-border space-y-2">
+            <div className="text-xs font-bold uppercase tracking-wider text-primary mb-3">Practical action plan</div>
             {current.strategies.map((s, i) => (
               <div key={i} className="flex items-start gap-3 p-3 rounded-xl bg-background/60 border border-border/30">
-                <div className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${i === current.strategies.length - 1 ? "bg-amber-500/15 text-amber-600" : "bg-primary/10 text-primary"}`}>
+                <div className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${i === current.strategies.length - 1 ? "bg-amber-500/15 text-amber-600 dark:text-amber-400" : "bg-primary/10 text-primary"}`}>
                   {i === current.strategies.length - 1 ? "★" : i + 1}
                 </div>
                 <p className="text-sm leading-relaxed">{s}</p>
@@ -584,97 +593,329 @@ const BandScoreHelper = () => {
   );
 };
 
-/* ───── Quick Practice Quiz ───── */
-const quickQuizQuestions = [
-  { q: "Choose the correct word: The results were _____ significant.", options: ["statistically", "statistical", "statistics"], answer: 0 },
-  { q: "Which is a synonym for 'increase'?", options: ["decline", "surge", "diminish"], answer: 1 },
-  { q: "Fill the gap: He is responsible _____ managing the team.", options: ["to", "for", "with"], answer: 1 },
-  { q: "Which sentence is grammatically correct?", options: ["The data shows...", "The data show...", "Both are acceptable"], answer: 2 },
-  { q: "Choose the correct word: The project had a _____ impact.", options: ["profound", "profoundly", "profounds"], answer: 0 },
-  { q: "Synonym for 'difficult'?", options: ["effortless", "arduous", "simple"], answer: 1 },
-  { q: "Fill the gap: She has been working here _____ 2018.", options: ["for", "since", "from"], answer: 1 },
-  { q: "Which word means 'to make worse'?", options: ["alleviate", "exacerbate", "mitigate"], answer: 1 },
-  { q: "Choose the correct preposition: He is good _____ mathematics.", options: ["in", "on", "at"], answer: 2 },
-  { q: "Synonym for 'important'?", options: ["trivial", "crucial", "minor"], answer: 1 },
-  { q: "Which sentence uses the passive voice?", options: ["She wrote the book.", "The book was written by her.", "She is writing the book."], answer: 1 },
-  { q: "Fill the gap: If I _____ you, I would apologise.", options: ["am", "was", "were"], answer: 2 },
-  { q: "Which word means 'long-lasting'?", options: ["temporary", "enduring", "fleeting"], answer: 1 },
-  { q: "Choose the correct article: She is _____ honest person.", options: ["a", "an", "the"], answer: 1 },
-  { q: "Synonym for 'reduce'?", options: ["expand", "diminish", "intensify"], answer: 1 },
-  { q: "Fill the gap: By 2030, scientists _____ a cure.", options: ["will find", "will have found", "find"], answer: 1 },
-];
-
+/* ═════════════ Quick Practice ═════════════ */
+type QuizLength = 10 | 20 | 0; // 0 = all
 const QuickPractice = () => {
+  const [category, setCategory] = useState<(typeof quickQuizCategories)[number]>("all");
+  const [length, setLength] = useState<QuizLength>(10);
+  const [started, setStarted] = useState(false);
+  const [questions, setQuestions] = useState<QuickQuizQuestion[]>([]);
   const [currentQ, setCurrentQ] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [score, setScore] = useState(0);
+  const [wrong, setWrong] = useState<{ q: QuickQuizQuestion; picked: number }[]>([]);
   const [finished, setFinished] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    if (!started || finished) return;
+    const t = window.setInterval(() => setElapsed(e => e + 1), 1000);
+    return () => window.clearInterval(t);
+  }, [started, finished]);
+
+  useEffect(() => {
+    if (finished && questions.length) {
+      logActivity("tools:quiz", "Quick Practice quiz", score, questions.length);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished]);
+
+  const pool = useMemo(
+    () => quickQuizQuestions.filter(q => category === "all" || q.category === category),
+    [category]
+  );
+
+  const start = (custom?: QuickQuizQuestion[]) => {
+    const base = custom ?? shuffle(pool);
+    const list = custom ? base : (length === 0 ? base : base.slice(0, length));
+    setQuestions(list);
+    setCurrentQ(0); setSelected(null); setScore(0); setWrong([]); setFinished(false); setElapsed(0);
+    setStarted(true);
+  };
 
   const handleSelect = (optIdx: number) => {
     if (selected !== null) return;
     setSelected(optIdx);
-    if (optIdx === quickQuizQuestions[currentQ].answer) setScore(s => s + 1);
+    const q = questions[currentQ];
+    if (optIdx === q.answer) setScore(s => s + 1);
+    else setWrong(w => [...w, { q, picked: optIdx }]);
   };
 
   const nextQ = () => {
-    if (currentQ + 1 >= quickQuizQuestions.length) setFinished(true);
+    if (currentQ + 1 >= questions.length) setFinished(true);
     else { setCurrentQ(c => c + 1); setSelected(null); }
   };
 
-  const restart = () => { setCurrentQ(0); setSelected(null); setScore(0); setFinished(false); };
+  const mmss = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
 
-  if (finished) {
+  /* Setup screen */
+  if (!started) {
     return (
-      <div className="max-w-md mx-auto text-center space-y-4 p-8 rounded-2xl bg-card border border-border shadow-sm">
-        <div className="text-5xl font-heading font-black text-primary">{score}/{quickQuizQuestions.length}</div>
-        <p className="text-sm text-muted-foreground">Quiz completed!</p>
-        <button onClick={restart} className="px-6 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">Try Again</button>
+      <div className="max-w-xl mx-auto space-y-5">
+        <div className="p-6 rounded-2xl border border-border bg-card space-y-5">
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Topic</div>
+            <div className="flex flex-wrap gap-2">
+              {quickQuizCategories.map(c => (
+                <button key={c} onClick={() => setCategory(c)}
+                  className={`px-4 py-2 rounded-xl text-xs font-semibold capitalize transition-all ${category === c ? "bg-primary text-primary-foreground shadow" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}>
+                  {c}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Questions</div>
+            <div className="flex flex-wrap gap-2">
+              {([10, 20, 0] as QuizLength[]).map(l => (
+                <button key={l} onClick={() => setLength(l)}
+                  className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${length === l ? "bg-primary text-primary-foreground shadow" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}>
+                  {l === 0 ? `All (${pool.length})` : l}
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {pool.length} questions available in this topic. Every answer comes with an explanation, and you can retry only the ones you got wrong.
+          </p>
+          <button onClick={() => start()} className="w-full py-3 rounded-xl bg-primary text-primary-foreground text-sm font-bold inline-flex items-center justify-center gap-2">
+            <Zap className="w-4 h-4" /> Start practice
+          </button>
+        </div>
       </div>
     );
   }
 
-  const q = quickQuizQuestions[currentQ];
+  /* Results screen */
+  if (finished) {
+    const pct = Math.round((score / questions.length) * 100);
+    return (
+      <div className="max-w-2xl mx-auto space-y-5">
+        <div className="p-8 rounded-3xl bg-card border border-border shadow-sm text-center">
+          <Trophy className="w-10 h-10 mx-auto mb-3 text-primary" />
+          <div className="text-5xl font-heading font-black text-primary">{score}/{questions.length}</div>
+          <p className="text-sm text-muted-foreground mt-2">{pct}% correct · {mmss} spent</p>
+          <div className="mt-5"><ProgressBar value={pct} /></div>
+          <div className="flex flex-wrap gap-3 justify-center mt-6">
+            <button onClick={() => start()} className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold inline-flex items-center gap-2">
+              <RefreshCw className="w-4 h-4" /> New quiz
+            </button>
+            {wrong.length > 0 && (
+              <button onClick={() => start(wrong.map(w => w.q))} className="px-5 py-2.5 rounded-xl border border-border text-sm font-semibold inline-flex items-center gap-2 hover:bg-muted">
+                <Repeat className="w-4 h-4" /> Retry {wrong.length} missed
+              </button>
+            )}
+            <button onClick={() => setStarted(false)} className="px-5 py-2.5 rounded-xl border border-border text-sm font-semibold hover:bg-muted">
+              Change topic
+            </button>
+          </div>
+        </div>
+
+        {wrong.length > 0 && (
+          <div className="space-y-3">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Mistake review</div>
+            {wrong.map((w, i) => (
+              <div key={i} className="p-4 rounded-2xl border border-border bg-card space-y-2">
+                <p className="text-sm font-semibold">{w.q.q}</p>
+                <p className="text-xs text-destructive">Your answer: {w.q.options[w.picked]}</p>
+                <p className="text-xs text-emerald-600 dark:text-emerald-400">Correct: {w.q.options[w.q.answer]}</p>
+                {w.q.explanation && <p className="text-xs text-muted-foreground">{w.q.explanation}</p>}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  /* Question screen */
+  const q = questions[currentQ];
   return (
-    <div className="max-w-lg mx-auto space-y-5">
-      <div className="text-xs text-muted-foreground text-center font-medium">{currentQ + 1}/{quickQuizQuestions.length}</div>
-      <p className="text-base font-semibold text-center">{q.q}</p>
+    <div className="max-w-xl mx-auto space-y-5">
+      <div className="flex items-center justify-between gap-2">
+        <StatChip icon={ListChecks} label="Question" value={`${currentQ + 1}/${questions.length}`} tone="muted" />
+        <div className="flex gap-2">
+          <StatChip icon={CheckCircle} label="Score" value={score} tone="emerald" />
+          <StatChip icon={Timer} label="Time" value={mmss} tone="primary" />
+        </div>
+      </div>
+      <ProgressBar value={(currentQ / questions.length) * 100} />
+
+      <div className="p-5 rounded-2xl border border-border bg-card">
+        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary">{q.category}</span>
+        <p className="text-base font-semibold mt-3">{q.q}</p>
+      </div>
+
       <div className="space-y-2">
         {q.options.map((opt, i) => {
-          let style = "bg-muted hover:bg-muted/80 text-foreground";
+          let style = "bg-muted hover:bg-muted/80 text-foreground border border-transparent";
           if (selected !== null) {
-            if (i === q.answer) style = "bg-primary/15 text-primary border-primary/30 border";
-            else if (i === selected) style = "bg-destructive/10 text-destructive border-destructive/30 border";
+            if (i === q.answer) style = "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30";
+            else if (i === selected) style = "bg-destructive/10 text-destructive border border-destructive/30";
           }
           return (
             <button key={i} onClick={() => handleSelect(i)}
-              className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all ${style}`}
-            >{opt}</button>
+              className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-all ${style}`}>
+              {opt}
+            </button>
           );
         })}
       </div>
-      {selected !== null && (
-        <button onClick={nextQ} className="w-full py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">
-          {currentQ + 1 >= quickQuizQuestions.length ? "See Results" : "Next"}
+
+      <AnimatePresence>
+        {selected !== null && (
+          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-3">
+            {q.explanation && (
+              <div className="p-4 rounded-xl bg-primary/5 border border-primary/20 flex items-start gap-2">
+                <Lightbulb className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                <p className="text-sm text-muted-foreground">{q.explanation}</p>
+              </div>
+            )}
+            <button onClick={nextQ} className="w-full py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors">
+              {currentQ + 1 >= questions.length ? "See results" : "Next question"}
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+/* ═════════════ Task 2 Idea Generator ═════════════ */
+const IdeaGenerator = () => {
+  const [idx, setIdx] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+  const [notes, setNotes] = useState("");
+  const [seconds, setSeconds] = useState(0);
+  const [running, setRunning] = useState(false);
+
+  useEffect(() => {
+    if (!running) return;
+    const t = window.setInterval(() => setSeconds(s => s + 1), 1000);
+    return () => window.clearInterval(t);
+  }, [running]);
+
+  const topic = ideaTopics[idx];
+  const mmss = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+
+  const nextTopic = (step: number) => {
+    setIdx(i => (i + step + ideaTopics.length) % ideaTopics.length);
+    setRevealed(false); setNotes(""); setSeconds(0); setRunning(false);
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <StatChip icon={BookOpen} label="Topic" value={`${idx + 1}/${ideaTopics.length}`} tone="muted" />
+        <div className="flex gap-2">
+          <StatChip icon={Timer} label="Brainstorm" value={mmss} tone="primary" />
+          <button onClick={() => setRunning(r => !r)}
+            className="px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold hover:bg-muted transition-colors">
+            {running ? "Pause" : "Start timer"}
+          </button>
+          <button onClick={() => nextTopic(1)}
+            className="px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-muted transition-colors">
+            <Shuffle className="w-3.5 h-3.5" /> New topic
+          </button>
+        </div>
+      </div>
+
+      <div className="p-6 rounded-2xl border border-border bg-card shadow-sm">
+        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary">{topic.category}</span>
+        <h3 className="text-lg font-heading font-bold mt-3 leading-snug">{topic.question}</h3>
+      </div>
+
+      <div>
+        <label className="text-sm font-bold mb-2 block">Plan your own ideas first (2 minutes)</label>
+        <textarea
+          rows={4}
+          value={notes}
+          onChange={e => setNotes(e.target.value)}
+          placeholder="Body 1 idea + example…&#10;Body 2 idea + example…"
+          className="w-full px-4 py-3 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
+        />
+      </div>
+
+      <button onClick={() => setRevealed(v => !v)}
+        className="w-full py-3 rounded-xl bg-primary text-primary-foreground text-sm font-bold inline-flex items-center justify-center gap-2">
+        <Sparkles className="w-4 h-4" /> {revealed ? "Hide ideas" : "Reveal ideas, vocabulary & examples"}
+      </button>
+
+      <AnimatePresence>
+        {revealed && (
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-5 rounded-2xl border border-emerald-500/20 bg-emerald-500/5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-3">Supporting arguments</div>
+                <ul className="space-y-2">
+                  {topic.for.map((f, i) => (
+                    <li key={i} className="text-sm flex items-start gap-2"><Check className="w-3.5 h-3.5 mt-1 text-emerald-500 shrink-0" />{f}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="p-5 rounded-2xl border border-destructive/20 bg-destructive/5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-destructive mb-3">Counter-arguments / solutions</div>
+                <ul className="space-y-2">
+                  {topic.against.map((f, i) => (
+                    <li key={i} className="text-sm flex items-start gap-2"><ArrowRight className="w-3.5 h-3.5 mt-1 text-destructive shrink-0" />{f}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="p-5 rounded-2xl border border-border bg-card">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-primary mb-3">Topic vocabulary</div>
+              <div className="flex flex-wrap gap-2">
+                {topic.vocabulary.map(v => (
+                  <span key={v} className="px-3 py-1.5 rounded-lg bg-muted text-xs font-semibold">{v}</span>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-5 rounded-2xl border border-amber-500/20 bg-amber-500/5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-3">Real examples you can cite</div>
+              <ul className="space-y-2">
+                {topic.examples.map((e, i) => (
+                  <li key={i} className="text-sm flex items-start gap-2"><Lightbulb className="w-3.5 h-3.5 mt-1 text-amber-500 shrink-0" />{e}</li>
+                ))}
+              </ul>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="flex justify-between">
+        <button onClick={() => nextTopic(-1)} className="px-4 py-2.5 rounded-xl border border-border text-sm font-medium hover:bg-muted inline-flex items-center gap-1.5">
+          <ArrowLeft className="w-4 h-4" /> Previous
         </button>
-      )}
+        <button onClick={() => nextTopic(1)} className="px-4 py-2.5 rounded-xl border border-border text-sm font-medium hover:bg-muted inline-flex items-center gap-1.5">
+          Next <ArrowRight className="w-4 h-4" />
+        </button>
+      </div>
     </div>
   );
 };
 
 /* ───── Tool pages config ───── */
 const toolPages = [
-  { id: "planner", label: "Study Planner", icon: Calendar, desc: "Generate a personalized daily study plan", component: StudyPlanner },
-  { id: "paraphrase", label: "Paraphrasing Practice", icon: RefreshCw, desc: "Practice rewriting sentences — get instant feedback", component: ParaphrasingPractice },
-  { id: "vocab-builder", label: "Vocabulary Builder", icon: BookMarked, desc: "Test your Uzbek → English vocabulary knowledge", component: VocabularyBuilder },
-  { id: "band-helper", label: "Band Score Helper", icon: Award, desc: "Understand band levels and get targeted tips", component: BandScoreHelper },
-  { id: "quick-quiz", label: "Quick Practice", icon: Zap, desc: "Short grammar and vocabulary quizzes", component: QuickPractice },
+  { id: "planner", label: "Study Planner", icon: Calendar, desc: "Generate a personalized daily study plan", tag: "Planning", component: StudyPlanner, full: true },
+  { id: "paraphrase", label: "Paraphrasing Practice", icon: RefreshCw, desc: "Rewrite sentences with a live originality meter and Band 8 models", tag: "Writing", component: ParaphrasingPractice },
+  { id: "vocab-builder", label: "Vocabulary Builder", icon: BookMarked, desc: "Two quiz modes, streaks and a review list of missed words", tag: "Vocabulary", component: VocabularyBuilder },
+  { id: "band-helper", label: "Band Score Helper", icon: Award, desc: "Current → target band roadmap with tips, fixes and strategies", tag: "Guidance", component: BandScoreHelper },
+  { id: "quick-quiz", label: "Quick Practice", icon: Zap, desc: "Timed grammar, vocabulary and collocation quizzes with explanations", tag: "Grammar", component: QuickPractice },
+  { id: "idea-generator", label: "Task 2 Idea Generator", icon: Brain, desc: "Brainstorm essay arguments, topic vocabulary and real examples", tag: "Writing", component: IdeaGenerator },
 ];
 
 /* ───── Main Tools Page ───── */
 const Tools = () => {
   const [activeTool, setActiveTool] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
 
   const currentTool = toolPages.find(t => t.id === activeTool);
+
+  const filtered = toolPages.filter(t =>
+    `${t.label} ${t.desc} ${t.tag}`.toLowerCase().includes(search.trim().toLowerCase())
+  );
 
   if (currentTool) {
     const Component = currentTool.component;
@@ -683,8 +924,7 @@ const Tools = () => {
         <section className="section-padding bg-background">
           <div className="container mx-auto">
             <button onClick={() => setActiveTool(null)}
-              className="text-sm text-primary font-medium hover:underline inline-flex items-center gap-1 mb-6"
-            >
+              className="text-sm text-primary font-medium hover:underline inline-flex items-center gap-1 mb-6">
               <ArrowLeft className="w-4 h-4" /> Back to Tools
             </button>
             <div className="flex items-center gap-4 mb-8">
@@ -713,23 +953,41 @@ const Tools = () => {
             subtitle="Interactive tools designed to accelerate your IELTS preparation and boost your confidence."
           />
 
+          <div className="max-w-md mx-auto mb-8 relative">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <input
+              type="text"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder="Search tools…"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+            />
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {toolPages.map((tool, i) => (
+            {filtered.map((tool, i) => (
               <motion.div key={tool.id} {...stagger} transition={{ delay: i * 0.05 }}
                 onClick={() => setActiveTool(tool.id)}
-                className="group p-6 rounded-2xl border border-border bg-card hover:shadow-xl hover:border-primary/30 hover:-translate-y-1 transition-all duration-300 cursor-pointer"
+                className="group p-6 rounded-2xl border border-border bg-card hover:shadow-xl hover:border-primary/30 hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col"
               >
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/15 to-primary/5 group-hover:from-primary/25 group-hover:to-primary/10 flex items-center justify-center mb-4 transition-colors">
-                  <tool.icon className="w-7 h-7 text-primary" />
+                <div className="flex items-start justify-between mb-4">
+                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/15 to-primary/5 group-hover:from-primary/25 group-hover:to-primary/10 flex items-center justify-center transition-colors">
+                    <tool.icon className="w-7 h-7 text-primary" />
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-muted text-muted-foreground">{tool.tag}</span>
                 </div>
                 <h3 className="font-heading font-bold text-lg mb-1">{tool.label}</h3>
-                <p className="text-sm text-muted-foreground mb-3">{tool.desc}</p>
+                <p className="text-sm text-muted-foreground mb-4 flex-1">{tool.desc}</p>
                 <span className="text-xs text-primary font-semibold inline-flex items-center gap-1 group-hover:gap-2 transition-all">
                   Open Tool <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </motion.div>
             ))}
           </div>
+
+          {filtered.length === 0 && (
+            <p className="text-center text-sm text-muted-foreground py-12">No tools match "{search}".</p>
+          )}
         </div>
       </section>
     </div>

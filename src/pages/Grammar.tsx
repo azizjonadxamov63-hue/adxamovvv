@@ -5,6 +5,7 @@ import { grammarData, grammarCategories, GrammarQuestion } from "@/data/grammarD
 import { useUser } from "@/contexts/UserContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import SectionHeading from "@/components/SectionHeading";
+import { logActivity } from "@/lib/activityLog";
 import { useGrammarProgress, formatDuration } from "@/hooks/useGrammarProgress";
 
 
@@ -108,6 +109,7 @@ const Grammar = () => {
     savedRef.current = true;
     const timeSpent = Math.round((Date.now() - startedAtRef.current) / 1000);
     recordSession(topicKey(), { attempts: finalAnswered, correct: finalScore, timeSpent });
+    logActivity("grammar:session", `Grammar drill — ${topicKey()}`, finalScore, finalAnswered);
   };
 
   const reset = () => {

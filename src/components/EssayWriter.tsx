@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Clock, Play, Pause, RotateCcw, Sparkles, CheckCircle2, Loader2, AlertTriangle, BookOpen, PenTool, Lightbulb } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { logActivity } from "@/lib/activityLog";
 
 interface EssayWriterProps {
   open: boolean;
@@ -102,6 +103,7 @@ const EssayWriter = ({ open, onClose, title, topic, imageUrl, minWords, defaultM
       if ((data as any)?.error) throw new Error((data as any).error);
       if (!(data as any)?.evaluation) throw new Error("AI returned an invalid response.");
       setEvaluation((data as any).evaluation as Evaluation);
+      logActivity(hint === "task1" ? "writing:task1" : "writing:task2", topic || "Writing practice");
     } catch (e: any) {
       setError(e?.message || "AI evaluation failed. Please try again.");
     } finally {

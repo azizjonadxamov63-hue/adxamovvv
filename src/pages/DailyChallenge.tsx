@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { logActivity } from "@/lib/activityLog";
 import { motion } from "framer-motion";
 import { Zap, CheckCircle, Flame } from "lucide-react";
 import { getDailyChallenge } from "@/data/dailyChallenges";
@@ -22,6 +23,7 @@ const DailyChallenge = () => {
     if (isCorrect && user && !isCompleted) {
       addPoints(challenge.points);
       completeChallenge(challenge.id);
+      logActivity("daily:challenge", "Daily Challenge");
     }
   };
 

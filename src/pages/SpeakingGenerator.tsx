@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { logActivity } from "@/lib/activityLog";
 import { motion } from "framer-motion";
 import { MessageCircle, RefreshCw, Mic, Play, Clock } from "lucide-react";
 import { speakingQuestions, speakingTopics } from "@/data/speakingData";
@@ -23,6 +24,7 @@ const SpeakingGenerator = () => {
   const [randomSet, setRandomSet] = useState<typeof filtered>([]);
 
   const generateRandom = () => {
+    logActivity("speaking:generator", "Speaking question practice");
     const shuffled = [...filtered].sort(() => Math.random() - 0.5);
     setRandomSet(shuffled.slice(0, Math.min(5, shuffled.length)));
     setShowSample(null);

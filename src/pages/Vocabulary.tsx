@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import { logActivity } from "@/lib/activityLog";
 import { motion, AnimatePresence } from "framer-motion";
 import { Heart, Search, Star, Volume2, ChevronRight, RotateCcw, Shuffle, Sparkles, CheckCircle2, XCircle, Brain, Layers, ListChecks, BookOpen } from "lucide-react";
 import { vocabularyData, vocabCategories, VocabWord } from "@/data/vocabularyData";
@@ -233,6 +234,13 @@ const Flashcards = ({ words, usingFavourites }: { words: VocabWord[]; usingFavou
   const current = deck[idx];
   const done = idx >= deck.length;
 
+  useEffect(() => {
+    if (done && deck.length > 0) {
+      logActivity("vocabulary:flashcards", `Flashcards — ${deck.length} words`, known.length, deck.length);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [done]);
+
   const next = (mark: "known" | "review") => {
     if (!current) return;
     if (mark === "known") setKnown(k => [...k, current.word]);
@@ -368,6 +376,13 @@ const Quiz = ({ words, usingFavourites }: { words: VocabWord[]; usingFavourites:
 
   const current = round[idx];
   const done = idx >= round.length;
+
+  useEffect(() => {
+    if (done && round.length > 0) {
+      logActivity("vocabulary:quiz", `Vocabulary quiz — ${round.length} questions`, score, round.length);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [done]);
 
   const options = useMemo(() => {
     if (!current) return [] as string[];
