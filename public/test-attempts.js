@@ -3,6 +3,18 @@
 (function () {
   var KEY = "ielts-attempts-v1";
   var PROGRESS_KEY = "ielts-test-progress-v1";
+  var ACTIVITY_KEY = "ielts-activity-v1";
+
+  /* Append an immutable activity event so the Study Planner can auto-complete
+     the matching mission (only ever after the user really finished the test). */
+  function logActivity(key, label, score, total) {
+    try {
+      var list = JSON.parse(localStorage.getItem(ACTIVITY_KEY) || "[]");
+      if (!Array.isArray(list)) list = [];
+      list.push({ key: key, label: label, at: Date.now(), score: score, total: total });
+      localStorage.setItem(ACTIVITY_KEY, JSON.stringify(list.slice(-400)));
+    } catch (e) {}
+  }
 
   var MAP = {
     "reading-test.html": { id: "r1", name: "Real Exam Reading 1", type: "reading" },
@@ -41,6 +53,8 @@
       p[attempt.testId] = "completed";
       localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
     } catch (e) {}
+    logActivity("test:" + attempt.testId, attempt.testName, attempt.correct, attempt.total);
+    logActivity(attempt.type, attempt.testName, attempt.correct, attempt.total);
   }
 
   function normalise(r) {

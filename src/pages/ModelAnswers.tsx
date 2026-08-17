@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { logActivity } from "@/lib/activityLog";
 import { motion } from "framer-motion";
 import { Search, BookOpen, MessageCircle, Headphones, Pen } from "lucide-react";
 import { modelAnswers, modelCategories } from "@/data/modelAnswers";
@@ -52,7 +53,7 @@ const ModelAnswers = () => {
                 <motion.div key={item.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
                   className="rounded-2xl border border-border bg-card overflow-hidden"
                 >
-                  <button onClick={() => setExpanded(expanded === item.id ? null : item.id)}
+                  <button onClick={() => { setExpanded(expanded === item.id ? null : item.id); if (expanded !== item.id) logActivity("models:review", item.title); }}
                     className="w-full p-5 text-left flex items-start gap-3 hover:bg-muted/50 transition-colors"
                   >
                     <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">

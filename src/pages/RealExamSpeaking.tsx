@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, Mic, MicOff, Play, Pause, Loader2, CheckCircle, AlertCircle, RotateCcw, ChevronRight, Clock } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 import { supabase } from "@/integrations/supabase/client";
+import { logActivity } from "@/lib/activityLog";
 import { toast } from "sonner";
 
 // ---------- Question banks ----------
@@ -657,6 +658,7 @@ const RealExamSpeaking = () => {
       if (!ev) throw new Error("AI returned an invalid response.");
       setEvaluation(ev);
       setPhase("results");
+      logActivity("speaking:mock", "Full Speaking Mock", ev?.overall?.band);
     } catch (e: any) {
       setErrorMsg(e?.message || "Something went wrong. Please try again.");
       setPhase("error");

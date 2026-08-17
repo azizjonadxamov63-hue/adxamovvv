@@ -8,6 +8,7 @@ import {
 import { useUser } from "@/contexts/UserContext";
 import { catalog, skillMeta, type CatalogSkill } from "@/data/plannerCatalog";
 import StudyCoach from "@/components/StudyCoach";
+import { useActivityLog, hasActivitySince } from "@/lib/activityLog";
 
 /* ───────── Types & storage ───────── */
 type Status = "todo" | "in_progress" | "done";
@@ -19,6 +20,10 @@ interface PlannedTask {
   status: Status;
   createdAt: number;
   completedAt?: number;
+  /** Set when the user opens/starts the mission — the auto-completion window. */
+  startedAt?: number;
+  /** True when the mission was closed by a real, detected activity. */
+  autoCompleted?: boolean;
 }
 
 const STORAGE_KEY = "ielts-planner-tasks-v1";
@@ -61,6 +66,7 @@ const StudyPlanner = () => {
   const [showAdd, setShowAdd] = useState(false);
   const [showArchive, setShowArchive] = useState(false);
   const [activeMissionId, setActiveMissionId] = useState<string | null>(loadActive);
+  const { events: activityEvents } = useActivityLog();
 
   useEffect(() => saveTasks(tasks), [tasks]);
   useEffect(() => saveActive(activeMissionId), [activeMissionId]);
@@ -143,17 +149,53 @@ const StudyPlanner = () => {
   // active until the user explicitly hits the "Completed" button.
   const openMission = (id: string) => {
     setActiveMissionId(id);
-    setTasks(prev => prev.map(t => t.id === id && t.status === "todo" ? { ...t, status: "in_progress" } : t));
+    setTasks(prev => prev.map(t => t.id === id
+      ? { ...t, status: t.status === "done" ? t.status : "in_progress", startedAt: t.startedAt ?? Date.now() }
+      : t));
   };
   const completeMission = (id: string) => {
-    setTasks(prev => prev.map(t => t.id === id ? { ...t, status: "done", completedAt: Date.now() } : t));
+    setTasks(prev => prev.map(t => t.id === id ? { ...t, status: "done", completedAt: Date.now(), autoCompleted: false } : t));
     setActiveMissionId(null);
   };
-  const undo = (id: string) => setTasks(prev => prev.map(t => t.id === id ? { ...t, status: "todo", completedAt: undefined } : t));
+  const undo = (id: string) => setTasks(prev => prev.map(t => t.id === id
+    ? { ...t, status: "todo", completedAt: undefined, autoCompleted: undefined, startedAt: Date.now() }
+    : t));
   const remove = (id: string) => {
     setTasks(prev => prev.filter(t => t.id !== id));
     if (activeMissionId === id) setActiveMissionId(null);
   };
+
+  /* ── AUTO-COMPLETION ──────────────────────────────────────────────
+     A started mission is closed automatically as soon as the matching real
+     activity is detected (test finished, essay evaluated, grammar drill
+     saved, …). Simply pressing "Start" never completes a mission, and the
+     completed state is persisted to localStorage so it survives refreshes
+     and navigation. */
+  useEffect(() => {
+    if (!activityEvents.length) return;
+    setTasks(prev => {
+      let changed = false;
+      const next = prev.map(t => {
+        if (t.status === "done" || !t.startedAt) return t;
+        const key = itemById[t.itemId]?.activityKey;
+        if (!key) return t;
+        if (!hasActivitySince(activityEvents, key, t.startedAt)) return t;
+        changed = true;
+        return { ...t, status: "done" as Status, completedAt: Date.now(), autoCompleted: true };
+      });
+      if (!changed) return prev;
+      saveTasks(next);
+      return next;
+    });
+    setActiveMissionId(prevId => {
+      if (!prevId) return prevId;
+      const t = tasks.find(x => x.id === prevId);
+      const key = t && itemById[t.itemId]?.activityKey;
+      if (t && t.startedAt && key && hasActivitySince(activityEvents, key, t.startedAt)) return null;
+      return prevId;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activityEvents, itemById]);
 
   /* Recommendations */
   const recommendations = useMemo(() => {
@@ -246,7 +288,7 @@ const StudyPlanner = () => {
                     <h2 className="font-heading font-bold text-xl md:text-2xl leading-tight">{item.title}</h2>
                     <p className="text-sm text-muted-foreground mt-1">{item.description}</p>
                     <p className="text-[11px] text-primary/80 mt-2 font-medium">
-                      This mission stays locked until you press <strong>Completed</strong>.
+                      Finish the activity and this mission completes itself automatically — or press <strong>Completed</strong> manually.
                     </p>
                   </div>
                   <div className="flex flex-col gap-2 w-full md:w-auto md:min-w-[180px]">
@@ -371,6 +413,7 @@ const StudyPlanner = () => {
                               <div className="text-sm font-medium line-through text-muted-foreground truncate">{item.title}</div>
                               <div className="text-[10px] text-muted-foreground">
                                 {meta.label} · Completed {t.completedAt ? new Date(t.completedAt).toLocaleDateString() : ""}
+                                {t.autoCompleted ? " · auto-detected" : ""}
                               </div>
                             </div>
                             <button onClick={() => undo(t.id)} title="Undo"
