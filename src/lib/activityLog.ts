@@ -42,11 +42,13 @@ export const readActivity = (): ActivityEvent[] => {
 
 export const logActivity = (
   key: string,
-  extra?: { label?: string; score?: number; total?: number }
+  label?: string,
+  score?: number,
+  total?: number
 ) => {
   try {
     const list = readActivity();
-    list.push({ key, at: Date.now(), ...extra });
+    list.push({ key, at: Date.now(), label, score, total });
     const trimmed = list.slice(-MAX_EVENTS);
     localStorage.setItem(ACTIVITY_STORAGE_KEY, JSON.stringify(trimmed));
     window.dispatchEvent(new Event(ACTIVITY_EVENT));
