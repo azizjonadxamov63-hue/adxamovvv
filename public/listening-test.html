@@ -3608,7 +3608,12 @@
         document.addEventListener('DOMContentLoaded', function() {
             // Clear any previous saved progress (but keep welcome message flag)
             const welcomeShown = localStorage.getItem('ielts_welcome_shown');
-            localStorage.clear();
+            // Only clear this test's own saved progress — never wipe app data
+            // (Study Planner missions, attempt history, favourites, settings).
+            try {
+              var keep = /^(ielts-attempts-v1|ielts-test-progress-v1|ielts-activity-v1|ielts-planner-|ielts-coach|ielts-users|ielts-current-user|grammar-progress-v1|vocab-|theme|lang|ielts_welcome_shown)/;
+              Object.keys(localStorage).forEach(function (k) { if (!keep.test(k)) localStorage.removeItem(k); });
+            } catch (e) {}
             if (welcomeShown) {
                 localStorage.setItem('ielts_welcome_shown', welcomeShown);
             }
