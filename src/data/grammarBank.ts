@@ -126,3 +126,59 @@ export const pastPerfectContinuous: GrammarQuestion[] = [
   q("ppcc10", "Past Perfect Continuous", "His voice was hoarse; he ___ all afternoon.", ["had been presenting", "presented once", "has presented", "presents"], "had been presenting", "The extended earlier activity explains the past physical result."),
   q("ppcc11", "Past Perfect Continuous", "I ___ hoping for better marks, so the results disappointed me.", ["had been", "have been", "am", "did"], "had been", "The hope existed continuously before the past disappointment."),
 ];
+
+export const futureSimple: GrammarQuestion[] = [
+  q("fs1", "Future Simple", "I think technology ___ solve many of these problems.", ["will", "is", "does", "has"], "will", "'Will' expresses a prediction or opinion about the future."),
+  q("fs2", "Future Simple", "Don't worry — I ___ help you with your writing task.", ["am helping", "will help", "help", "helped"], "will help", "'Will' is used for spontaneous offers and decisions."),
+  q("fs3", "Future Simple", "The results ___ be published next month.", ["will", "are going", "have", "would"], "will", "'Will + base verb' states a future fact."),
+  q("fs4", "Future Simple", "If it rains tomorrow, we ___ the trip.", ["cancel", "will cancel", "cancelled", "are cancel"], "will cancel", "First conditional: present simple in the 'if' clause, 'will' in the main clause."),
+  q("fs5", "Future Simple", "Error correction: 'I think it will to improve soon.'", ["I think it will improve soon.", "I think it will improving soon.", "I think it will improved soon.", "I think it wills improve soon."], "I think it will improve soon.", "'Will' is followed by the bare infinitive, without 'to'."),
+  q("fs6", "Future Simple", "Look at those clouds — it ___ rain.", ["will", "is going to", "shall", "would"], "is going to", "'Be going to' is used for predictions based on present evidence."),
+  q("fs7", "Future Simple", "___ I open the window for you?", ["Shall", "Will", "Do", "Am"], "Shall", "'Shall I' is the standard form for offers and suggestions."),
+  q("fs8", "Future Simple", "Experts predict that sea levels ___ continue to rise.", ["will", "are", "have", "were"], "will", "Predictions in academic writing typically use 'will'."),
+  q("fs9", "Future Simple", "I promise I ___ tell anyone about the results.", ["won't", "don't", "am not", "haven't"], "won't", "'Won't' is the negative of 'will', used here for a promise."),
+  q("fs10", "Future Simple", "Choose the correct sentence.", ["She will probably apply for a scholarship.", "She probably will to apply for a scholarship.", "She will probably applies for a scholarship.", "She probably applying for a scholarship."], "She will probably apply for a scholarship.", "'Probably' comes after 'will', which is followed by the base verb."),
+  q("fs11", "Future Simple", "When you arrive, I ___ waiting for you at the entrance — but the plan may change.", ["will", "will be", "am", "have"], "will be", "'Will be + -ing' is needed because the action is in progress at that future moment."),
+];
+
+export const futureContinuous: GrammarQuestion[] = [
+  q("fc1", "Future Continuous", "This time tomorrow I ___ my speaking test.", ["will take", "will be taking", "take", "have taken"], "will be taking", "Future continuous describes an action in progress at a future moment."),
+  q("fc2", "Future Continuous", "Don't call at eight — we ___ dinner then.", ["will have", "will be having", "have", "had"], "will be having", "The action will be in progress at that specific future time."),
+  q("fc3", "Future Continuous", "What ___ you be doing at this time next week?", ["will", "do", "are", "have"], "will", "The structure is 'will + be + -ing' in questions too."),
+  q("fc4", "Future Continuous", "Error correction: 'I will be finish the essay at 9 p.m.'", ["I will be finishing the essay at 9 p.m.", "I will be finished the essay at 9 p.m.", "I will being finish the essay at 9 p.m.", "I am will finishing the essay at 9 p.m."], "I will be finishing the essay at 9 p.m.", "Future continuous requires 'be' + the -ing form."),
+  q("fc5", "Future Continuous", "By the summer, more students ___ using online resources than textbooks.", ["will be", "will have", "are", "were"], "will be", "An ongoing future trend is expressed with the future continuous."),
+  q("fc6", "Future Continuous", "I ___ passing your office later, so I can drop the papers off.", ["will be", "will have", "am", "was"], "will be", "Future continuous can describe an expected future arrangement."),
+  q("fc7", "Future Continuous", "Choose the correct sentence.", ["The committee will be meeting all morning.", "The committee will meeting all morning.", "The committee will be meet all morning.", "The committee will been meeting all morning."], "The committee will be meeting all morning.", "'Will be + -ing' is the only correct future continuous form."),
+  q("fc8", "Future Continuous", "She ___ working here next year; she has accepted another post.", ["won't be", "won't have", "isn't", "hasn't"], "won't be", "The negative future continuous is 'will not be + -ing'."),
+  q("fc9", "Future Continuous", "While you ___ revising, I'll prepare the listening materials.", ["will be", "will have", "are being", "have been"], "will be", "Two simultaneous future actions: the longer one takes the future continuous."),
+  q("fc10", "Future Continuous", "In ten years, people ___ commuting far less than today.", ["will be", "will been", "are", "have been"], "will be", "A predicted future situation in progress uses the future continuous."),
+  q("fc11", "Future Continuous", "Fill in the blank: 'At midnight the candidates ___ still ___.'", ["will / write", "will be / writing", "are / writing", "will have / written"], "will be / writing", "Future continuous = will be + -ing, with 'still' between 'be' and the verb."),
+];
+
+export const futurePerfect: GrammarQuestion[] = [
+  q("fp1", "Future Perfect", "By 2030, the city ___ its emissions by half.", ["will reduce", "will have reduced", "reduces", "had reduced"], "will have reduced", "Future perfect describes something completed before a future point."),
+  q("fp2", "Future Perfect", "By the time you return, I ___ the report.", ["will finish", "will have finished", "finish", "have finished"], "will have finished", "'By the time' + future reference requires 'will have + past participle'."),
+  q("fp3", "Future Perfect", "___ they have completed the building by December?", ["Will", "Do", "Are", "Have"], "Will", "Future perfect questions begin with 'will + subject + have + participle'."),
+  q("fp4", "Future Perfect", "Error correction: 'By Friday I will have wrote four essays.'", ["By Friday I will have written four essays.", "By Friday I will have write four essays.", "By Friday I will wrote four essays.", "By Friday I will having written four essays."], "By Friday I will have written four essays.", "The future perfect uses the past participle 'written', not 'wrote'."),
+  q("fp5", "Future Perfect", "In two months she ___ enough money for the course fees.", ["will have saved", "will save up until", "saves", "had saved"], "will have saved", "The action will be complete before that future moment."),
+  q("fp6", "Future Perfect", "By next term, the university ___ its new syllabus.", ["will have introduced", "will introducing", "introduces", "has introduce"], "will have introduced", "Completion before a stated future time takes the future perfect."),
+  q("fp7", "Future Perfect", "Choose the correct sentence.", ["They will have left before the storm arrives.", "They will leave before the storm will arrive.", "They will have leave before the storm arrives.", "They have left before the storm arrives."], "They will have left before the storm arrives.", "Future perfect + present simple in the time clause is the correct pattern."),
+  q("fp8", "Future Perfect", "I ___ finished by then, so please don't wait.", ["won't have", "won't", "haven't", "didn't have"], "won't have", "The negative future perfect is 'will not have + past participle'."),
+  q("fp9", "Future Perfect", "By the end of the decade, most cars ___ electric.", ["will have become", "will became", "become", "have become"], "will have become", "Completion by a future deadline requires the future perfect."),
+  q("fp10", "Future Perfect", "Fill in the blank: 'By June, we ___ all four IELTS modules at least once.'", ["will have practised", "will practise", "practise", "had practised"], "will have practised", "'By June' signals completion before a future point."),
+  q("fp11", "Future Perfect", "The delegates ___ voted by the time the session closes.", ["will have", "will", "are", "had"], "will have", "'By the time' clause requires the future perfect in the main clause."),
+];
+
+export const futurePerfectContinuous: GrammarQuestion[] = [
+  q("fpc1", "Future Perfect Continuous", "By July I ___ studying here for two years.", ["will be", "will have been", "have been", "am"], "will have been", "Future perfect continuous shows duration up to a future point."),
+  q("fpc2", "Future Perfect Continuous", "Next month she ___ working on the project for a year.", ["will have been", "will be", "has been", "was"], "will have been", "The structure is 'will have been + -ing' with a duration."),
+  q("fpc3", "Future Perfect Continuous", "How long ___ you have been teaching by the end of 2030?", ["will", "do", "have", "are"], "will", "The full form is 'will you have been + -ing'."),
+  q("fpc4", "Future Perfect Continuous", "Error correction: 'By then I will have been work here for a decade.'", ["By then I will have been working here for a decade.", "By then I will have been worked here for a decade.", "By then I will been working here for a decade.", "By then I have been working here for a decade."], "By then I will have been working here for a decade.", "The tense requires 'will have been' + the -ing form."),
+  q("fpc5", "Future Perfect Continuous", "By the time the results arrive, we ___ waiting for six weeks.", ["will have been", "will be", "have been", "had been"], "will have been", "Duration continuing up to a future event takes this tense."),
+  q("fpc6", "Future Perfect Continuous", "In 2035 the observatory ___ collecting data for fifty years.", ["will have been", "will be", "has been", "was"], "will have been", "A long ongoing activity measured to a future date uses the future perfect continuous."),
+  q("fpc7", "Future Perfect Continuous", "Choose the correct sentence.", ["By 6 p.m. they will have been negotiating for eight hours.", "By 6 p.m. they will been negotiating for eight hours.", "By 6 p.m. they will have negotiating for eight hours.", "By 6 p.m. they have been negotiating for eight hours."], "By 6 p.m. they will have been negotiating for eight hours.", "'Will have been + -ing' expresses duration up to a future deadline."),
+  q("fpc8", "Future Perfect Continuous", "She ___ commuting for three hours a day by the end of the term, unless she moves.", ["will have been", "will have", "is", "had been"], "will have been", "The activity continues repeatedly up to a future point."),
+  q("fpc9", "Future Perfect Continuous", "Which tense emphasises duration up to a future moment?", ["will have been living", "will have lived", "will live", "will be living"], "will have been living", "Only the future perfect continuous stresses the length of the activity."),
+  q("fpc10", "Future Perfect Continuous", "By December, the volunteers ___ the programme for a full year.", ["will have been running", "will have run out", "run", "were running"], "will have been running", "Continuous duration up to a future date is expressed with 'will have been + -ing'."),
+  q("fpc11", "Future Perfect Continuous", "They ___ been travelling for 20 hours by the time they land.", ["will have", "will", "have", "had"], "will have", "The complete form is 'will have been travelling'."),
+];
