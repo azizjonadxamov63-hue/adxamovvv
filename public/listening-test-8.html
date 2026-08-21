@@ -3695,11 +3695,7 @@
         // Clear localStorage on page load to ensure fresh start for students
         document.addEventListener('DOMContentLoaded', function() {
             // Clear any previous saved progress (but keep welcome message flag)
-            const welcomeShown = localStorage.getItem('ielts_welcome_shown');
-            localStorage.clear();
-            if (welcomeShown) {
-                localStorage.setItem('ielts_welcome_shown', welcomeShown);
-            }
+            try { localStorage.removeItem('ielts_test_progress'); } catch (e) {}
             
             // Show welcome popup on first visit
             showWelcomePopup();
