@@ -38,9 +38,11 @@ import ReadingTest4 from "./pages/ReadingTest4";
 import ListeningTest5 from "./pages/ListeningTest5";
 import ListeningTest6 from "./pages/ListeningTest6";
 import ListeningTest7 from "./pages/ListeningTest7";
+import ListeningTest8 from "./pages/ListeningTest8";
 import ReadingTest5 from "./pages/ReadingTest5";
 import ReadingTest6 from "./pages/ReadingTest6";
 import ReadingTest7 from "./pages/ReadingTest7";
+import ReadingTest8 from "./pages/ReadingTest8";
 import RealExamSpeaking from "./pages/RealExamSpeaking";
 
 const queryClient = new QueryClient();
