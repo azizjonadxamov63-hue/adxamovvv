@@ -73,6 +73,7 @@ const ListeningTab = () => {
     { id: "l4", name: "Real Exam Listening 4", route: "/listening-test-5", desc: "Academic · Section 1–4", difficulty: "Medium", duration: "30 min", sections: 4, type: "Academic", questions: 40, band: "6.5–8.0" },
     { id: "l5", name: "Real Exam Listening 5", route: "/listening-test-6", desc: "Academic · Section 1–4", difficulty: "Hard", duration: "30 min", sections: 4, type: "Academic", questions: 40, band: "7.0–8.5" },
     { id: "l7", name: "Real Exam Listening 6", route: "/listening-test-7", desc: "Academic · Section 1–4", difficulty: "Hard", duration: "30 min", sections: 4, type: "Academic", questions: 40, band: "7.0–8.5" },
+    { id: "l8", name: "Real Exam Listening 7", route: "/listening-test-8", desc: "Academic · Section 1–4", difficulty: "Hard", duration: "30 min", sections: 4, type: "Academic", questions: 40, band: "7.0–8.5" },
     { id: "l6", name: "Pre-Test Listening 1", route: "/listening-test-3", desc: "Academic · Section 1–4", difficulty: "Easy", duration: "30 min", sections: 4, type: "Academic", questions: 40, band: "5.0–6.5" },
   ];
 
@@ -205,6 +206,7 @@ const ReadingTab = () => {
     { id: "r5", name: "Real Exam Reading 5", route: "/reading-test-5", desc: "Academic · 3 Passages", difficulty: "Hard", duration: "60 min", passages: 3, type: "Academic", questions: 40, band: "7.0–8.5" },
     { id: "r6", name: "Real Exam Reading 6", route: "/reading-test-6", desc: "Academic · 3 Passages", difficulty: "Hard", duration: "60 min", passages: 3, type: "Academic", questions: 40, band: "7.0–8.5" },
     { id: "r7", name: "Real Exam Reading 7", route: "/reading-test-7", desc: "Academic · 3 Passages", difficulty: "Hard", duration: "60 min", passages: 3, type: "Academic", questions: 40, band: "7.0–8.5" },
+    { id: "r8", name: "Real Exam Reading 8", route: "/reading-test-8", desc: "Academic · 3 Passages", difficulty: "Hard", duration: "60 min", passages: 3, type: "Academic", questions: 40, band: "7.0–8.5" },
   ];
 
   return (
