@@ -48,11 +48,11 @@ const tabs = [
 
 /* ═══════════════════ ARTICLES TAB ═══════════════════ */
 const articles = [
-  { title: "Modern_Meditation", file: "/articles/Modern_Meditation.pdf" },
-  { title: "Free_from_your_phone", file: "/articles/Free_from_your_phone.pdf" },
-  { title: "Living_online_life", file: "/articles/Living_online_life.pdf" },
-  { title: "Why_do_we_sleep", file: "/articles/Why_do_we_sleep.pdf" },
-  { title: "Gone_Without_a_Trace", file: "/articles/Gone_Without_a_Trace.pdf" },
+  { title: "Modern Meditation", file: "/articles/Modern_Meditation.pdf" },
+  { title: "Free from your phone", file: "/articles/Free_from_your_phone.pdf" },
+  { title: "Living online life", file: "/articles/Living_online_life.pdf" },
+  { title: "Why do we sleep", file: "/articles/Why_do_we_sleep.pdf" },
+  { title: "Gone Without a Trace", file: "/articles/Gone_Without_a_Trace.pdf" },
 ];
 
 const ArticlesTab = () => {
