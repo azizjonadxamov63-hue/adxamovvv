@@ -104,7 +104,7 @@ const About = () => {
           <motion.div {...stagger} className="p-8 rounded-2xl bg-muted border border-border">
             <Quote className="w-8 h-8 text-primary mx-auto mb-4" />
             <p className="text-lg italic text-muted-foreground mb-4">
-              "Adxamov is not just a teacher — he's a mentor who genuinely cares about every student's success. His methods are practical, his strategies are proven, and his dedication is unmatched."
+              “Dream it. Believe it. Start it. Practice it. Build it.”
             </p>
             <div className="flex items-center justify-center gap-2">
               {[1,2,3,4,5].map(i => <Star key={i} className="w-4 h-4 fill-primary text-primary" />)}
