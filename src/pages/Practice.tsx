@@ -42,8 +42,81 @@ const tabs = [
   { id: "listening", label: "Listening", icon: Headphones },
   { id: "reading", label: "Reading", icon: BookOpen },
   { id: "writing", label: "Writing", icon: Pen },
+  { id: "articles", label: "Articles", icon: FileText },
   { id: "speaking", label: "Speaking", icon: MessageCircle },
 ];
+
+/* ═══════════════════ ARTICLES TAB ═══════════════════ */
+const articles = [
+  { title: "Modern_Meditation", file: "/articles/Modern_Meditation.pdf" },
+  { title: "Free_from_your_phone", file: "/articles/Free_from_your_phone.pdf" },
+  { title: "Living_online_life", file: "/articles/Living_online_life.pdf" },
+  { title: "Why_do_we_sleep", file: "/articles/Why_do_we_sleep.pdf" },
+  { title: "Gone_Without_a_Trace", file: "/articles/Gone_Without_a_Trace.pdf" },
+];
+
+const ArticlesTab = () => {
+  const [open, setOpen] = useState<{ title: string; file: string } | null>(null);
+
+  if (open) {
+    return (
+      <div>
+        <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
+          <button
+            onClick={() => setOpen(null)}
+            className="text-sm text-primary font-medium hover:underline inline-flex items-center gap-1"
+          >
+            <ArrowLeft className="w-4 h-4" /> Back to Articles
+          </button>
+          <div className="flex items-center gap-3">
+            <h3 className="font-heading font-semibold text-sm md:text-base truncate">{open.title}</h3>
+            <a
+              href={open.file}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-muted text-muted-foreground hover:bg-muted/80"
+            >
+              Open in new tab
+            </a>
+          </div>
+        </div>
+        <div className="rounded-2xl border border-border overflow-hidden bg-card">
+          <iframe
+            src={open.file}
+            title={open.title}
+            className="w-full border-0"
+            style={{ height: "80vh" }}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-3">
+      {articles.map((a) => (
+        <div
+          key={a.file}
+          className="flex items-center justify-between gap-4 p-4 rounded-2xl border border-border bg-card hover:border-primary/40 transition-colors"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <FileText className="w-4 h-4" />
+            </span>
+            <span className="font-heading font-semibold text-sm truncate">{a.title}</span>
+          </div>
+          <button
+            onClick={() => setOpen(a)}
+            className="shrink-0 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity"
+          >
+            Read
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+};
+
 
 /* ═══════════════════ LISTENING TAB ═══════════════════ */
 const ListeningTab = () => {
