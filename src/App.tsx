@@ -39,6 +39,7 @@ import ListeningTest5 from "./pages/ListeningTest5";
 import ListeningTest6 from "./pages/ListeningTest6";
 import ListeningTest7 from "./pages/ListeningTest7";
 import ListeningTest8 from "./pages/ListeningTest8";
+import ListeningTest9 from "./pages/ListeningTest9";
 import ReadingTest5 from "./pages/ReadingTest5";
 import ReadingTest6 from "./pages/ReadingTest6";
 import ReadingTest7 from "./pages/ReadingTest7";
@@ -47,7 +48,7 @@ import RealExamSpeaking from "./pages/RealExamSpeaking";
 
 const queryClient = new QueryClient();
 
-const HIDE_CHROME_ROUTES = ["/listening-test", "/listening-test-2", "/listening-test-3", "/listening-test-4", "/listening-test-5", "/listening-test-6", "/listening-test-7", "/listening-test-8", "/reading-test", "/reading-test-2", "/reading-test-3", "/reading-test-4", "/reading-test-5", "/reading-test-6", "/reading-test-7", "/reading-test-8"];
+const HIDE_CHROME_ROUTES = ["/listening-test", "/listening-test-2", "/listening-test-3", "/listening-test-4", "/listening-test-5", "/listening-test-6", "/listening-test-7", "/listening-test-8", "/listening-test-9", "/reading-test", "/reading-test-2", "/reading-test-3", "/reading-test-4", "/reading-test-5", "/reading-test-6", "/reading-test-7", "/reading-test-8"];
 
 const AppLayout = () => {
   const location = useLocation();
@@ -84,6 +85,7 @@ const AppLayout = () => {
         <Route path="/listening-test-6" element={<ListeningTest6 />} />
         <Route path="/listening-test-7" element={<ListeningTest7 />} />
         <Route path="/listening-test-8" element={<ListeningTest8 />} />
+        <Route path="/listening-test-9" element={<ListeningTest9 />} />
         <Route path="/reading-test-4" element={<ReadingTest4 />} />
         <Route path="/reading-test-5" element={<ReadingTest5 />} />
         <Route path="/reading-test-6" element={<ReadingTest6 />} />
