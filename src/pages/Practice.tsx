@@ -1428,7 +1428,9 @@ const Practice = () => {
             {activeTab === "listening" && <ListeningTab />}
             {activeTab === "reading" && <ReadingTab />}
             {activeTab === "writing" && <WritingTab />}
+            {activeTab === "articles" && <ArticlesTab />}
             {activeTab === "speaking" && <SpeakingTab />}
+
           </motion.div>
         </div>
       </section>
