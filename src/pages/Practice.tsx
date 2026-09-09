@@ -147,6 +147,7 @@ const ListeningTab = () => {
     { id: "l5", name: "Real Exam Listening 5", route: "/listening-test-6", desc: "Academic · Section 1–4", difficulty: "Hard", duration: "30 min", sections: 4, type: "Academic", questions: 40, band: "7.0–8.5" },
     { id: "l7", name: "Real Exam Listening 6", route: "/listening-test-7", desc: "Academic · Section 1–4", difficulty: "Hard", duration: "30 min", sections: 4, type: "Academic", questions: 40, band: "7.0–8.5" },
     { id: "l8", name: "Real Exam Listening 7", route: "/listening-test-8", desc: "Academic · Section 1–4", difficulty: "Hard", duration: "30 min", sections: 4, type: "Academic", questions: 40, band: "7.0–8.5" },
+    { id: "l9", name: "Real Exam Listening 8", route: "/listening-test-9", desc: "Academic · Section 1–4", difficulty: "Hard", duration: "30 min", sections: 4, type: "Academic", questions: 40, band: "7.0–8.5" },
     { id: "l6", name: "Pre-Test Listening 1", route: "/listening-test-3", desc: "Academic · Section 1–4", difficulty: "Easy", duration: "30 min", sections: 4, type: "Academic", questions: 40, band: "5.0–6.5" },
   ];
 
