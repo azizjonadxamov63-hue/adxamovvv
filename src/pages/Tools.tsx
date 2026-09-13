@@ -773,120 +773,233 @@ const QuickPractice = () => {
   );
 };
 
-/* ═════════════ Task 2 Idea Generator ═════════════ */
-const IdeaGenerator = () => {
-  const [idx, setIdx] = useState(0);
-  const [revealed, setRevealed] = useState(false);
+/* ═════════════ Task 2 Idea Generator (AI, any topic) ═════════════ */
+type OwnIdeasResult = {
+  questionType: string;
+  summary: string;
+  ideas: { idea: string; rating: "good" | "weak" | "not_relevant"; why: string; improved: string }[];
+  organisation: { step: string; content: string }[];
+  advice: string[];
+};
+
+type GeneratedIdeasResult = {
+  questionType: string;
+  structureNote: string;
+  ideas: { label: string; mainIdea: string; explanation: string; example: string; result: string }[];
+  vocabulary: string[];
+  outline: string[];
+};
+
+const TopicField = ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
+  <div className="space-y-2">
+    <label className="text-sm font-bold">Enter your Task 2 topic</label>
+    <textarea
+      rows={3}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder="Paste the exact IELTS Writing Task 2 question here..."
+      className="w-full px-4 py-3 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
+    />
+  </div>
+);
+
+const OwnIdeasTab = () => {
+  const [topic, setTopic] = useState("");
   const [notes, setNotes] = useState("");
-  const [seconds, setSeconds] = useState(0);
-  const [running, setRunning] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<OwnIdeasResult | null>(null);
 
-  useEffect(() => {
-    if (!running) return;
-    const t = window.setInterval(() => setSeconds(s => s + 1), 1000);
-    return () => window.clearInterval(t);
-  }, [running]);
-
-  const topic = ideaTopics[idx];
-  const mmss = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
-
-  const nextTopic = (step: number) => {
-    setIdx(i => (i + step + ideaTopics.length) % ideaTopics.length);
-    setRevealed(false); setNotes(""); setSeconds(0); setRunning(false);
+  const run = async () => {
+    setLoading(true); setError(null); setResult(null);
+    try {
+      const res = await callWritingTool({ action: "check-ideas", topic, text: notes });
+      setResult(res);
+      logActivity("writing:ideas", "Task 2 ideas checked by AI");
+    } catch (e: any) {
+      setError(e.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <StatChip icon={BookOpen} label="Topic" value={`${idx + 1}/${ideaTopics.length}`} tone="muted" />
-        <div className="flex gap-2">
-          <StatChip icon={Timer} label="Brainstorm" value={mmss} tone="primary" />
-          <button onClick={() => setRunning(r => !r)}
-            className="px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold hover:bg-muted transition-colors">
-            {running ? "Pause" : "Start timer"}
-          </button>
-          <button onClick={() => nextTopic(1)}
-            className="px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-muted transition-colors">
-            <Shuffle className="w-3.5 h-3.5" /> New topic
-          </button>
-        </div>
-      </div>
+    <div className="space-y-5">
+      <TopicField value={topic} onChange={setTopic} />
 
-      <div className="p-6 rounded-2xl border border-border bg-card shadow-sm">
-        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary">{topic.category}</span>
-        <h3 className="text-lg font-heading font-bold mt-3 leading-snug">{topic.question}</h3>
-      </div>
-
-      <div>
-        <label className="text-sm font-bold mb-2 block">Plan your own ideas first (2 minutes)</label>
+      <div className="space-y-2">
+        <label className="text-sm font-bold">Write your own ideas</label>
         <textarea
-          rows={4}
+          rows={5}
           value={notes}
-          onChange={e => setNotes(e.target.value)}
-          placeholder="Body 1 idea + example…&#10;Body 2 idea + example…"
+          onChange={(e) => setNotes(e.target.value)}
+          placeholder="Idea 1: …&#10;Idea 2: …&#10;Idea 3: …"
           className="w-full px-4 py-3 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
         />
       </div>
 
-      <button onClick={() => setRevealed(v => !v)}
-        className="w-full py-3 rounded-xl bg-primary text-primary-foreground text-sm font-bold inline-flex items-center justify-center gap-2">
-        <Sparkles className="w-4 h-4" /> {revealed ? "Hide ideas" : "Reveal ideas, vocabulary & examples"}
+      <button onClick={run} disabled={loading || !topic.trim() || !notes.trim()}
+        className="w-full py-3 rounded-xl bg-primary text-primary-foreground text-sm font-bold inline-flex items-center justify-center gap-2 disabled:opacity-40">
+        {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+        {loading ? "Checking…" : "Check My Ideas"}
       </button>
 
+      {error && (
+        <div className="p-4 rounded-xl border border-destructive/20 bg-destructive/5 text-sm flex items-start gap-2">
+          <X className="w-4 h-4 text-destructive mt-0.5 shrink-0" /> {error}
+        </div>
+      )}
+
       <AnimatePresence>
-        {revealed && (
+        {result && (
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-5 rounded-2xl border border-emerald-500/20 bg-emerald-500/5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-3">Supporting arguments</div>
-                <ul className="space-y-2">
-                  {topic.for.map((f, i) => (
-                    <li key={i} className="text-sm flex items-start gap-2"><Check className="w-3.5 h-3.5 mt-1 text-emerald-500 shrink-0" />{f}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="p-5 rounded-2xl border border-destructive/20 bg-destructive/5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-destructive mb-3">Counter-arguments / solutions</div>
-                <ul className="space-y-2">
-                  {topic.against.map((f, i) => (
-                    <li key={i} className="text-sm flex items-start gap-2"><ArrowRight className="w-3.5 h-3.5 mt-1 text-destructive shrink-0" />{f}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
             <div className="p-5 rounded-2xl border border-border bg-card">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-primary mb-3">Topic vocabulary</div>
-              <div className="flex flex-wrap gap-2">
-                {topic.vocabulary.map(v => (
-                  <span key={v} className="px-3 py-1.5 rounded-lg bg-muted text-xs font-semibold">{v}</span>
-                ))}
-              </div>
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary">{result.questionType}</span>
+              <p className="text-sm mt-3">{result.summary}</p>
             </div>
 
-            <div className="p-5 rounded-2xl border border-amber-500/20 bg-amber-500/5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-3">Real examples you can cite</div>
-              <ul className="space-y-2">
-                {topic.examples.map((e, i) => (
-                  <li key={i} className="text-sm flex items-start gap-2"><Lightbulb className="w-3.5 h-3.5 mt-1 text-amber-500 shrink-0" />{e}</li>
-                ))}
-              </ul>
+            <div className="space-y-3">
+              {result.ideas.map((it, i) => (
+                <div key={i} className={`p-4 rounded-xl border ${verdictTone[it.rating] || verdictTone.weak}`}>
+                  <div className="text-[11px] font-bold uppercase tracking-wider mb-1">{it.rating.replace("_", " ")}</div>
+                  <p className="text-sm font-semibold text-foreground">{it.idea}</p>
+                  <p className="text-sm text-foreground/80 mt-1">{it.why}</p>
+                  <p className="text-[13px] mt-2 text-foreground"><span className="font-semibold">Improved: </span>{it.improved}</p>
+                </div>
+              ))}
             </div>
+
+            <div className="p-5 rounded-2xl border border-primary/20 bg-primary/5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-primary mb-3">How to organise your ideas</div>
+              <ol className="space-y-2">
+                {result.organisation.map((o, i) => (
+                  <li key={i} className="text-sm flex items-start gap-2">
+                    <ChevronRight className="w-3.5 h-3.5 mt-1 text-primary shrink-0" />
+                    <span><span className="font-semibold">{o.step}:</span> {o.content}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            {result.advice.length > 0 && (
+              <div className="p-5 rounded-2xl border border-amber-500/20 bg-amber-500/5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-3">Advice</div>
+                <ul className="space-y-2">
+                  {result.advice.map((a, i) => (
+                    <li key={i} className="text-sm flex items-start gap-2"><Lightbulb className="w-3.5 h-3.5 mt-1 text-amber-500 shrink-0" />{a}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
-
-      <div className="flex justify-between">
-        <button onClick={() => nextTopic(-1)} className="px-4 py-2.5 rounded-xl border border-border text-sm font-medium hover:bg-muted inline-flex items-center gap-1.5">
-          <ArrowLeft className="w-4 h-4" /> Previous
-        </button>
-        <button onClick={() => nextTopic(1)} className="px-4 py-2.5 rounded-xl border border-border text-sm font-medium hover:bg-muted inline-flex items-center gap-1.5">
-          Next <ArrowRight className="w-4 h-4" />
-        </button>
-      </div>
     </div>
   );
 };
+
+const AiIdeasTab = () => {
+  const [topic, setTopic] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<GeneratedIdeasResult | null>(null);
+
+  const run = async () => {
+    setLoading(true); setError(null); setResult(null);
+    try {
+      const res = await callWritingTool({ action: "generate-ideas", topic });
+      setResult(res);
+      logActivity("writing:ideas", "AI generated Task 2 ideas");
+    } catch (e: any) {
+      setError(e.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <TopicField value={topic} onChange={setTopic} />
+
+      <button onClick={run} disabled={loading || !topic.trim()}
+        className="w-full py-3 rounded-xl bg-primary text-primary-foreground text-sm font-bold inline-flex items-center justify-center gap-2 disabled:opacity-40">
+        {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+        {loading ? "Generating…" : "Generate Ideas"}
+      </button>
+
+      {error && (
+        <div className="p-4 rounded-xl border border-destructive/20 bg-destructive/5 text-sm flex items-start gap-2">
+          <X className="w-4 h-4 text-destructive mt-0.5 shrink-0" /> {error}
+        </div>
+      )}
+
+      <AnimatePresence>
+        {result && (
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-4">
+            <div className="p-5 rounded-2xl border border-border bg-card">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary">{result.questionType}</span>
+              <p className="text-sm mt-3">{result.structureNote}</p>
+            </div>
+
+            {result.ideas.map((it, i) => (
+              <div key={i} className="p-5 rounded-2xl border border-border bg-card space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-primary">{it.label}</div>
+                <p className="text-sm"><span className="font-semibold">Main idea → </span>{it.mainIdea}</p>
+                <p className="text-sm"><span className="font-semibold">Explanation → </span>{it.explanation}</p>
+                <p className="text-sm"><span className="font-semibold">Example → </span>{it.example}</p>
+                <p className="text-sm"><span className="font-semibold">Result → </span>{it.result}</p>
+              </div>
+            ))}
+
+            {result.vocabulary.length > 0 && (
+              <div className="p-5 rounded-2xl border border-border bg-card">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-primary mb-3">Topic vocabulary</div>
+                <div className="flex flex-wrap gap-2">
+                  {result.vocabulary.map((v, i) => (
+                    <span key={i} className="px-3 py-1.5 rounded-lg bg-muted text-xs font-semibold">{v}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {result.outline.length > 0 && (
+              <div className="p-5 rounded-2xl border border-emerald-500/20 bg-emerald-500/5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-3">Essay outline</div>
+                <ol className="space-y-2">
+                  {result.outline.map((o, i) => (
+                    <li key={i} className="text-sm flex items-start gap-2"><Check className="w-3.5 h-3.5 mt-1 text-emerald-500 shrink-0" />{o}</li>
+                  ))}
+                </ol>
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+const IdeaGenerator = () => {
+  const [tab, setTab] = useState<"own" | "ai">("own");
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-5">
+      <div className="flex flex-wrap gap-2">
+        {([["own", "Own Idea", Brain], ["ai", "AI Generated Ideas", Sparkles]] as const).map(([id, label, Icon]) => (
+          <button key={id} onClick={() => setTab(id)}
+            className={`px-4 py-2 rounded-xl text-sm font-semibold inline-flex items-center gap-2 border transition-colors ${
+              tab === id ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border hover:bg-muted"
+            }`}>
+            <Icon className="w-4 h-4" /> {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "own" ? <OwnIdeasTab /> : <AiIdeasTab />}
+    </div>
+  );
+};
+
 
 /* ───── Tool pages config ───── */
 const toolPages = [
