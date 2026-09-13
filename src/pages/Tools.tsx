@@ -9,9 +9,10 @@ import {
 import SectionHeading from "@/components/SectionHeading";
 import StudyPlanner from "@/pages/StudyPlanner";
 import { logActivity } from "@/lib/activityLog";
+import { supabase } from "@/integrations/supabase/client";
 import {
-  paraphraseTasks, vocabQuizData, bandData, quickQuizQuestions,
-  quickQuizCategories, ideaTopics, type QuickQuizQuestion,
+  vocabQuizData, bandData, quickQuizQuestions,
+  quickQuizCategories, type QuickQuizQuestion,
 } from "@/data/toolsData";
 
 const stagger = {
@@ -104,7 +105,7 @@ const ParaphrasingPractice = () => {
     try {
       const res = await callWritingTool({ action: "paraphrase", topic, text: answer });
       setResult(res);
-      logActivity({ type: "writing", detail: "paraphrase-check" } as any);
+      logActivity("writing:paraphrase", "Paraphrasing Practice checked by AI");
     } catch (e: any) {
       setError(e.message || "Something went wrong.");
     } finally {
