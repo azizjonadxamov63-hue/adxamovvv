@@ -55,176 +55,167 @@ const StatChip = ({ icon: Icon, label, value, tone = "primary" }: any) => {
   );
 };
 
-/* ═════════════ Paraphrasing Practice ═════════════ */
+/* ═════════════ Paraphrasing Practice (AI, any Task 2 topic) ═════════════ */
+type ParaphraseResult = {
+  overallVerdict: "excellent" | "good" | "needs_work";
+  summary: string;
+  scores: { meaning: number; grammar: number; vocabulary: number; structure: number };
+  criteria: { name: string; verdict: "good" | "weak" | "poor"; feedback: string }[];
+  corrections: { incorrect: string; corrected: string; explanation: string }[];
+  betterVocabulary: { instead_of: string; use: string }[];
+  modelParaphrase: string;
+};
+
+const verdictTone: Record<string, string> = {
+  good: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+  excellent: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+  weak: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+  needs_work: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+  poor: "bg-destructive/10 text-destructive border-destructive/20",
+  not_relevant: "bg-destructive/10 text-destructive border-destructive/20",
+};
+
+const callWritingTool = async (body: Record<string, string>) => {
+  const { data, error } = await supabase.functions.invoke("writing-tools", { body });
+  if (error) {
+    let msg = "AI request failed. Please try again.";
+    try {
+      const ctx: any = (error as any).context;
+      const parsed = ctx && typeof ctx.json === "function" ? await ctx.json() : null;
+      if (parsed?.error) msg = parsed.error;
+    } catch { /* keep default */ }
+    throw new Error(msg);
+  }
+  if ((data as any)?.error) throw new Error((data as any).error);
+  return (data as any)?.result;
+};
+
 const ParaphrasingPractice = () => {
-  const [order, setOrder] = useState<number[]>(() => paraphraseTasks.map((_, i) => i));
-  const [pos, setPos] = useState(0);
-  const [userInput, setUserInput] = useState("");
-  const [feedback, setFeedback] = useState<null | { good: boolean; message: string; overlap: number }>(null);
-  const [showSuggestion, setShowSuggestion] = useState(false);
-  const [attempts, setAttempts] = useState(0);
-  const [good, setGood] = useState(0);
-  const [copied, setCopied] = useState<number | null>(null);
+  const [topic, setTopic] = useState("");
+  const [answer, setAnswer] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<ParaphraseResult | null>(null);
 
-  const currentIdx = order[pos];
-  const task = paraphraseTasks[currentIdx];
-  const words = userInput.trim() ? userInput.trim().split(/\s+/).length : 0;
+  const words = answer.trim() ? answer.trim().split(/\s+/).length : 0;
 
-  const overlapRatio = useMemo(() => {
-    const original = task.original.toLowerCase().split(/\s+/).filter(w => w.length > 3);
-    const input = userInput.toLowerCase().split(/\s+/);
-    if (!original.length || !input.length) return 0;
-    const overlap = input.filter(w => original.includes(w.replace(/[^a-z]/g, ""))).length;
-    return Math.min(1, overlap / original.length);
-  }, [userInput, task]);
-
-  const check = () => {
-    const input = userInput.trim();
-    if (input.length < 10) {
-      setFeedback({ good: false, message: "Your paraphrase is too short. Write a complete sentence.", overlap: overlapRatio });
-      return;
-    }
-    setAttempts(a => a + 1);
-    if (overlapRatio > 0.6) {
-      setFeedback({ good: false, message: "Too similar to the original. Change more words and restructure the sentence.", overlap: overlapRatio });
-    } else if (words < 5) {
-      setFeedback({ good: false, message: "Your paraphrase seems incomplete — keep the full meaning of the original.", overlap: overlapRatio });
-    } else {
-      setGood(g => g + 1);
-      setFeedback({ good: true, message: "Strong paraphrase! Different wording, same meaning.", overlap: overlapRatio });
+  const check = async () => {
+    setLoading(true); setError(null); setResult(null);
+    try {
+      const res = await callWritingTool({ action: "paraphrase", topic, text: answer });
+      setResult(res);
+      logActivity({ type: "writing", detail: "paraphrase-check" } as any);
+    } catch (e: any) {
+      setError(e.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
     }
   };
-
-  const goTo = (nextPos: number) => {
-    setPos((nextPos + order.length) % order.length);
-    setUserInput("");
-    setFeedback(null);
-    setShowSuggestion(false);
-  };
-
-  const reshuffle = () => {
-    setOrder(shuffle(paraphraseTasks.map((_, i) => i)));
-    setPos(0);
-    setUserInput("");
-    setFeedback(null);
-    setShowSuggestion(false);
-  };
-
-  const copy = (text: string, i: number) => {
-    navigator.clipboard?.writeText(text);
-    setCopied(i);
-    window.setTimeout(() => setCopied(null), 1500);
-  };
-
-  const originalityPct = Math.round((1 - overlapRatio) * 100);
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2 justify-between">
-        <div className="flex flex-wrap gap-2">
-          <StatChip icon={ListChecks} label="Sentence" value={`${pos + 1}/${order.length}`} tone="muted" />
-          <StatChip icon={CheckCircle} label="Good" value={`${good}/${attempts}`} tone="emerald" />
-        </div>
-        <button onClick={reshuffle}
-          className="px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-muted transition-colors">
-          <Shuffle className="w-3.5 h-3.5" /> Shuffle
-        </button>
-      </div>
-
-      <ProgressBar value={((pos + 1) / order.length) * 100} />
-
-      {/* Original */}
-      <div className="p-5 rounded-2xl bg-card border border-border shadow-sm">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Original sentence</div>
-        <p className="text-base font-medium leading-relaxed">{task.original}</p>
-      </div>
-
-      {/* Input */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <label className="text-sm font-bold">Your paraphrase</label>
-          <span className="text-[11px] text-muted-foreground">{words} words · Ctrl + Enter to check</span>
-        </div>
+        <label className="text-sm font-bold">Enter your Task 2 topic</label>
         <textarea
           rows={3}
-          value={userInput}
-          onChange={(e) => { setUserInput(e.target.value); setFeedback(null); }}
-          onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && userInput.trim()) check(); }}
-          placeholder="Rewrite the sentence using synonyms and a different structure..."
+          value={topic}
+          onChange={(e) => setTopic(e.target.value)}
+          placeholder="e.g. Some people believe that university education should be free for everyone. To what extent do you agree or disagree?"
           className="w-full px-4 py-3 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
         />
-        {/* Live originality meter */}
-        {userInput.trim().length > 0 && (
-          <div className="space-y-1">
-            <div className="flex justify-between text-[11px] text-muted-foreground">
-              <span>Originality</span>
-              <span className={originalityPct >= 60 ? "text-emerald-600 dark:text-emerald-400 font-semibold" : "text-amber-600 dark:text-amber-400 font-semibold"}>
-                {originalityPct}%
-              </span>
-            </div>
-            <ProgressBar value={originalityPct} />
-          </div>
-        )}
       </div>
 
-      {/* Actions */}
-      <div className="flex flex-wrap gap-2">
-        <button onClick={check} disabled={!userInput.trim()}
-          className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-40 inline-flex items-center gap-2">
-          <Check className="w-4 h-4" /> Check
-        </button>
-        <button onClick={() => setShowSuggestion(v => !v)}
-          className="px-5 py-2.5 rounded-xl bg-muted text-sm font-semibold hover:bg-muted/80 transition-colors inline-flex items-center gap-2">
-          <Lightbulb className="w-4 h-4" /> {showSuggestion ? "Hide" : "Show"} model answers
-        </button>
-        <div className="ml-auto flex gap-2">
-          <button onClick={() => goTo(pos - 1)}
-            className="px-4 py-2.5 rounded-xl border border-border text-sm font-medium hover:bg-muted transition-colors inline-flex items-center gap-1.5">
-            <ArrowLeft className="w-4 h-4" /> Prev
-          </button>
-          <button onClick={() => goTo(pos + 1)}
-            className="px-4 py-2.5 rounded-xl border border-border text-sm font-medium hover:bg-muted transition-colors inline-flex items-center gap-1.5">
-            Next <ArrowRight className="w-4 h-4" />
-          </button>
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <label className="text-sm font-bold">Write your paraphrase</label>
+          <span className="text-[11px] text-muted-foreground">{words} words</span>
         </div>
+        <textarea
+          rows={4}
+          value={answer}
+          onChange={(e) => setAnswer(e.target.value)}
+          placeholder="Rewrite the topic in your own words — change the vocabulary and the sentence structure, keep the exact meaning..."
+          className="w-full px-4 py-3 rounded-xl border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none"
+        />
       </div>
+
+      <button onClick={check} disabled={loading || !topic.trim() || !answer.trim()}
+        className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-40 inline-flex items-center gap-2">
+        {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+        {loading ? "Checking…" : "Check Paraphrase"}
+      </button>
+
+      {error && (
+        <div className="p-4 rounded-xl border border-destructive/20 bg-destructive/5 text-sm flex items-start gap-2">
+          <X className="w-4 h-4 text-destructive mt-0.5 shrink-0" /> {error}
+        </div>
+      )}
 
       <AnimatePresence>
-        {feedback && (
-          <motion.div key="fb" initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-            className={`p-4 rounded-xl border ${feedback.good ? "bg-emerald-500/5 border-emerald-500/20" : "bg-destructive/5 border-destructive/20"}`}>
-            <div className="flex items-start gap-2">
-              {feedback.good
-                ? <CheckCircle className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
-                : <X className="w-5 h-5 text-destructive shrink-0 mt-0.5" />}
-              <p className="text-sm">{feedback.message}</p>
+        {result && (
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-4">
+            <div className={`p-5 rounded-2xl border ${verdictTone[result.overallVerdict] || verdictTone.weak}`}>
+              <div className="text-[11px] font-bold uppercase tracking-wider mb-2">
+                {result.overallVerdict.replace("_", " ")}
+              </div>
+              <p className="text-sm text-foreground">{result.summary}</p>
             </div>
-          </motion.div>
-        )}
 
-        {showSuggestion && (
-          <motion.div key="sug" initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-            className="p-4 rounded-2xl bg-primary/5 border border-primary/20">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-primary mb-3">Band 8 model paraphrases</div>
-            <ul className="space-y-2">
-              {task.acceptable.map((s, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm p-2.5 rounded-xl bg-background/70 border border-border/40">
-                  <CheckCircle className="w-3.5 h-3.5 text-primary mt-1 shrink-0" />
-                  <span className="flex-1">{s.charAt(0).toUpperCase() + s.slice(1)}.</span>
-                  <button onClick={() => copy(s.charAt(0).toUpperCase() + s.slice(1) + ".", i)}
-                    className="text-[11px] font-semibold text-primary inline-flex items-center gap-1 hover:underline shrink-0">
-                    <Copy className="w-3 h-3" /> {copied === i ? "Copied" : "Copy"}
-                  </button>
-                </li>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {([["Meaning", result.scores.meaning], ["Grammar", result.scores.grammar], ["Vocabulary", result.scores.vocabulary], ["Structure", result.scores.structure]] as const).map(([label, val]) => (
+                <div key={label} className="p-4 rounded-2xl border border-border bg-card text-center">
+                  <div className="text-2xl font-heading font-bold text-primary">{val}<span className="text-sm text-muted-foreground">/10</span></div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mt-1">{label}</div>
+                </div>
               ))}
-            </ul>
+            </div>
+
+            <div className="space-y-3">
+              {result.criteria.map((c, i) => (
+                <div key={i} className={`p-4 rounded-xl border ${verdictTone[c.verdict] || verdictTone.weak}`}>
+                  <div className="text-xs font-bold uppercase tracking-wider mb-1">{c.name} · {c.verdict}</div>
+                  <p className="text-sm text-foreground">{c.feedback}</p>
+                </div>
+              ))}
+            </div>
+
+            {result.corrections.length > 0 && (
+              <div className="p-5 rounded-2xl border border-border bg-card">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-primary mb-3">Corrections</div>
+                <ul className="space-y-3">
+                  {result.corrections.map((c, i) => (
+                    <li key={i} className="text-sm">
+                      <span className="line-through text-destructive">{c.incorrect}</span>{" → "}
+                      <span className="font-semibold text-emerald-600 dark:text-emerald-400">{c.corrected}</span>
+                      <p className="text-muted-foreground text-[13px] mt-0.5">{c.explanation}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {result.betterVocabulary.length > 0 && (
+              <div className="p-5 rounded-2xl border border-border bg-card">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-primary mb-3">Better word choices</div>
+                <div className="flex flex-wrap gap-2">
+                  {result.betterVocabulary.map((v, i) => (
+                    <span key={i} className="px-3 py-1.5 rounded-lg bg-muted text-xs font-semibold">{v.instead_of} → {v.use}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="p-5 rounded-2xl bg-primary/5 border border-primary/20">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-primary mb-2">Band 8+ model paraphrase</div>
+              <p className="text-sm leading-relaxed">{result.modelParaphrase}</p>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
     </div>
   );
 };
+
 
 /* ═════════════ Vocabulary Builder ═════════════ */
 type VocabMode = "type-uz" | "choose-en";
