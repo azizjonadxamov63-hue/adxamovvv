@@ -10,11 +10,11 @@ const stagger = {
 
 const testimonials = [
   { name: "Dilnoza M.", text: "I went from 5.5 to 7.5 in just 2 months! The practice tests and strategies were exactly what I needed. Highly recommend!", rating: 5, before: "5.5", after: "7.5" },
-  { name: "Jasurbek A.", text: "Eng yaxshi IELTS tayyorlov platformasi! Barcha materiallar juda foydali va tushunarli. Har kuni practice qilganim uchun natijam yaxshilandi.", rating: 5 },
-  { name: "Madina K.", text: "The writing tips alone helped me jump from 6.0 to 7.0. Adxamov really knows what examiners want.", rating: 5, before: "6.0", after: "7.0" },
+  { name: "Jasurbek A.", text: "Eng yaxshi IELTS platformasi! Barcha materiallar juda foydali va tushunarli. Har kuni practice qilaman va silagayam wuni maslaxat beraman.", rating: 5 },
+  { name: "Madina K.", text: "The writing model answers alone helped me jump from 6.0 to 7.0. Adxamov really knows what examiners want.", rating: 5, before: "6.0", after: "7.0" },
   { name: "Shohruh B.", text: "Bu platforma orqali Speaking va Listening bo'yicha kuchli tayyorlangandim. Natijam 7.0 bo'ldi!", rating: 5, before: "5.0", after: "7.0" },
   { name: "Nargiza T.", text: "The vocabulary builder and essay topics helped me prepare effectively. My confidence grew every day.", rating: 5 },
-  { name: "Sardor R.", text: "Cambridge materiallaridan foydalanib, real examga o'xshash muhitda practice qildim. Band 7.5 oldim!", rating: 5, before: "6.0", after: "7.5" },
+  { name: "Sardor R.", text: "Real exam materiallaridan foydalanib, real examga o'xshash muhitda practice qildim. Band 7.5 oldim!", rating: 5, before: "6.0", after: "7.5" },
   { name: "Kamola F.", text: "This site helped me stay disciplined every day. The study planner and progress tracker kept me on track.", rating: 5 },
   { name: "Ulugbek N.", text: "Adxamov's IELTS made practice easier and more effective. The tools are incredibly well-designed.", rating: 5 },
   { name: "Feruza S.", text: "Reading bo'yicha strategiyalar juda foydali bo'ldi. Oldin 5.5 edi, endi 7.0 oldim. Rahmat!", rating: 5, before: "5.5", after: "7.0" },
