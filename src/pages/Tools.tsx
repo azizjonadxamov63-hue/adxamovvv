@@ -4,7 +4,7 @@ import {
   Calendar, BookOpen, Pen, Headphones, MessageCircle, Lightbulb, CheckCircle,
   Target, TrendingUp, RefreshCw, Award, Zap, BookMarked, ArrowRight, ArrowLeft,
   Check, X, Search, Flame, Timer, Shuffle, Copy, ListChecks, Brain, Sparkles,
-  Repeat, Trophy, ChevronRight,
+  Repeat, Trophy, ChevronRight, Image as ImageIcon,
 } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 import StudyPlanner from "@/pages/StudyPlanner";
@@ -1000,6 +1000,311 @@ const IdeaGenerator = () => {
   );
 };
 
+/* ═════════════ Task 1 Analyzer (AI image analysis) ═════════════ */
+type Task1Result = {
+  taskType: string;
+  taskTypeConfidence: "high" | "medium" | "low";
+  questionText: string;
+  whatItShows: string;
+  mainFeatures: string[];
+  keyData: { label: string; value: string; note: string }[];
+  comparisons: string[];
+  similarities: string[];
+  trends: string[];
+  significantFeatures: { feature: string; whyImportant: string; attention: "high" | "medium" | "low" }[];
+  overview: { include: string[]; exclude: string[]; modelOverview: string };
+  paragraphPlan: { paragraph: string; content: string }[];
+  vocabulary: { word: string; use: string }[];
+  usefulPhrases: string[];
+  grammar: { structure: string; example: string }[];
+  bandBoosters: string[];
+  mistakesToAvoid: string[];
+};
+
+const Panel = ({ title, icon: Icon, children }: { title: string; icon: any; children: React.ReactNode }) => (
+  <div className="p-5 rounded-2xl border border-border bg-card">
+    <div className="text-[11px] font-bold uppercase tracking-wider text-primary mb-3 inline-flex items-center gap-2">
+      <Icon className="w-3.5 h-3.5" /> {title}
+    </div>
+    {children}
+  </div>
+);
+
+const Bullets = ({ items, tone = "default" }: { items: string[]; tone?: "default" | "good" | "bad" }) => (
+  <ul className="space-y-2">
+    {items.map((t, i) => (
+      <li key={i} className="text-sm flex items-start gap-2">
+        {tone === "good" ? <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
+          : tone === "bad" ? <X className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
+          : <ChevronRight className="w-4 h-4 text-primary mt-0.5 shrink-0" />}
+        <span>{t}</span>
+      </li>
+    ))}
+  </ul>
+);
+
+const readAsCompressedDataUrl = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read that file."));
+    reader.onload = () => {
+      const src = String(reader.result);
+      const img = new Image();
+      img.onerror = () => resolve(src);
+      img.onload = () => {
+        const max = 1500;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        if (scale === 1 && src.length < 1_500_000) return resolve(src);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return resolve(src);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.9));
+      };
+      img.src = src;
+    };
+    reader.readAsDataURL(file);
+  });
+
+const attentionTone: Record<string, string> = {
+  high: "bg-destructive/10 text-destructive border-destructive/20",
+  medium: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+  low: "bg-muted text-muted-foreground border-border",
+};
+
+const Task1Analyzer = () => {
+  const [preview, setPreview] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<Task1Result | null>(null);
+
+  const pick = async (file?: File | null) => {
+    if (!file) return;
+    setError(null); setResult(null);
+    if (!file.type.startsWith("image/")) {
+      setError("Please choose an image file (JPG, PNG or a screenshot).");
+      return;
+    }
+    try {
+      setPreview(await readAsCompressedDataUrl(file));
+    } catch (e: any) {
+      setError(e.message || "Could not read that file.");
+    }
+  };
+
+  const analyse = async () => {
+    if (!preview) return;
+    setLoading(true); setError(null); setResult(null);
+    try {
+      const { data, error: fnError } = await supabase.functions.invoke("analyze-task1", {
+        body: { image: preview },
+      });
+      if (fnError) {
+        let msg = "AI request failed. Please try again.";
+        try {
+          const ctx: any = (fnError as any).context;
+          const parsed = ctx && typeof ctx.json === "function" ? await ctx.json() : null;
+          if (parsed?.error) msg = parsed.error;
+        } catch { /* keep default */ }
+        throw new Error(msg);
+      }
+      if ((data as any)?.error) throw new Error((data as any).error);
+      setResult((data as any).result as Task1Result);
+      logActivity("writing:task1-analysis", "Task 1 question analysed by AI");
+    } catch (e: any) {
+      setError(e.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-6">
+      <div className="space-y-3">
+        <label className="text-sm font-bold">Upload the Task 1 question</label>
+        <label className="block cursor-pointer rounded-2xl border-2 border-dashed border-border hover:border-primary/40 bg-card p-6 text-center transition-colors">
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => pick(e.target.files?.[0])}
+          />
+          {preview ? (
+            <img src={preview} alt="Uploaded IELTS Writing Task 1 question" className="mx-auto max-h-72 rounded-xl border border-border" />
+          ) : (
+            <div className="space-y-2">
+              <ImageIcon className="w-8 h-8 text-primary mx-auto" />
+              <p className="text-sm font-semibold">Tap to upload a photo or screenshot</p>
+              <p className="text-xs text-muted-foreground">Bar chart, line graph, table, pie chart, map or process — JPG or PNG</p>
+            </div>
+          )}
+        </label>
+        {preview && (
+          <p className="text-xs text-muted-foreground text-center">Tap the image again to choose a different one.</p>
+        )}
+      </div>
+
+      <button onClick={analyse} disabled={loading || !preview}
+        className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-40 inline-flex items-center gap-2">
+        {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+        {loading ? "Analysing…" : "Analyse Task 1"}
+      </button>
+
+      {error && (
+        <div className="p-4 rounded-xl border border-destructive/20 bg-destructive/5 text-sm flex items-start gap-2">
+          <X className="w-4 h-4 text-destructive mt-0.5 shrink-0" /> {error}
+        </div>
+      )}
+
+      <AnimatePresence>
+        {result && (
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-4">
+            <div className="p-5 rounded-2xl bg-primary/5 border border-primary/20">
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <span className="px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-bold">{result.taskType}</span>
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  confidence: {result.taskTypeConfidence}
+                </span>
+              </div>
+              <p className="text-sm leading-relaxed">{result.whatItShows}</p>
+              {result.questionText && (
+                <p className="mt-3 text-[13px] italic text-muted-foreground border-l-2 border-primary/30 pl-3">{result.questionText}</p>
+              )}
+            </div>
+
+            {result.mainFeatures?.length > 0 && (
+              <Panel title="Main features you must mention" icon={ListChecks}>
+                <Bullets items={result.mainFeatures} />
+              </Panel>
+            )}
+
+            {result.keyData?.length > 0 && (
+              <Panel title="Important numbers & data" icon={TrendingUp}>
+                <div className="space-y-2">
+                  {result.keyData.map((d, i) => (
+                    <div key={i} className="p-3 rounded-xl bg-muted/60 flex flex-wrap items-baseline gap-x-2">
+                      <span className="text-sm font-bold">{d.label}</span>
+                      <span className="text-sm font-semibold text-primary">{d.value}</span>
+                      {d.note && <span className="text-[13px] text-muted-foreground w-full">{d.note}</span>}
+                    </div>
+                  ))}
+                </div>
+              </Panel>
+            )}
+
+            {(result.trends?.length > 0 || result.comparisons?.length > 0 || result.similarities?.length > 0) && (
+              <div className="grid gap-4 md:grid-cols-2">
+                {result.trends?.length > 0 && (
+                  <Panel title="Trends & changes" icon={TrendingUp}><Bullets items={result.trends} /></Panel>
+                )}
+                {result.comparisons?.length > 0 && (
+                  <Panel title="Key comparisons & differences" icon={Shuffle}><Bullets items={result.comparisons} /></Panel>
+                )}
+                {result.similarities?.length > 0 && (
+                  <Panel title="Similarities" icon={Repeat}><Bullets items={result.similarities} /></Panel>
+                )}
+              </div>
+            )}
+
+            {result.significantFeatures?.length > 0 && (
+              <Panel title="What deserves the most attention" icon={Target}>
+                <div className="space-y-2">
+                  {result.significantFeatures.map((f, i) => (
+                    <div key={i} className={`p-3 rounded-xl border ${attentionTone[f.attention] || attentionTone.low}`}>
+                      <div className="text-xs font-bold uppercase tracking-wider mb-1">{f.attention} priority</div>
+                      <p className="text-sm font-semibold text-foreground">{f.feature}</p>
+                      <p className="text-[13px] text-muted-foreground mt-0.5">{f.whyImportant}</p>
+                    </div>
+                  ))}
+                </div>
+              </Panel>
+            )}
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <Panel title="Overview — include" icon={Check}><Bullets items={result.overview?.include || []} tone="good" /></Panel>
+              <Panel title="Overview — do NOT include" icon={X}><Bullets items={result.overview?.exclude || []} tone="bad" /></Panel>
+            </div>
+
+            {result.overview?.modelOverview && (
+              <div className="p-5 rounded-2xl bg-primary/5 border border-primary/20">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-primary mb-2">Model overview sentence</div>
+                <p className="text-sm leading-relaxed">{result.overview.modelOverview}</p>
+              </div>
+            )}
+
+            {result.paragraphPlan?.length > 0 && (
+              <Panel title="Suggested paragraph plan" icon={Pen}>
+                <ol className="space-y-3">
+                  {result.paragraphPlan.map((p, i) => (
+                    <li key={i} className="text-sm">
+                      <span className="font-bold text-primary">{i + 1}. {p.paragraph}</span>
+                      <p className="text-muted-foreground text-[13px] mt-0.5">{p.content}</p>
+                    </li>
+                  ))}
+                </ol>
+              </Panel>
+            )}
+
+            {result.vocabulary?.length > 0 && (
+              <Panel title="Key vocabulary for this task" icon={BookMarked}>
+                <div className="space-y-2">
+                  {result.vocabulary.map((v, i) => (
+                    <div key={i} className="text-sm">
+                      <span className="font-semibold">{v.word}</span>
+                      <span className="text-muted-foreground text-[13px]"> — {v.use}</span>
+                    </div>
+                  ))}
+                </div>
+              </Panel>
+            )}
+
+            {result.usefulPhrases?.length > 0 && (
+              <Panel title="Useful phrases" icon={MessageCircle}>
+                <div className="flex flex-wrap gap-2">
+                  {result.usefulPhrases.map((p, i) => (
+                    <span key={i} className="px-3 py-1.5 rounded-lg bg-muted text-xs font-semibold">{p}</span>
+                  ))}
+                </div>
+              </Panel>
+            )}
+
+            {result.grammar?.length > 0 && (
+              <Panel title="Grammar & structures for describing the data" icon={Brain}>
+                <div className="space-y-3">
+                  {result.grammar.map((g, i) => (
+                    <div key={i} className="text-sm">
+                      <span className="font-semibold">{g.structure}</span>
+                      <p className="text-muted-foreground text-[13px] italic mt-0.5">{g.example}</p>
+                    </div>
+                  ))}
+                </div>
+              </Panel>
+            )}
+
+            {result.bandBoosters?.length > 0 && (
+              <Panel title="Small details that raise your band" icon={Award}>
+                <Bullets items={result.bandBoosters} tone="good" />
+              </Panel>
+            )}
+
+            {result.mistakesToAvoid?.length > 0 && (
+              <Panel title="Mistakes to avoid" icon={X}>
+                <Bullets items={result.mistakesToAvoid} tone="bad" />
+              </Panel>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+
+
 
 /* ───── Tool pages config ───── */
 const toolPages = [
@@ -1009,6 +1314,8 @@ const toolPages = [
   { id: "band-helper", label: "Band Score Helper", icon: Award, desc: "Current → target band roadmap with tips, fixes and strategies", tag: "Guidance", component: BandScoreHelper },
   { id: "quick-quiz", label: "Quick Practice", icon: Zap, desc: "Timed grammar, vocabulary and collocation quizzes with explanations", tag: "Grammar", component: QuickPractice },
   { id: "idea-generator", label: "Task 2 Idea Generator", icon: Brain, desc: "Brainstorm essay arguments, topic vocabulary and real examples", tag: "Writing", component: IdeaGenerator },
+  { id: "task1-analyzer", label: "Task 1 Analyzer", icon: ImageIcon, desc: "Upload any Task 1 question image — AI identifies the type and plans your answer", tag: "Writing", component: Task1Analyzer },
+
 ];
 
 /* ───── Main Tools Page ───── */
