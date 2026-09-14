@@ -5,3 +5,10 @@ verify_jwt = false
 
 [functions.evaluate-speaking]
 verify_jwt = false
+
+[functions.writing-tools]
+verify_jwt = false
+
+[functions.analyze-task1]
+verify_jwt = false
+
