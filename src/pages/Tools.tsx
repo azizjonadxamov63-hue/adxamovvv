@@ -1314,6 +1314,8 @@ const toolPages = [
   { id: "band-helper", label: "Band Score Helper", icon: Award, desc: "Current → target band roadmap with tips, fixes and strategies", tag: "Guidance", component: BandScoreHelper },
   { id: "quick-quiz", label: "Quick Practice", icon: Zap, desc: "Timed grammar, vocabulary and collocation quizzes with explanations", tag: "Grammar", component: QuickPractice },
   { id: "idea-generator", label: "Task 2 Idea Generator", icon: Brain, desc: "Brainstorm essay arguments, topic vocabulary and real examples", tag: "Writing", component: IdeaGenerator },
+  { id: "task1-analyzer", label: "Task 1 Analyzer", icon: ImageIcon, desc: "Upload any Task 1 question image — AI identifies the type and plans your answer", tag: "Writing", component: Task1Analyzer },
+
 ];
 
 /* ───── Main Tools Page ───── */
