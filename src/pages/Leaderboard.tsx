@@ -4,6 +4,30 @@ import { Trophy, Medal, Star } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import SectionHeading from "@/components/SectionHeading";
 
+// Sample/demo users so the leaderboard feels active. Not real people.
+const SAMPLE_USERS = [
+  { name: "Azizbek Karimov", points: 8420, streak: 47, tests: 128, demo: true },
+  { name: "@ielts_sardor", points: 7985, streak: 39, tests: 121, demo: true },
+  { name: "Madina Abdullayeva", points: 7310, streak: 52, tests: 96, demo: true },
+  { name: "Muhammadali Ismoilov", points: 6875, streak: 21, tests: 110, demo: true },
+  { name: "@band8_dilnoza", points: 6400, streak: 33, tests: 88, demo: true },
+  { name: "Sevinch Ergasheva", points: 5925, streak: 18, tests: 74, demo: true },
+  { name: "@uzbek_ieltsman", points: 5480, streak: 26, tests: 92, demo: true },
+  { name: "Jasurbek Toshpulatov", points: 5110, streak: 12, tests: 67, demo: true },
+  { name: "@oxford_dream", points: 4690, streak: 29, tests: 58, demo: true },
+  { name: "Nilufar Qodirova", points: 4245, streak: 9, tests: 71, demo: true },
+  { name: "@cambridge_nodir", points: 3870, streak: 15, tests: 49, demo: true },
+  { name: "Sardor Rahimov", points: 3460, streak: 7, tests: 55, demo: true },
+  { name: "@writing_wizard", points: 3025, streak: 11, tests: 43, demo: true },
+  { name: "Kamola Saidova", points: 2680, streak: 5, tests: 38, demo: true },
+  { name: "@listening_pro", points: 2295, streak: 14, tests: 31, demo: true },
+  { name: "Bekzod Yusupov", points: 1930, streak: 3, tests: 27, demo: true },
+  { name: "@band7_malika", points: 1560, streak: 6, tests: 22, demo: true },
+  { name: "Islom Yo'ldoshev", points: 1185, streak: 2, tests: 18, demo: true },
+  { name: "@speaking_star", points: 840, streak: 4, tests: 12, demo: true },
+  { name: "Zilola Nazarova", points: 475, streak: 1, tests: 8, demo: true },
+];
+
 const Leaderboard = () => {
   const { t } = useLanguage();
 
@@ -11,16 +35,18 @@ const Leaderboard = () => {
   const users = useMemo(() => {
     try {
       const data = JSON.parse(localStorage.getItem("ielts-users") || "{}");
-      return Object.values(data)
+      const real = Object.values(data)
         .map((u: any) => ({
           name: u.progress?.nickname || u.name || "Anonymous",
           points: u.progress?.points || 0,
           streak: u.progress?.streakDays || 0,
           tests: u.progress?.practiceHistory?.length || 0,
-        }))
+          demo: false,
+        }));
+      return [...real, ...SAMPLE_USERS]
         .sort((a: any, b: any) => b.points - a.points)
         .slice(0, 20);
-    } catch { return []; }
+    } catch { return SAMPLE_USERS; }
   }, []);
 
   const medals = ["🥇", "🥈", "🥉"];
