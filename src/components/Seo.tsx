@@ -12,6 +12,11 @@ const ROUTE_META: Record<string, Meta> = {
     description:
       "Prepare for IELTS with real exam practice tests, AI essay and speaking feedback, grammar drills and vocabulary tools. Join 500+ successful students.",
   },
+  "/pricing": {
+    title: "Pricing — Everything is Free, For Now",
+    description:
+      "Every feature on Adxamov's IELTS is currently free: practice tests, AI writing and speaking feedback, grammar, vocabulary and study tools. No paid plans yet.",
+  },
   "/about": {
     title: `About ${BRAND} — Platform & Mentor`,
     description:
