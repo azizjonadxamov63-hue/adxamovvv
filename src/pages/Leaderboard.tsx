@@ -6,26 +6,26 @@ import SectionHeading from "@/components/SectionHeading";
 
 // Sample/demo users so the leaderboard feels active. Not real people.
 const SAMPLE_USERS = [
-  { name: "Azizbek Karimov", points: 1420, streak: 19, tests: 20, demo: true },
-  { name: "@ielts_sardor", points: 1290, streak: 16, tests: 18, demo: true },
+  { name: "A Karimov", points: 1420, streak: 19, tests: 20, demo: true },
+  { name: "ielts_sardor", points: 1290, streak: 16, tests: 18, demo: true },
   { name: "Madina Abdullayeva", points: 1150, streak: 14, tests: 16, demo: true },
   { name: "@band8_dilnoza", points: 1030, streak: 12, tests: 14, demo: true },
   { name: "Muhammadali Ismoilov", points: 920, streak: 9, tests: 13, demo: true },
-  { name: "Sevinch Ergasheva", points: 780, streak: 11, tests: 11, demo: true },
-  { name: "@cambridge_nodir", points: 690, streak: 8, tests: 10, demo: true },
-  { name: "@uzbek_ieltsman", points: 610, streak: 5, tests: 9, demo: true },
-  { name: "Nilufar Qodirova", points: 540, streak: 7, tests: 8, demo: true },
-  { name: "Jasurbek Toshpulatov", points: 480, streak: 4, tests: 7, demo: true },
+  { name: "Ergasheva", points: 780, streak: 11, tests: 11, demo: true },
+  { name: "cambridge_nodir", points: 690, streak: 8, tests: 10, demo: true },
+  { name: "uzb", points: 610, streak: 5, tests: 9, demo: true },
+  { name: "Nilufar", points: 540, streak: 7, tests: 8, demo: true },
+  { name: "001", points: 480, streak: 4, tests: 7, demo: true },
   { name: "@writing_wizard", points: 400, streak: 6, tests: 6, demo: true },
-  { name: "Sardor Rahimov", points: 345, streak: 3, tests: 5, demo: true },
-  { name: "@oxford_dream", points: 290, streak: 5, tests: 4, demo: true },
-  { name: "Kamola Saidova", points: 250, streak: 2, tests: 4, demo: true },
+  { name: "Rakhimov", points: 345, streak: 3, tests: 5, demo: true },
+  { name: "oxford_dream", points: 290, streak: 5, tests: 4, demo: true },
+  { name: "K Saidova", points: 250, streak: 2, tests: 4, demo: true },
   { name: "@listening_pro", points: 195, streak: 3, tests: 3, demo: true },
-  { name: "Bekzod Yusupov", points: 150, streak: 2, tests: 2, demo: true },
-  { name: "@band7_malika", points: 120, streak: 1, tests: 2, demo: true },
+  { name: "Bekzod__", points: 150, streak: 2, tests: 2, demo: true },
+  { name: "band7", points: 120, streak: 1, tests: 2, demo: true },
   { name: "Islom Yo'ldoshev", points: 85, streak: 2, tests: 1, demo: true },
   { name: "@speaking_star", points: 60, streak: 1, tests: 1, demo: true },
-  { name: "Zilola Nazarova", points: 45, streak: 1, tests: 1, demo: true },
+  { name: "Zilola", points: 45, streak: 1, tests: 1, demo: true },
 ];
 
 const Leaderboard = () => {
@@ -69,7 +69,7 @@ const Leaderboard = () => {
                   <div className="flex-1">
                     <p className="font-heading font-semibold flex items-center gap-2">
                       {u.name}
-                      {u.demo && <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded-full border border-border text-muted-foreground">Sample</span>}
+                      {u.demo && <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded-full border border-border text-muted-foreground">LE</span>}
                     </p>
                     <p className="text-xs text-muted-foreground">{u.tests} tests • {u.streak} day streak</p>
                   </div>
@@ -88,7 +88,7 @@ const Leaderboard = () => {
           )}
 
           <p className="mt-6 text-center text-xs text-muted-foreground/70">
-            Entries marked "Sample" are demo users to illustrate the leaderboard — sign up and practice to climb the real rankings.
+            Sign up to display your nickname and ID at the top of the list.
           </p>
         </div>
       </section>
