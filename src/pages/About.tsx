@@ -56,7 +56,7 @@ const About = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
             {[
               { icon: Target, title: "Strategic Approach", desc: "Every lesson is designed around what the IELTS exam actually tests. No wasted time, no irrelevant content." },
-              { icon: Heart, title: "Student-Centered", desc: "I adapt my platform \nto each student's weaknesses and goals. Your success is my success." },
+              { icon: Heart, title: "Student-Centered", desc: "I adapt my platform to each student's weaknesses and goals. Your success is my success." },
               { icon: Zap, title: "Results-Driven", desc: "I focus on measurable improvement. Students track their progress and see real band score increases." },
             ].map((item, i) => (
               <motion.div key={item.title} {...stagger} transition={{ delay: i * 0.1 }} className="p-6 rounded-2xl border border-border bg-card hover-lift text-center">
@@ -80,10 +80,10 @@ const About = () => {
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              { icon: Award, label: "Builder Sites", desc: "This site also created by himself" },
-              { icon: Users, label: "500+ Students", desc: "Successfully mentored and guided" },
-              { icon: TrendingUp, label: "95% Success Rate", desc: "Students achieving 7.0+ bands" },
-              { icon: BookOpen, label: "Expert Content", desc: "Curated strategies and materials" },
+              { icon: Award, label: "Builder Sites", desc: "Designed and developed by me to provide practical IELTS preparation in one place." },
+              { icon: Users, label: "100+ Students", desc: "Successfully mentored and guided" },
+              { icon: TrendingUp, label: "Strategy-Based Learning", desc: "Learn not only what to study, but how to approach different IELTS tasks logically." },
+              { icon: BookOpen, label: "Expert Content", desc: "Carefully selected strategies, explanations, practice materials, and tools to support your IELTS preparation." },
             ].map((item, i) => (
               <motion.div key={item.label} {...stagger} transition={{ delay: i * 0.1 }} className="p-6 rounded-2xl bg-card border border-border hover-lift text-center">
                 <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
