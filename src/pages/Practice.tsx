@@ -42,8 +42,8 @@ const tabs = [
   { id: "listening", label: "Listening", icon: Headphones },
   { id: "reading", label: "Reading", icon: BookOpen },
   { id: "writing", label: "Writing", icon: Pen },
-  { id: "articles", label: "Articles", icon: FileText },
   { id: "speaking", label: "Speaking", icon: MessageCircle },
+  { id: "articles", label: "Articles", icon: FileText },
 ];
 
 /* ═══════════════════ ARTICLES TAB ═══════════════════ */
