@@ -14,6 +14,7 @@ const Navbar = () => {
 
   const navLinks = [
     { label: t("nav.home"), path: "/" },
+    { label: t("nav.pricing"), path: "/pricing" },
     { label: t("nav.about"), path: "/about" },
     { label: t("nav.tools"), path: "/tools" },
     { label: t("nav.practice"), path: "/practice" },
