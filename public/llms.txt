@@ -5,6 +5,7 @@
 ## Pages
 
 - [Home](/): Overview of the platform, skills covered and student results.
+- [Pricing](/pricing): Pricing information — everything is currently free.
 - [About](/about): How the platform works and who is behind it.
 - [Practice](/practice): Real exam IELTS Listening, Reading and Writing practice tests.
 - [Full Speaking Mock](/speaking-mock): Parts 1-3 speaking simulation with AI scoring.

@@ -10,6 +10,7 @@ import Navbar from "./components/Navbar";
 import Seo from "./components/Seo";
 import Footer from "./components/Footer";
 import Index from "./pages/Index";
+import Pricing from "./pages/Pricing";
 import About from "./pages/About";
 import Tools from "./pages/Tools";
 import Practice from "./pages/Practice";
@@ -60,6 +61,7 @@ const AppLayout = () => {
       {!hideChrome && <Navbar />}
       <Routes>
         <Route path="/" element={<Index />} />
+        <Route path="/pricing" element={<Pricing />} />
         <Route path="/about" element={<About />} />
         <Route path="/tools" element={<Tools />} />
         <Route path="/practice" element={<Practice />} />

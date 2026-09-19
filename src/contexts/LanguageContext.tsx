@@ -4,6 +4,7 @@ type Lang = "en" | "uz";
 
 const translations: Record<string, Record<Lang, string>> = {
   "nav.home": { en: "Home", uz: "Bosh sahifa" },
+  "nav.pricing": { en: "Pricing", uz: "Narxlar" },
   "nav.about": { en: "About", uz: "Haqida" },
   "nav.tools": { en: "Tools", uz: "Vositalar" },
   "nav.practice": { en: "Practice", uz: "Mashq" },
