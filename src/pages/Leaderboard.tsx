@@ -86,6 +86,10 @@ const Leaderboard = () => {
               <p className="text-muted-foreground">No users yet. Sign up and start practicing to appear here!</p>
             </div>
           )}
+
+          <p className="mt-6 text-center text-xs text-muted-foreground/70">
+            Entries marked "Sample" are demo users to illustrate the leaderboard — sign up and practice to climb the real rankings.
+          </p>
         </div>
       </section>
     </div>
