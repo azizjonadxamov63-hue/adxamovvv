@@ -51,12 +51,12 @@ const About = () => {
           <SectionHeading
             badge="My Philosophy"
             title="Teaching That Transforms"
-            subtitle="I don't just teach IELTS — I teach students how to think, strategize, and perform under pressure."
+            subtitle="This platform is not just about materials and tools, it helps users learn how to think, strategize, and perform under pressure.."
           />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
             {[
               { icon: Target, title: "Strategic Approach", desc: "Every lesson is designed around what the IELTS exam actually tests. No wasted time, no irrelevant content." },
-              { icon: Heart, title: "Student-Centered", desc: "I adapt my teaching to each student's weaknesses and goals. Your success is my success." },
+              { icon: Heart, title: "Student-Centered", desc: "I adapt my platform \nto each student's weaknesses and goals. Your success is my success." },
               { icon: Zap, title: "Results-Driven", desc: "I focus on measurable improvement. Students track their progress and see real band score increases." },
             ].map((item, i) => (
               <motion.div key={item.title} {...stagger} transition={{ delay: i * 0.1 }} className="p-6 rounded-2xl border border-border bg-card hover-lift text-center">
