@@ -28,11 +28,46 @@ const SAMPLE_USERS = [
   { name: "Zilola", points: 45, streak: 1, tests: 1, demo: true },
 ];
 
+// Deterministic pseudo-random value in [0,1) from two integers.
+const seeded = (a: number, b: number) => {
+  let h = (a * 374761393 + b * 668265263 + 1013904223) >>> 0;
+  h = (h ^ (h >>> 13)) * 1274126177;
+  h = (h ^ (h >>> 16)) >>> 0;
+  return h / 4294967296;
+};
+
+// Daily activity for a demo user: some days they rest, some days they practice.
+const dailyGain = (userIndex: number, day: number) => {
+  const r = seeded(userIndex + 17, day);
+  if (r < 0.35) return 0; // rest day
+  return Math.round(15 + r * 75); // 15-90 points
+};
+
+// Refresh sample stats every day so points, streaks and the leaders change.
+const buildDemoUsers = () => {
+  const today = Math.floor(Date.now() / 86400000);
+  return SAMPLE_USERS.map((u, i) => {
+    let recent = 0;
+    for (let d = 0; d < 7; d++) recent += dailyGain(i, today - d);
+
+    let streak = 0;
+    for (let d = 0; d < 30; d++) {
+      if (dailyGain(i, today - d) === 0) break;
+      streak++;
+    }
+
+    const points = Math.max(40, Math.round(u.points * 0.72) + recent);
+    const tests = Math.min(20, Math.max(1, Math.round(points / 72)));
+    return { ...u, points, tests, streak: Math.max(1, streak) };
+  });
+};
+
 const Leaderboard = () => {
   const { t } = useLanguage();
 
   // Get all users from localStorage for leaderboard
   const users = useMemo(() => {
+    const demo = buildDemoUsers();
     try {
       const data = JSON.parse(localStorage.getItem("ielts-users") || "{}");
       const real = Object.values(data)
@@ -43,11 +78,12 @@ const Leaderboard = () => {
           tests: u.progress?.practiceHistory?.length || 0,
           demo: false,
         }));
-      return [...real, ...SAMPLE_USERS]
+      return [...real, ...demo]
         .sort((a: any, b: any) => b.points - a.points)
         .slice(0, 20);
-    } catch { return SAMPLE_USERS; }
+    } catch { return demo.sort((a, b) => b.points - a.points); }
   }, []);
+
 
   const medals = ["🥇", "🥈", "🥉"];
 
