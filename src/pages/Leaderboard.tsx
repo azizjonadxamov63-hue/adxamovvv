@@ -67,7 +67,10 @@ const Leaderboard = () => {
                     {i < 3 ? medals[i] : <span className="text-muted-foreground">{i + 1}</span>}
                   </div>
                   <div className="flex-1">
-                    <p className="font-heading font-semibold">{u.name}</p>
+                    <p className="font-heading font-semibold flex items-center gap-2">
+                      {u.name}
+                      {u.demo && <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded-full border border-border text-muted-foreground">Sample</span>}
+                    </p>
                     <p className="text-xs text-muted-foreground">{u.tests} tests • {u.streak} day streak</p>
                   </div>
                   <div className="text-right">
