@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>IELTS – Week 4 – Listening &amp; Reading Mock</title>
+<title>IELTS Full Mock – Listening, Reading &amp; Writing</title>
 <style>
   :root {
     --font-scale: 1;
@@ -259,6 +259,26 @@
   .res-tg a { color:var(--tick); text-decoration:none; font-weight:600; }
   .res-tg a:hover { text-decoration:underline; }
 
+  .wpane { padding:22px 26px; overflow:auto; }
+  .wprompt h3 { margin:0 0 10px; font-size:18px; }
+  .wprompt p { font-size:15px; line-height:1.7; margin:0 0 12px; }
+  .wprompt img { max-width:100%; border:1px solid var(--border); border-radius:6px; background:#fff; }
+  .wnote { font-size:13.5px; color:var(--text-muted); margin-top:10px; }
+  .wed { display:flex; flex-direction:column; height:100%; }
+  .wed textarea { flex:1; width:100%; min-height:320px; resize:none; padding:14px 16px; font-size:calc(15px * var(--font-scale));
+    line-height:1.7; font-family:Arial,Helvetica,sans-serif; background:#fff; color:#1a1a1a; border:1px solid var(--field-border); border-radius:4px; }
+  body.theme-wb .wed textarea, body.theme-yb .wed textarea { background:var(--field); color:var(--text); }
+  .wcount { margin-top:8px; font-size:13px; color:var(--text-muted); }
+  .wcount b { color:var(--text); }
+  .wcount.low b { color:var(--bad); }
+  .wcount.ok b { color:var(--ok); }
+  .wtabs { display:flex; align-items:center; gap:10px; width:100%; }
+  .wtab { border:1px solid var(--border); background:var(--banner); color:var(--text); padding:8px 16px; border-radius:6px; font-size:13px; font-weight:700; cursor:pointer; }
+  .wtab.active { background:var(--arrow-next); color:#fff; border-color:var(--arrow-next); }
+  .wcheck { margin-left:auto; border:none; background:var(--accent); color:#fff; font-weight:800; font-size:14px; padding:10px 20px; border-radius:6px; cursor:pointer; }
+  .wres { border:1px solid var(--border); border-radius:8px; padding:12px 14px; margin:0 0 12px; font-size:14px; line-height:1.7; }
+  .wres .wh { font-weight:700; margin-bottom:6px; }
+  .wres .wtext { white-space:pre-wrap; }
   #confettiCanvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:100; }
 </style>
 </head>
@@ -268,7 +288,7 @@
   <div class="brand">
     <div class="logo">IELTS<sup>™</sup></div>
     <div class="cand">
-      <div class="cid">Muxriddin Xujaev</div>
+      <div class="cid">Candidate</div>
       <div class="timer hide" id="timer"></div>
     </div>
     <button class="ticon hide" id="btn-audio" title="Play audio" style="margin-left:8px;">
@@ -286,7 +306,7 @@
   </div>
 </div>
 
-<audio id="listeningAudio" src="listening_audio.mp3" preload="auto"></audio>
+<audio id="listeningAudio" src="/audio/full-mock-1.mp3" preload="auto"></audio>
 
 <div id="home">
   <div class="home-inner">
@@ -309,6 +329,13 @@
       <div class="info-line"><span>▾ Test information.</span><span class="conf">Confirmed</span></div>
       <button class="start-btn disabled" id="startReading">➜ Start Reading</button>
     </div>
+    <div class="test-card" id="card-writing">
+      <div class="bigcheck">✓</div>
+      <h2>Writing</h2>
+      <div class="status pending" id="wstatus">Not completed</div>
+      <div class="timing">Timing: 1 hour (Task 1 and Task 2)</div>
+      <button class="start-btn disabled" id="startWriting">➜ Start Writing</button>
+    </div>
   </div>
 </div>
 
@@ -316,6 +343,8 @@
 <div class="footer hide" id="l-footer"></div>
 <div class="app hide" id="rapp"></div>
 <div class="footer hide" id="r-footer"></div>
+<div class="app hide" id="wapp"></div>
+<div class="footer hide" id="w-footer"></div>
 
 <div class="navarrows hide" id="navarrows">
   <button class="arrow prev" id="navPrev">&#8592;</button>
@@ -927,9 +956,11 @@ const LISTENING_SECONDS = 32*60+10;
 const READING_SECONDS   = 60*60;
 
 let L=null, R=null, listeningDone=false, readingDone=false, lResult=null, rResult=null;
+let writingDone=false;
 const home=document.getElementById('home'), lapp=document.getElementById('lapp'), rapp=document.getElementById('rapp');
 const lfoot=document.getElementById('l-footer'), rfoot=document.getElementById('r-footer'), navarrows=document.getElementById('navarrows');
 const btnNotes=document.getElementById('btn-notes');
+const wapp=document.getElementById('wapp'), wfoot=document.getElementById('w-footer');
 
 buildScreens(lapp,'l');
 buildScreens(rapp,'r');
@@ -999,6 +1030,7 @@ let active=null;
 function showHome(){
   active=null; TIMER.hide();
   lapp.classList.add('hide'); rapp.classList.add('hide'); lfoot.classList.add('hide'); rfoot.classList.add('hide');
+  wapp.classList.add('hide'); wfoot.classList.add('hide');
   navarrows.classList.add('hide'); btnNotes.classList.add('hide'); document.getElementById('notesPanel').classList.remove('open');
   home.classList.remove('hide');
   if(listeningDone){ document.getElementById('card-listening').classList.add('completed');
@@ -1007,7 +1039,11 @@ function showHome(){
     document.getElementById('startReading').classList.remove('disabled'); }
   if(readingDone){ document.getElementById('card-reading').classList.add('completed');
     document.getElementById('rstatus').textContent='Completed'; document.getElementById('rstatus').className='status done';
-    document.getElementById('startReading').classList.add('disabled'); }
+    document.getElementById('startReading').classList.add('disabled');
+    document.getElementById('startWriting').classList.remove('disabled'); }
+  if(writingDone){ document.getElementById('card-writing').classList.add('completed');
+    document.getElementById('wstatus').textContent='Completed'; document.getElementById('wstatus').className='status done';
+    document.getElementById('startWriting').classList.add('disabled'); }
 }
 function enterTest(engine, appEl, footEl){
   home.classList.add('hide'); appEl.classList.remove('hide'); footEl.classList.remove('hide');
@@ -1079,13 +1115,122 @@ document.getElementById('startReading').addEventListener('click',function(){
     '<p>You have <b>1 hour</b> to answer all 40 questions across the three passages.</p>'+
     '<ul class="warn-list">'+
       '<li>The section <b>cannot be paused, stopped or ended early</b> once it starts.</li>'+
-      '<li>It ends <b>automatically</b> when the hour is up, and your results for both sections will then be shown.</li>'+
+      '<li>It ends <b>automatically</b> when the hour is up, and you will then be taken back to the home screen to begin the Writing test.</li>'+
     '</ul>'+
     '<div class="m-actions"><button class="sec" id="mCancel">Cancel</button><button id="mGo">➜ Start Reading</button></div>', false);
   document.getElementById('mCancel').addEventListener('click',closeModal);
   document.getElementById('mGo').addEventListener('click',function(){ closeModal(); enterTest(R,rapp,rfoot); R.enter(); TIMER.start(READING_SECONDS, endReading); });
 });
-function endReading(){ rResult=R.grade(R_KEY); readingDone=true; showResults(); }
+function endReading(){ rResult=R.grade(R_KEY); readingDone=true; closeModal(); showHome(); }
+
+/* ============================ WRITING ============================ */
+const WRITING_SECONDS = 60*60;
+const WRITING_TASKS=[
+  { n:1, minWords:150, suggested:'about 20 minutes',
+    heading:'Writing Task 1',
+    prompt:'The chart below shows the average number of hours per week that people in four age groups in the UK spent watching television and doing sport and exercise in 2015.<br><br>Summarise the information by selecting and reporting the main features, and make comparisons where relevant.',
+    img:'/images/mock-task1-leisure-chart.jpg' },
+  { n:2, minWords:250, suggested:'about 40 minutes',
+    heading:'Writing Task 2',
+    prompt:'Write about the following topic:<br><br><b>Some people think that governments should spend money on public transport, while others believe that money should be used to build and improve roads for private cars.</b><br><br>Discuss both these views and give your own opinion.<br><br>Give reasons for your answer and include any relevant examples from your own knowledge or experience.' }
+];
+const WANS={1:'',2:''};
+let wActive=1;
+function countWords(t){ t=String(t||'').replace(/\s+/g,' ').trim(); return t?t.split(' ').length:0; }
+function buildWriting(){
+  wapp.innerHTML='';
+  WRITING_TASKS.forEach(function(T,i){
+    const s=document.createElement('div');
+    s.className='tscreen'+(i===0?' active':''); s.dataset.part=T.n; s.id='w-screen-'+T.n;
+    s.innerHTML='<div class="banner"><b>'+T.heading+'</b><br>You should spend '+T.suggested+' on this task. Write at least '+T.minWords+' words.</div>'+
+      '<div class="panes"><div class="pane left wpane"><div class="wprompt"><h3>'+T.heading+'</h3><p>'+T.prompt+'</p>'+
+        (T.img?'<img src="'+T.img+'" alt="Writing Task 1 chart">':'')+
+        '<div class="wnote">Write your answer in the box on the right. Your word count updates as you type.</div></div></div>'+
+      '<div class="splitter"></div>'+
+      '<div class="pane right wpane"><div class="wed"><textarea id="w-text-'+T.n+'" data-task="'+T.n+'" placeholder="Type your answer here…" spellcheck="false"></textarea>'+
+      '<div class="wcount" id="w-count-'+T.n+'">Words: <b>0</b> / '+T.minWords+' minimum</div></div></div></div>';
+    wapp.appendChild(s);
+  });
+  WRITING_TASKS.forEach(function(T){
+    const ta=document.getElementById('w-text-'+T.n);
+    ta.addEventListener('input',function(){ WANS[T.n]=ta.value; updateWCount(T); buildWritingFooter(); TIMER.markSaved(); });
+    updateWCount(T);
+  });
+}
+function updateWCount(T){
+  const c=countWords(WANS[T.n]); const el=document.getElementById('w-count-'+T.n);
+  el.className='wcount '+(c>=T.minWords?'ok':(c>0?'low':''));
+  el.innerHTML='Words: <b>'+c+'</b> / '+T.minWords+' minimum';
+}
+function showWTask(n){
+  wActive=n;
+  wapp.querySelectorAll('.tscreen').forEach(function(s){ s.classList.toggle('active',+s.dataset.part===n); });
+  buildWritingFooter();
+  const ta=document.getElementById('w-text-'+n); if(ta){ try{ ta.focus({preventScroll:true}); }catch(e){} }
+}
+function buildWritingFooter(){
+  let html='<div class="wtabs">';
+  WRITING_TASKS.forEach(function(T){
+    html+='<button class="wtab'+(T.n===wActive?' active':'')+'" data-task="'+T.n+'">Task '+T.n+' — '+countWords(WANS[T.n])+' words</button>';
+  });
+  html+='<button class="wcheck" id="btnCheckAll">Check All Answers</button></div>';
+  wfoot.innerHTML=html;
+  wfoot.querySelectorAll('.wtab').forEach(function(b){ b.addEventListener('click',function(){ showWTask(+b.dataset.task); }); });
+  document.getElementById('btnCheckAll').addEventListener('click',function(){
+    showModal('<h2>Check All Answers</h2>'+
+      '<p>This ends the Writing test and shows your Listening, Reading and Writing results together.</p>'+
+      '<div class="m-actions"><button class="sec" id="mCancel">Keep writing</button><button id="mGo">Check All Answers</button></div>', false);
+    document.getElementById('mCancel').addEventListener('click',closeModal);
+    document.getElementById('mGo').addEventListener('click',function(){ closeModal(); TIMER.stop(); endWriting(); });
+  });
+}
+document.getElementById('startWriting').addEventListener('click',function(){
+  if(this.classList.contains('disabled')) return;
+  showModal('<h2>Writing</h2>'+
+    '<p>You have <b>1 hour</b> to complete <b>Task 1</b> and <b>Task 2</b>.</p>'+
+    '<ul class="warn-list">'+
+      '<li>Task 1: at least 150 words — about 20 minutes. Task 2: at least 250 words — about 40 minutes.</li>'+
+      '<li>Switch between the two tasks at any time using the buttons at the bottom.</li>'+
+      '<li>When you finish, press <b>Check All Answers</b> to see your Listening, Reading and Writing results together.</li>'+
+    '</ul>'+
+    '<div class="m-actions"><button class="sec" id="mCancel">Cancel</button><button id="mGo">➜ Start Writing</button></div>', false);
+  document.getElementById('mCancel').addEventListener('click',closeModal);
+  document.getElementById('mGo').addEventListener('click',function(){ closeModal(); startWriting(); });
+});
+function startWriting(){
+  home.classList.add('hide'); wapp.classList.remove('hide'); wfoot.classList.remove('hide');
+  navarrows.classList.add('hide'); active=null;
+  showWTask(1); TIMER.start(WRITING_SECONDS, endWriting);
+}
+function endWriting(){
+  TIMER.stop(); writingDone=true; showResults();
+}
+function writingResultsHTML(){
+  return WRITING_TASKS.map(function(T){
+    const txt=String(WANS[T.n]||'').trim(), c=countWords(txt);
+    return '<div class="wres"><div class="wh">'+T.heading+' — '+c+' words'+
+      (c<T.minWords?' (below the '+T.minWords+'-word minimum)':'')+'</div>'+
+      '<div class="wtext">'+esc(txt||'(No answer written)')+'</div></div>';
+  }).join('');
+}
+function exportWritingPDF(){
+  const w=window.open('','_blank');
+  if(!w){ alert('Please allow pop-ups to export your writing as PDF.'); return; }
+  let body='<h1>IELTS Full Mock — Writing answers</h1><p class="meta">'+new Date().toLocaleString()+'</p>';
+  WRITING_TASKS.forEach(function(T){
+    const txt=String(WANS[T.n]||'').trim();
+    body+='<h2>'+T.heading+' — '+countWords(txt)+' words</h2>'+
+      '<div class="q">'+esc(T.prompt.replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,''))+'</div>'+
+      '<div class="a">'+esc(txt||'(No answer written)')+'</div>';
+  });
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>IELTS Full Mock - Writing answers</title>'+
+    '<style>body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:32px;line-height:1.7;}'+
+    'h1{font-size:20px;margin:0 0 4px;}h2{font-size:16px;margin:26px 0 8px;border-bottom:1px solid #bbb;padding-bottom:4px;}'+
+    '.meta{color:#666;font-size:12px;margin:0 0 18px;}.q{font-size:13px;color:#444;white-space:pre-wrap;margin:0 0 12px;}'+
+    '.a{font-size:14px;white-space:pre-wrap;}@media print{body{margin:16mm;}}</style></head><body>'+body+'</body></html>');
+  w.document.close();
+  setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} },300);
+}
 
 /* ============================ RESULTS ============================ */
 function resultTable(rows){
@@ -1097,8 +1242,8 @@ function resultTable(rows){
   return h+'</tbody></table>';
 }
 function showResults(){
-  TIMER.hide(); active=null; rapp.classList.add('hide'); rfoot.classList.add('hide'); navarrows.classList.add('hide'); btnNotes.classList.add('hide');
-  const lb=listeningBand(lResult.score), rb=readingBand(rResult.score);
+  TIMER.hide(); active=null; rapp.classList.add('hide'); rfoot.classList.add('hide'); wapp.classList.add('hide'); wfoot.classList.add('hide'); navarrows.classList.add('hide'); btnNotes.classList.add('hide');
+  const lb=lResult?listeningBand(lResult.score):0, rb=rResult?readingBand(rResult.score):0;
   const box=document.getElementById('modalBox');
   box.innerHTML='<h2>Your Results</h2>'+
     (lResult.unmarked ? '<div class="keynote"><b>Listening is not marked.</b> The official answer key for this listening paper was not supplied, so your listening answers are shown below but not scored. Once the key is added to the file, the Listening band appears here automatically.</div>' : '')+
@@ -1107,14 +1252,18 @@ function showResults(){
         '<div class="band-card"><div class="bl">Listening</div><div class="bn">—</div><div class="bs">answer key not supplied</div></div>' :
         '<div class="band-card"><div class="bl">Listening</div><div class="bn">'+lb+'</div><div class="bs">'+lResult.score+' / 40</div></div>')+
       '<div class="band-card"><div class="bl">Reading</div><div class="bn">'+rb+'</div><div class="bs">'+rResult.score+' / 40</div></div>'+
+      '<div class="band-card"><div class="bl">Writing</div><div class="bn">✓</div><div class="bs">'+(countWords(WANS[1])+countWords(WANS[2]))+' words written</div></div>'+
     '</div>'+
     '<div class="res-sec-h">Listening — answers</div>'+resultTable(lResult.rows)+
     '<div class="res-sec-h">Reading — answers</div>'+resultTable(rResult.rows)+
+    '<div class="res-sec-h">Writing — your answers</div>'+writingResultsHTML()+
+    '<div class="m-actions" style="margin:0 0 6px;"><button class="sec" id="mPdf">⬇ Export Writing as PDF</button></div>'+
     '<p class="res-quote">“Don’t watch the clock; do what it does. Keep going.” — Sam Levenson</p>'+
-    '<p class="res-tg"><a href="https://t.me/fealkoboi" target="_blank" rel="noopener">@fealkoboi</a></p>'+
+    '<p class="res-tg"><a href="https://t.me/adxamovv7" target="_blank" rel="noopener">@adxamovv7</a></p>'+
     '<div class="m-actions"><button id="mHome">Back to home</button></div>';
   document.getElementById('modalOverlay').classList.add('open');
   document.getElementById('modalOverlay').dataset.dismiss='0';
+  const pdfBtn=document.getElementById('mPdf'); if(pdfBtn) pdfBtn.addEventListener('click',exportWritingPDF);
   document.getElementById('mHome').addEventListener('click',function(){ closeModal(); CONFETTI.stop(); showHome(); });
   CONFETTI.celebrate();
 }
@@ -1235,12 +1384,14 @@ document.addEventListener('mousedown',e=>{ if(!popup.contains(e.target)){ const 
 /* ============================ ADMIN (double-click IELTS logo → password) ============================ */
 let adminUnlocked=false;
 document.querySelector('.logo').addEventListener('dblclick',()=>{
-  if(!adminUnlocked){ const p=prompt('Admin password:'); if(p!=='fealko-im'){ if(p!==null) alert('Incorrect password.'); return; } adminUnlocked=true; }
+  if(!adminUnlocked){ const p=prompt('Admin password:'); if(p!=='adxamov'){ if(p!==null) alert('Incorrect password.'); return; } adminUnlocked=true; }
   if(active===L){ TIMER.stop(); endListening(); }
   else if(active===R){ TIMER.stop(); endReading(); }
+  else if(!wapp.classList.contains('hide')){ TIMER.stop(); endWriting(); }
   else { alert('Admin unlocked. Start Listening or Reading, then double-click the IELTS logo to end that section immediately (no waiting for the timer).'); }
 });
 
+buildWriting();
 showHome();
 </script>
 </body>
