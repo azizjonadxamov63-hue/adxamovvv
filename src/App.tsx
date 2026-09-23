@@ -46,6 +46,7 @@ import ReadingTest6 from "./pages/ReadingTest6";
 import ReadingTest7 from "./pages/ReadingTest7";
 import ReadingTest8 from "./pages/ReadingTest8";
 import RealExamSpeaking from "./pages/RealExamSpeaking";
+import FullMock from "./pages/FullMock";
 
 const queryClient = new QueryClient();
 
