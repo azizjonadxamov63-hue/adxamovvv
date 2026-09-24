@@ -96,6 +96,7 @@ const AppLayout = () => {
         <Route path="/reading-test-8" element={<ReadingTest8 />} />
         <Route path="/speaking-mock" element={<RealExamSpeaking />} />
         <Route path="/real-exam-speaking" element={<RealExamSpeaking />} />
+        <Route path="/mock" element={<FullMock />} />
         <Route path="/login" element={<Login />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

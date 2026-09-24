@@ -1432,6 +1432,15 @@ const Practice = () => {
             {activeTab === "writing" && <WritingTab />}
             {activeTab === "articles" && <ArticlesTab />}
             {activeTab === "speaking" && <SpeakingTab />}
+            {activeTab === "mock" && (
+              <iframe
+                src="/full-mock-1.html"
+                title="IELTS Full Mock"
+                className="w-full border-0 rounded-xl"
+                style={{ height: "calc(100vh - 140px)", minHeight: 600 }}
+                allow="autoplay"
+              />
+            )}
 
           </motion.div>
         </div>
