@@ -281,6 +281,7 @@
   .wres .wtext { white-space:pre-wrap; }
   #confettiCanvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:100; }
 </style>
+<script src="/jspdf.umd.min.js"></script>
 </head>
 <body>
 
@@ -1213,24 +1214,34 @@ function writingResultsHTML(){
       '<div class="wtext">'+esc(txt||'(No answer written)')+'</div></div>';
   }).join('');
 }
-function exportWritingPDF(){
-  const w=window.open('','_blank');
-  if(!w){ alert('Please allow pop-ups to export your writing as PDF.'); return; }
-  let body='<h1>IELTS Full Mock — Writing answers</h1><p class="meta">'+new Date().toLocaleString()+'</p>';
-  WRITING_TASKS.forEach(function(T){
-    const txt=String(WANS[T.n]||'').trim();
-    body+='<h2>'+T.heading+' — '+countWords(txt)+' words</h2>'+
-      '<div class="q">'+esc(T.prompt.replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,''))+'</div>'+
-      '<div class="a">'+esc(txt||'(No answer written)')+'</div>';
-  });
-  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>IELTS Full Mock - Writing answers</title>'+
-    '<style>body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:32px;line-height:1.7;}'+
-    'h1{font-size:20px;margin:0 0 4px;}h2{font-size:16px;margin:26px 0 8px;border-bottom:1px solid #bbb;padding-bottom:4px;}'+
-    '.meta{color:#666;font-size:12px;margin:0 0 18px;}.q{font-size:13px;color:#444;white-space:pre-wrap;margin:0 0 12px;}'+
-    '.a{font-size:14px;white-space:pre-wrap;}@media print{body{margin:16mm;}}</style></head><body>'+body+'</body></html>');
-  w.document.close();
-  setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} },300);
+function pdfClean(t){ return String(t==null?'':t).replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u2026/g,'...').replace(/[^\x00-\xFF\n]/g,''); }
+function makePDF(sections){
+  if(!window.jspdf){ alert('PDF tool is still loading, please try again in a moment.'); return null; }
+  const doc=new window.jspdf.jsPDF({unit:'pt',format:'a4'}); const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight(), M=48; let y=M;
+  function line(txt,size,bold,color){ doc.setFont('helvetica',bold?'bold':'normal'); doc.setFontSize(size); doc.setTextColor.apply(doc,color||[17,17,17]);
+    doc.splitTextToSize(pdfClean(txt),W-2*M).forEach(function(l){ if(y>H-M){ doc.addPage(); y=M; } doc.text(l,M,y); y+=size*1.45; }); }
+  line('IELTS Full Mock - Adxamov\'s IELTS',18,true); line(new Date().toLocaleString(),10,false,[100,100,100]); y+=8;
+  sections.forEach(function(sec){ y+=10; line(sec.title,15,true,[226,35,26]); (sec.lines||[]).forEach(function(l){ line(l.t,l.s||11,l.b,l.c); if(l.gap) y+=l.gap; }); });
+  y+=14; line('All rights reserved by Adxamov Aziz - t.me/adxamovv7',9,false,[120,120,120]);
+  return doc;
 }
+function sectionFor(kind){
+  if(kind==='writing') return {title:'Writing', lines:[].concat.apply([],WRITING_TASKS.map(function(T){ const txt=String(WANS[T.n]||'').trim(), c=countWords(txt);
+    return [{t:T.heading+' - '+c+' words'+(c<T.minWords?' (below '+T.minWords+'-word minimum)':''),s:13,b:true},{t:T.prompt,s:10,c:[80,80,80],gap:4},{t:txt||'(No answer written)',s:11,gap:10}]; }))};
+  const res=kind==='listening'?lResult:rResult, name=kind==='listening'?'Listening':'Reading';
+  if(!res) return {title:name,lines:[{t:'Not completed.'}]};
+  const band=kind==='listening'?listeningBand(res.score):readingBand(res.score);
+  const head=res.unmarked?'Not marked (answer key not supplied)':('Score: '+res.score+' / 40   -   Band '+band);
+  return {title:name, lines:[{t:head,s:12,b:true,gap:4}].concat(res.rows.map(function(r){
+    const mark=r.unmarked?'not marked':(r.partial!==undefined?(r.partial+'/'+r.outOf):(r.ok?'Correct':'Wrong'));
+    return {t:'Q'+r.n+':  Your answer: '+(r.user||'(blank)')+'   |   Key: '+(r.unmarked?'-':(r.correct||''))+'   |   '+mark, s:10, c:r.unmarked?[17,17,17]:(r.ok?[20,120,50]:[190,30,30])}; }))};
+}
+function exportPDF(kind){
+  const kinds=kind==='all'?['listening','reading','writing']:[kind];
+  const doc=makePDF(kinds.map(sectionFor)); if(!doc) return;
+  doc.save('IELTS_Mock_'+(kind==='all'?'Full_Results':kind.charAt(0).toUpperCase()+kind.slice(1))+'.pdf');
+}
+function exportWritingPDF(){ exportPDF('writing'); }
 
 /* ============================ RESULTS ============================ */
 function resultTable(rows){
@@ -1257,13 +1268,13 @@ function showResults(){
     '<div class="res-sec-h">Listening — answers</div>'+resultTable(lResult.rows)+
     '<div class="res-sec-h">Reading — answers</div>'+resultTable(rResult.rows)+
     '<div class="res-sec-h">Writing — your answers</div>'+writingResultsHTML()+
-    '<div class="m-actions" style="margin:0 0 6px;"><button class="sec" id="mPdf">⬇ Export Writing as PDF</button></div>'+
+    '<div class="m-actions" style="margin:0 0 6px;"><button class="sec" data-pdf="listening">⬇ Listening PDF</button><button class="sec" data-pdf="reading">⬇ Reading PDF</button><button class="sec" data-pdf="writing">⬇ Writing PDF</button><button class="sec" data-pdf="all">⬇ All results PDF</button></div>'+
     '<p class="res-quote">“Don’t watch the clock; do what it does. Keep going.” — Sam Levenson</p>'+
     '<p class="res-tg"><a href="https://t.me/adxamovv7" target="_blank" rel="noopener">@adxamovv7</a></p>'+
     '<div class="m-actions"><button id="mHome">Back to home</button></div>';
   document.getElementById('modalOverlay').classList.add('open');
   document.getElementById('modalOverlay').dataset.dismiss='0';
-  const pdfBtn=document.getElementById('mPdf'); if(pdfBtn) pdfBtn.addEventListener('click',exportWritingPDF);
+  box.querySelectorAll('[data-pdf]').forEach(function(b){ b.addEventListener('click',function(){ exportPDF(b.dataset.pdf); }); });
   document.getElementById('mHome').addEventListener('click',function(){ closeModal(); CONFETTI.stop(); showHome(); });
   CONFETTI.celebrate();
 }
