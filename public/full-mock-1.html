@@ -1100,14 +1100,16 @@ function startListening(){
   LISTENING_AUDIO.currentTime=0;
   AUDIO_BTN.classList.remove('hide');
   AUDIO_STATUS.classList.remove('hide');
-  updateAudioUI();
+  updateAudioUI(); showSecSubmit('listening');
 }
 function endListening(){
   LISTENING_AUDIO.pause();
   LISTENING_AUDIO.currentTime=0;
   AUDIO_BTN.classList.add('hide');
   AUDIO_STATUS.classList.add('hide');
-  lResult=L.grade(L_KEY); listeningDone=true; closeModal(); showHome();
+  lResult=L.grade(L_KEY); listeningDone=true; closeModal(); saveTest1();
+  hideSecSubmit(); TIMER.stop(); enterTest(R,lapp.nextElementSibling&&false||rapp,rfoot); lapp.classList.add('hide'); lfoot.classList.add('hide');
+  R.enter(); TIMER.start(READING_SECONDS, endReading); showSecSubmit('reading');
 }
 
 document.getElementById('startReading').addEventListener('click',function(){
@@ -1120,9 +1122,25 @@ document.getElementById('startReading').addEventListener('click',function(){
     '</ul>'+
     '<div class="m-actions"><button class="sec" id="mCancel">Cancel</button><button id="mGo">➜ Start Reading</button></div>', false);
   document.getElementById('mCancel').addEventListener('click',closeModal);
-  document.getElementById('mGo').addEventListener('click',function(){ closeModal(); enterTest(R,rapp,rfoot); R.enter(); TIMER.start(READING_SECONDS, endReading); });
+  document.getElementById('mGo').addEventListener('click',function(){ closeModal(); enterTest(R,rapp,rfoot); R.enter(); TIMER.start(READING_SECONDS, endReading); showSecSubmit('reading'); });
 });
-function endReading(){ rResult=R.grade(R_KEY); readingDone=true; closeModal(); showHome(); }
+function endReading(){ rResult=R.grade(R_KEY); readingDone=true; closeModal(); saveTest1(); hideSecSubmit(); TIMER.stop();
+  rapp.classList.add('hide'); rfoot.classList.add('hide'); btnNotes.classList.add('hide'); startWriting(); }
+/* ---- Test 1 section submit buttons ---- */
+const SEC_BTN=document.createElement('button'); SEC_BTN.id='secSubmit'; SEC_BTN.className='wcheck hide';
+SEC_BTN.style.cssText='position:fixed;left:26px;bottom:74px;z-index:40;box-shadow:0 4px 14px rgba(0,0,0,.25)';
+document.body.appendChild(SEC_BTN);
+function showSecSubmit(kind){ SEC_BTN.dataset.kind=kind; SEC_BTN.textContent=kind==='listening'?'Submit Answers & Move to Reading Test':'Submit Answers & Move to Writing'; SEC_BTN.classList.remove('hide'); }
+function hideSecSubmit(){ SEC_BTN.classList.add('hide'); }
+SEC_BTN.addEventListener('click',function(){ const k=SEC_BTN.dataset.kind, next=k==='listening'?'Reading':'Writing';
+  showModal('<h2>Submit '+(k==='listening'?'Listening':'Reading')+'?</h2><p>Your answers will be saved and you will move to the <b>'+next+'</b> section. You cannot return to this section.</p>'+
+    '<div class="m-actions"><button class="sec" id="mCancel">Cancel</button><button id="mGo">Submit & Continue</button></div>', false);
+  document.getElementById('mCancel').addEventListener('click',closeModal);
+  document.getElementById('mGo').addEventListener('click',function(){ closeModal(); if(k==='listening') endListening(); else endReading(); }); });
+function saveTest1(){ try{ localStorage.setItem('ielts-mock-test1-v1', JSON.stringify({ savedAt:new Date().toISOString(),
+  listening: lResult?lResult.rows.map(function(r){return {q:r.n,answer:r.user||''};}):null,
+  reading: rResult?rResult.rows.map(function(r){return {q:r.n,answer:r.user||''};}):null,
+  writing: (typeof WANS!=='undefined')?{task1:WANS[1],task2:WANS[2]}:null, done: !!(typeof writingDone!=='undefined'&&writingDone) })); }catch(e){} }
 
 /* ============================ WRITING ============================ */
 const WRITING_SECONDS = 60*60;
@@ -1174,13 +1192,13 @@ function buildWritingFooter(){
   WRITING_TASKS.forEach(function(T){
     html+='<button class="wtab'+(T.n===wActive?' active':'')+'" data-task="'+T.n+'">Task '+T.n+' — '+countWords(WANS[T.n])+' words</button>';
   });
-  html+='<button class="wcheck" id="btnCheckAll">Check All Answers</button></div>';
+  html+='<button class="wcheck" id="btnCheckAll">Submit &amp; Save Answers</button></div>';
   wfoot.innerHTML=html;
   wfoot.querySelectorAll('.wtab').forEach(function(b){ b.addEventListener('click',function(){ showWTask(+b.dataset.task); }); });
   document.getElementById('btnCheckAll').addEventListener('click',function(){
     showModal('<h2>Check All Answers</h2>'+
       '<p>This ends the Writing test and shows your Listening, Reading and Writing results together.</p>'+
-      '<div class="m-actions"><button class="sec" id="mCancel">Keep writing</button><button id="mGo">Check All Answers</button></div>', false);
+      '<div class="m-actions"><button class="sec" id="mCancel">Keep writing</button><button id="mGo">Submit &amp; Save Answers</button></div>', false);
     document.getElementById('mCancel').addEventListener('click',closeModal);
     document.getElementById('mGo').addEventListener('click',function(){ closeModal(); TIMER.stop(); endWriting(); });
   });
@@ -1204,7 +1222,8 @@ function startWriting(){
   showWTask(1); TIMER.start(WRITING_SECONDS, endWriting);
 }
 function endWriting(){
-  TIMER.stop(); writingDone=true; showResults();
+  TIMER.stop(); writingDone=true; saveTest1(); showResults();
+  setTimeout(function(){ try{ exportPDF('all'); }catch(e){ console.error(e); } }, 300);
 }
 function writingResultsHTML(){
   return WRITING_TASKS.map(function(T){
@@ -1220,7 +1239,7 @@ function makePDF(sections){
   const doc=new window.jspdf.jsPDF({unit:'pt',format:'a4'}); const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight(), M=48; let y=M;
   function line(txt,size,bold,color){ doc.setFont('helvetica',bold?'bold':'normal'); doc.setFontSize(size); doc.setTextColor.apply(doc,color||[17,17,17]);
     doc.splitTextToSize(pdfClean(txt),W-2*M).forEach(function(l){ if(y>H-M){ doc.addPage(); y=M; } doc.text(l,M,y); y+=size*1.45; }); }
-  line('IELTS Full Mock - Adxamov\'s IELTS',18,true); line(new Date().toLocaleString(),10,false,[100,100,100]); y+=8;
+  line('Test 1 - IELTS Full Mock - Adxamov\'s IELTS',18,true); line(new Date().toLocaleString(),10,false,[100,100,100]); y+=8;
   sections.forEach(function(sec){ y+=10; line(sec.title,15,true,[226,35,26]); (sec.lines||[]).forEach(function(l){ line(l.t,l.s||11,l.b,l.c); if(l.gap) y+=l.gap; }); });
   y+=14; line('All rights reserved by Adxamov Aziz - t.me/adxamovv7',9,false,[120,120,120]);
   return doc;
@@ -1239,7 +1258,7 @@ function sectionFor(kind){
 function exportPDF(kind){
   const kinds=kind==='all'?['listening','reading','writing']:[kind];
   const doc=makePDF(kinds.map(sectionFor)); if(!doc) return;
-  doc.save('IELTS_Mock_'+(kind==='all'?'Full_Results':kind.charAt(0).toUpperCase()+kind.slice(1))+'.pdf');
+  doc.save((kind==='all'?'Test_1_All_Answers':'Test_1_':kind.charAt(0).toUpperCase()+kind.slice(1))+'.pdf');
 }
 function exportWritingPDF(){ exportPDF('writing'); }
 
