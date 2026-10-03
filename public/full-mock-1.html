@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>IELTS Full Mock – Listening, Reading &amp; Writing</title>
+<title>Test 1 – IELTS Full Mock – Listening, Reading &amp; Writing</title>
 <style>
   :root {
     --font-scale: 1;
@@ -1108,7 +1108,7 @@ function endListening(){
   AUDIO_BTN.classList.add('hide');
   AUDIO_STATUS.classList.add('hide');
   lResult=L.grade(L_KEY); listeningDone=true; closeModal(); saveTest1();
-  hideSecSubmit(); TIMER.stop(); enterTest(R,lapp.nextElementSibling&&false||rapp,rfoot); lapp.classList.add('hide'); lfoot.classList.add('hide');
+  hideSecSubmit(); TIMER.stop(); enterTest(R,rapp,rfoot); lapp.classList.add('hide'); lfoot.classList.add('hide');
   R.enter(); TIMER.start(READING_SECONDS, endReading); showSecSubmit('reading');
 }
 
@@ -1258,7 +1258,7 @@ function sectionFor(kind){
 function exportPDF(kind){
   const kinds=kind==='all'?['listening','reading','writing']:[kind];
   const doc=makePDF(kinds.map(sectionFor)); if(!doc) return;
-  doc.save((kind==='all'?'Test_1_All_Answers':'Test_1_':kind.charAt(0).toUpperCase()+kind.slice(1))+'.pdf');
+  doc.save(kind==='all'?'Test_1_All_Answers.pdf':'Test_1_'+kind.charAt(0).toUpperCase()+kind.slice(1)+'.pdf');
 }
 function exportWritingPDF(){ exportPDF('writing'); }
 
