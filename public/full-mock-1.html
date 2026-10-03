@@ -1128,7 +1128,7 @@ function endReading(){ rResult=R.grade(R_KEY); readingDone=true; closeModal(); s
   rapp.classList.add('hide'); rfoot.classList.add('hide'); btnNotes.classList.add('hide'); startWriting(); }
 /* ---- Test 1 section submit buttons ---- */
 const SEC_BTN=document.createElement('button'); SEC_BTN.id='secSubmit'; SEC_BTN.className='wcheck hide';
-SEC_BTN.style.cssText='position:fixed;left:26px;bottom:74px;z-index:40;box-shadow:0 4px 14px rgba(0,0,0,.25)';
+SEC_BTN.style.cssText='position:fixed;right:26px;bottom:74px;z-index:40;box-shadow:0 4px 14px rgba(0,0,0,.25);padding:6px 12px;font-size:12px';
 document.body.appendChild(SEC_BTN);
 function showSecSubmit(kind){ SEC_BTN.dataset.kind=kind; SEC_BTN.textContent=kind==='listening'?'Submit Answers & Move to Reading Test':'Submit Answers & Move to Writing'; SEC_BTN.classList.remove('hide'); }
 function hideSecSubmit(){ SEC_BTN.classList.add('hide'); }
