@@ -1393,6 +1393,7 @@ const SpeakingTab = () => {
 /* ═══════════════════ MAIN PRACTICE PAGE ═══════════════════ */
 const Practice = () => {
   const [activeTab, setActiveTab] = useState("listening");
+  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen pt-20">
