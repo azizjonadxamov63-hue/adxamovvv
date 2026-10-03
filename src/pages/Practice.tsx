@@ -1433,13 +1433,18 @@ const Practice = () => {
             {activeTab === "articles" && <ArticlesTab />}
             {activeTab === "speaking" && <SpeakingTab />}
             {activeTab === "mock" && (
-              <iframe
-                src="/full-mock-1.html"
-                title="IELTS Full Mock"
-                className="w-full border-0 rounded-xl"
-                style={{ height: "calc(100vh - 140px)", minHeight: 600 }}
-                allow="autoplay"
-              />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="glass-card rounded-2xl border border-border p-6 flex flex-col gap-3">
+                  <h3 className="text-xl font-bold text-foreground">Test 1</h3>
+                  <p className="text-sm text-muted-foreground">Full IELTS mock: Listening → Reading → Writing. Your answers are saved and downloaded as a PDF at the end.</p>
+                  <button
+                    onClick={() => navigate("/mock/test-1")}
+                    className="mt-auto self-start rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
+                  >
+                    Start Test 1 →
+                  </button>
+                </div>
+              </div>
             )}
 
           </motion.div>

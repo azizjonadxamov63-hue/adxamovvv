@@ -1240,7 +1240,7 @@ function makePDF(sections){
   function line(txt,size,bold,color){ doc.setFont('helvetica',bold?'bold':'normal'); doc.setFontSize(size); doc.setTextColor.apply(doc,color||[17,17,17]);
     doc.splitTextToSize(pdfClean(txt),W-2*M).forEach(function(l){ if(y>H-M){ doc.addPage(); y=M; } doc.text(l,M,y); y+=size*1.45; }); }
   line('Test 1 - IELTS Full Mock - Adxamov\'s IELTS',18,true); line(new Date().toLocaleString(),10,false,[100,100,100]); y+=8;
-  sections.forEach(function(sec){ y+=10; line(sec.title,15,true,[226,35,26]); (sec.lines||[]).forEach(function(l){ line(l.t,l.s||11,l.b,l.c); if(l.gap) y+=l.gap; }); });
+  sections.forEach(function(sec){ y+=10; line('Test 1 -> '+sec.title,15,true,[226,35,26]); (sec.lines||[]).forEach(function(l){ line(l.t,l.s||11,l.b,l.c); if(l.gap) y+=l.gap; }); });
   y+=14; line('All rights reserved by Adxamov Aziz - t.me/adxamovv7',9,false,[120,120,120]);
   return doc;
 }
