@@ -8,6 +8,13 @@
       "when": 1791546015243,
       "tag": "0000_coins_shop",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791559328993,
+      "tag": "0001_update_coin_amounts",
+      "breakpoints": true
     }
   ]
 }

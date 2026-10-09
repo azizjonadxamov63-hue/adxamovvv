@@ -65,9 +65,9 @@ const Shop = () => {
 
               <div className="grid gap-2 mb-8 text-sm text-muted-foreground p-4 rounded-2xl border border-border bg-card">
                 <p className="font-heading font-semibold text-foreground">How to earn</p>
-                <p>• Completed IELTS test (Reading, Listening, Writing, Speaking): <b className="text-foreground">10 coins</b></p>
-                <p>• Daily Question correct answer: <b className="text-foreground">5 coins</b></p>
-                <p>• Grammar exercise correct answer: <b className="text-foreground">5 coins</b></p>
+                <p>• Completed IELTS test (Reading, Listening, Writing, Speaking): <b className="text-foreground">5 coins</b></p>
+                <p>• Daily Question correct answer: <b className="text-foreground">1 coin</b></p>
+                <p>• Grammar exercise correct answer: <b className="text-foreground">1 coin</b></p>
               </div>
 
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="p-6 rounded-2xl border border-border bg-card">
