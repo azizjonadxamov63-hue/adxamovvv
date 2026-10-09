@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { Navigate } from "react-router-dom";
@@ -55,6 +56,7 @@ const queryClient = new QueryClient();
 const HIDE_CHROME_ROUTES = ["/listening-test", "/listening-test-2", "/listening-test-3", "/listening-test-4", "/listening-test-5", "/listening-test-6", "/listening-test-7", "/listening-test-8", "/listening-test-9", "/reading-test", "/reading-test-2", "/reading-test-3", "/reading-test-4", "/reading-test-5", "/reading-test-6", "/reading-test-7", "/reading-test-8", "/mock", "/mock/test-1"];
 
 const AppLayout = () => {
+  useEffect(() => startCoinSync(), []);
   const location = useLocation();
   const hideChrome = HIDE_CHROME_ROUTES.includes(location.pathname);
 
