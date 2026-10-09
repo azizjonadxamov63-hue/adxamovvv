@@ -14,13 +14,72 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      coin_redemptions: {
+        Row: {
+          cost: number
+          created_at: string
+          id: string
+          item: string
+          user_key: string
+        }
+        Insert: {
+          cost: number
+          created_at?: string
+          id?: string
+          item: string
+          user_key: string
+        }
+        Update: {
+          cost?: number
+          created_at?: string
+          id?: string
+          item?: string
+          user_key?: string
+        }
+        Relationships: []
+      }
+      coin_rewards: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          reward_key: string
+          user_key: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          reward_key: string
+          user_key: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          reward_key?: string
+          user_key?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      award_coins: {
+        Args: { p_reward: string; p_user: string }
+        Returns: number
+      }
+      coin_balance: { Args: { p_user: string }; Returns: number }
+      has_redeemed: {
+        Args: { p_item: string; p_user: string }
+        Returns: boolean
+      }
+      redeem_reward: {
+        Args: { p_item: string; p_user: string }
+        Returns: number
+      }
     }
     Enums: {
       [_ in never]: never
