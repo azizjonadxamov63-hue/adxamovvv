@@ -48,7 +48,7 @@ const DailyChallenge = () => {
             <div className="flex items-center gap-2 mb-4">
               <Zap className="w-5 h-5 text-primary" />
               <span className="text-sm font-semibold text-primary">{challenge.type.charAt(0).toUpperCase() + challenge.type.slice(1)} Challenge</span>
-              <span className="ml-auto text-xs text-muted-foreground">+{challenge.points} points</span>
+              <span className="ml-auto text-xs text-muted-foreground">+1 coin</span>
             </div>
 
             <h3 className="font-heading font-semibold text-lg mb-2">{challenge.title}</h3>
