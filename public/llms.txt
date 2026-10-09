@@ -21,4 +21,4 @@
 
 ## Optional
 
-- [Leaderboard](/leaderboard): Community practice score rankings.
+- [Shop](/shop): Spend practice coins on rewards.

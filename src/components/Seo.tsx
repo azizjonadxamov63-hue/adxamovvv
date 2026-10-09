@@ -72,10 +72,10 @@ const ROUTE_META: Record<string, Meta> = {
     description:
       "Build a study streak with a fresh daily IELTS challenge covering grammar, vocabulary and exam skills.",
   },
-  "/leaderboard": {
-    title: "IELTS Leaderboard — Compare Your Progress",
+  "/shop": {
+    title: "Coin Shop — Rewards for IELTS Practice",
     description:
-      "See how your IELTS practice scores and streaks compare with other students on the Adxamov's IELTS leaderboard.",
+      "Earn coins by completing IELTS tests, grammar and daily questions, and redeem rewards.",
   },
   "/study-planner": {
     title: "IELTS Study Planner — Personalised Coach",

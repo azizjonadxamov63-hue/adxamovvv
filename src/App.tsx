@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -28,7 +30,8 @@ import Grammar from "./pages/Grammar";
 import SpeakingGenerator from "./pages/SpeakingGenerator";
 import ModelAnswers from "./pages/ModelAnswers";
 import DailyChallenge from "./pages/DailyChallenge";
-import Leaderboard from "./pages/Leaderboard";
+import Shop from "./pages/Shop";
+import { startCoinSync } from "./lib/coins";
 import MistakeAnalysis from "./pages/MistakeAnalysis";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
@@ -53,6 +56,7 @@ const queryClient = new QueryClient();
 const HIDE_CHROME_ROUTES = ["/listening-test", "/listening-test-2", "/listening-test-3", "/listening-test-4", "/listening-test-5", "/listening-test-6", "/listening-test-7", "/listening-test-8", "/listening-test-9", "/reading-test", "/reading-test-2", "/reading-test-3", "/reading-test-4", "/reading-test-5", "/reading-test-6", "/reading-test-7", "/reading-test-8", "/mock", "/mock/test-1"];
 
 const AppLayout = () => {
+  useEffect(() => startCoinSync(), []);
   const location = useLocation();
   const hideChrome = HIDE_CHROME_ROUTES.includes(location.pathname);
 
@@ -79,7 +83,8 @@ const AppLayout = () => {
         <Route path="/speaking-generator" element={<SpeakingGenerator />} />
         <Route path="/model-answers" element={<ModelAnswers />} />
         <Route path="/daily-challenge" element={<DailyChallenge />} />
-        <Route path="/leaderboard" element={<Leaderboard />} />
+        <Route path="/shop" element={<Shop />} />
+        <Route path="/leaderboard" element={<Navigate to="/shop" replace />} />
         <Route path="/mistake-analysis" element={<MistakeAnalysis />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/listening-test-3" element={<ListeningTest3 />} />
