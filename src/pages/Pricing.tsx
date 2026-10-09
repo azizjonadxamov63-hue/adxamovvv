@@ -11,7 +11,7 @@ const included = [
   "Grammar practice across all 12 tenses",
   "Vocabulary builder with flashcards & quizzes",
   "Study Planner, missions and progress tracking",
-  "My Attempts history and Leaderboard",
+  "My Attempts history and Coin Shop",
 ];
 
 const Pricing = () => {

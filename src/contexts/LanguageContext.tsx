@@ -15,6 +15,7 @@ const translations: Record<string, Record<Lang, string>> = {
   "nav.dashboard": { en: "Dashboard", uz: "Boshqaruv paneli" },
   "nav.daily": { en: "Daily Challenge", uz: "Kunlik topshiriq" },
   "nav.leaderboard": { en: "Leaderboard", uz: "Reyting" },
+  "nav.shop": { en: "Shop", uz: "Do'kon" },
   "nav.planner": { en: "Study Planner", uz: "O'quv rejasi" },
   "nav.models": { en: "Model Answers", uz: "Namuna javoblar" },
   "nav.speaking_gen": { en: "Speaking Generator", uz: "Speaking generator" },

@@ -1,3 +1,4 @@
+import { awardCoins } from "@/lib/coins";
 import { useState } from "react";
 import { logActivity } from "@/lib/activityLog";
 import { motion } from "framer-motion";
@@ -20,6 +21,7 @@ const DailyChallenge = () => {
   const handleSubmit = () => {
     if (!selected) return;
     setSubmitted(true);
+    if (isCorrect && user) awardCoins(`daily:${challenge.id}`);
     if (isCorrect && user && !isCompleted) {
       addPoints(challenge.points);
       completeChallenge(challenge.id);

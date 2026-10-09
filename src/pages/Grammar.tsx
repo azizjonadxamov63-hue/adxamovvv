@@ -1,3 +1,4 @@
+import { awardCoins } from "@/lib/coins";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle2, XCircle, BookOpen, ChevronRight, RotateCcw, Sparkles, Clock, Layers, Zap, Target, Timer, TrendingUp, Trash2 } from "lucide-react";
@@ -129,6 +130,7 @@ const Grammar = () => {
     setAnswered(a => a + 1);
     if (opt === current.correctAnswer) {
       setScore(s => s + 1);
+      awardCoins(`grammar:${current.id}`);
       if (user) addPoints(2);
     }
   };
