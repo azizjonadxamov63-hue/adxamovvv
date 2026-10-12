@@ -50,6 +50,8 @@ import ReadingTest7 from "./pages/ReadingTest7";
 import ReadingTest8 from "./pages/ReadingTest8";
 import RealExamSpeaking from "./pages/RealExamSpeaking";
 import FullMock from "./pages/FullMock";
+import ListeningTest10 from "./pages/ListeningTest10";
+import ReadingTest9 from "./pages/ReadingTest9";
 
 const queryClient = new QueryClient();
 
@@ -58,7 +60,7 @@ const HIDE_CHROME_ROUTES = ["/listening-test", "/listening-test-2", "/listening-
 const AppLayout = () => {
   useEffect(() => startCoinSync(), []);
   const location = useLocation();
-  const hideChrome = HIDE_CHROME_ROUTES.includes(location.pathname);
+  const hideChrome = HIDE_CHROME_ROUTES.includes(location.pathname) || ["/listening-test-10", "/reading-test-9"].includes(location.pathname);
 
   return (
     <>
@@ -99,6 +101,8 @@ const AppLayout = () => {
         <Route path="/reading-test-6" element={<ReadingTest6 />} />
         <Route path="/reading-test-7" element={<ReadingTest7 />} />
         <Route path="/reading-test-8" element={<ReadingTest8 />} />
+        <Route path="/reading-test-9" element={<ReadingTest9 />} />
+        <Route path="/listening-test-10" element={<ListeningTest10 />} />
         <Route path="/speaking-mock" element={<RealExamSpeaking />} />
         <Route path="/real-exam-speaking" element={<RealExamSpeaking />} />
         <Route path="/mock" element={<FullMock />} />

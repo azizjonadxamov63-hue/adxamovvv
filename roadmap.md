@@ -1,0 +1,3 @@
+- [ ] Add Listening 9 and Reading 9 without changing exam content.
+- [ ] Remove VIP PACK and update Telegram links in the new tests only.
+- [ ] Verify navigation, audio, submission, and saved attempt history.

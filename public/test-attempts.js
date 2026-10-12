@@ -33,6 +33,8 @@
     "listening-test-8.html": { id: "l8", name: "Real Exam Listening 7", type: "listening" },
     "listening-test-9.html": { id: "l9", name: "Real Exam Listening 8", type: "listening" },
     "reading-test-8.html": { id: "r8", name: "Real Exam Reading 8", type: "reading" },
+    "reading-test-9.html": { id: "r9", name: "Real Exam Reading 9", type: "reading" },
+    "listening-test-10.html": { id: "l10", name: "Real Exam Listening 9", type: "listening" },
     "listening-test-3.html": { id: "l6", name: "Pre-Test Listening 1", type: "listening" }
   };
 
