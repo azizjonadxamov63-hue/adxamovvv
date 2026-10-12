@@ -76,7 +76,13 @@
     var m = meta();
     var correct, total, timeSpent = 0, results;
 
-    if (m.type === "reading") {
+    if (m.id === "r9") {
+      // Uploaded Reading 9 uses showResults(correct, answered, results, timeSpent).
+      correct = Number(args[0]) || 0;
+      total = typeof window.getTotalQuestionCount === "function" ? window.getTotalQuestionCount() : 40;
+      timeSpent = Number(args[3]) || 0;
+      results = args[2];
+    } else if (m.type === "reading") {
       // showResults(score, correct, total, timeSpent, results)
       correct = Number(args[1]) || 0;
       total = Number(args[2]) || 40;
