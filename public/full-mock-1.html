@@ -243,6 +243,20 @@
   .modal .m-actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:18px; }
   .modal button { border:none; padding:11px 24px; font-size:15px; font-weight:700; border-radius:6px; cursor:pointer; background:var(--arrow-next); color:#fff; }
   .modal button.sec { background:var(--banner); color:var(--text); border:1px solid var(--border); font-weight:600; }
+  .listening-guide h2 { text-align:left; margin-bottom:6px; }
+  .listening-guide .guide-intro { color:var(--text-muted); }
+  .guide-video { aspect-ratio:16 / 9; width:100%; background:var(--banner); margin:18px 0; border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+  .guide-video iframe, .guide-video > div { width:100%; height:100%; border:0; }
+  .guide-source { color:var(--text-muted); font-size:13px; margin-bottom:16px; }
+  .guide-source a { color:var(--accent); }
+  .guide-steps { list-style:none; padding:0; margin:16px 0; counter-reset:guide; }
+  .guide-steps li { counter-increment:guide; display:grid; grid-template-columns:28px 1fr; gap:10px; padding:12px 0; border-bottom:1px solid var(--border); font-size:14px; line-height:1.6; }
+  .guide-steps li::before { content:counter(guide); color:var(--accent); font-weight:700; }
+  .guide-steps strong { display:block; color:var(--text); }
+  .listening-guide .guide-ready { background:var(--banner); padding:12px; border-radius:4px; font-size:14px; }
+  .listening-guide .m-actions { justify-content:flex-end; }
+  .listening-guide #mGo { background:var(--accent); color:var(--bg); }
+  @media (max-width:600px) { .modal-overlay:has(.listening-guide) { padding:12px; } .modal:has(.listening-guide) { padding:20px 16px; } }
   .band-cards { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin:10px 0 18px; }
   .band-card { border:1px solid var(--border); border-radius:10px; padding:16px 26px; text-align:center; min-width:150px; }
   .band-card .bl { font-size:14px; color:var(--text-muted); } .band-card .bn { font-size:34px; font-weight:800; color:var(--accent); }
@@ -1051,19 +1065,56 @@ function enterTest(engine, appEl, footEl){
   navarrows.classList.remove('hide'); btnNotes.classList.remove('hide'); active=engine; engine.buildFooter();
 }
 
+let listeningGuidePlayer=null, listeningGuideTimeout=null;
+function disposeListeningGuide(){
+  clearTimeout(listeningGuideTimeout);
+  if(listeningGuidePlayer){ listeningGuidePlayer.destroy(); listeningGuidePlayer=null; }
+}
+function listeningGuideFallback(){
+  disposeListeningGuide();
+  const video=document.getElementById('listeningGuideVideo');
+  const source=document.getElementById('listeningGuideSource');
+  if(video) video.classList.add('hide');
+  if(source) source.textContent='Listening instructions — read the steps below before starting.';
+}
+function loadListeningGuide(){
+  function createPlayer(){
+    if(!document.getElementById('listeningGuidePlayer') || !modalOverlay.classList.contains('open')) return;
+    listeningGuidePlayer=new window.YT.Player('listeningGuidePlayer',{
+      videoId:'_O2RHxsAugg',
+      playerVars:{playsinline:1,rel:0,origin:window.location.origin},
+      events:{onReady:function(){clearTimeout(listeningGuideTimeout);},onError:listeningGuideFallback}
+    });
+  }
+  listeningGuideTimeout=setTimeout(listeningGuideFallback,12000);
+  if(window.YT && window.YT.Player){ createPlayer(); return; }
+  window.onYouTubeIframeAPIReady=createPlayer;
+  if(!document.getElementById('listeningGuideAPI')){
+    const script=document.createElement('script');
+    script.id='listeningGuideAPI'; script.src='https://www.youtube.com/iframe_api';
+    script.onerror=listeningGuideFallback; document.head.appendChild(script);
+  }
+}
 document.getElementById('startListening').addEventListener('click',function(){
   if(this.classList.contains('disabled')) return;
-  showModal('<h2>Listening</h2>'+
-    '<p>Make sure your sound is turned on <b>before</b> you begin.</p>'+
-    '<p><b>Once the section starts, use the Play button next to the timer to play the audio.</b></p>'+
-    '<ul class="warn-list">'+
-      '<li>This section lasts <b>32 minutes 10 seconds</b> in total, timed to the audio, with time at the end to check your answers.</li>'+
-      '<li>The section <b>cannot be paused, stopped or ended early</b> once it starts.</li>'+
-      '<li>It ends <b>automatically</b> when the time is up, and you will then be taken back to the home screen to begin the Reading test.</li>'+
-    '</ul>'+
-    '<div class="m-actions"><button class="sec" id="mCancel">Cancel</button><button id="mGo">➜ Start Listening</button></div>', false);
-  document.getElementById('mCancel').addEventListener('click',closeModal);
-  document.getElementById('mGo').addEventListener('click',function(){ closeModal(); startListening(); });
+  showModal('<section class="listening-guide" aria-labelledby="listeningGuideTitle">'+
+    '<h2 id="listeningGuideTitle">Before you start Listening</h2>'+
+    '<p class="guide-intro">IELTS on computer · Listening instructions</p>'+
+    '<div class="guide-video" id="listeningGuideVideo"><div id="listeningGuidePlayer"></div></div>'+
+    '<div class="guide-source" id="listeningGuideSource">Official IELTS Listening tutorial. <a href="https://www.youtube.com/watch?v=_O2RHxsAugg" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div>'+
+    '<ol class="guide-steps">'+
+      '<li><div><strong>Four parts · 40 questions</strong>Listen to conversations and talks in everyday and academic situations. Read each part’s instructions before answering.</div></li>'+
+      '<li><div><strong>Check your sound</strong>Use headphones and set a comfortable volume. After you start, press Play beside the timer to begin the test recording. Aim to listen once, as in the real exam. Pausing the audio does not pause the timer.</div></li>'+
+      '<li><div><strong>Answer as you listen</strong>Type answers into the spaces, select options, or match items as instructed. Follow word and number limits exactly and check spelling. Use the question numbers to move between questions.</div></li>'+
+      '<li><div><strong>32 minutes 10 seconds in this mock</strong>The timer begins only when you press Start Listening below. Use the time provided in the recording to read and check answers. There is no separate 10-minute paper-test answer-transfer period; the official computer test provides a short final checking period.</div></li>'+
+      '<li><div><strong>Submit and continue to Reading</strong>Use Submit Answers &amp; Move to Reading Test at the bottom-right, then confirm. Your answers are saved and Reading begins. When time runs out, Listening submits automatically and advances to Reading. You cannot return to Listening after submission.</div></li>'+
+    '</ol>'+
+    '<p class="guide-ready">Your test audio and timer have not started. Continue when you are ready.</p>'+
+    '<div class="m-actions"><button class="sec" id="mCancel">Back</button><button id="mGo">Start Listening ➜</button></div></section>', false);
+  loadListeningGuide();
+  document.getElementById('mCancel').addEventListener('click',function(){ disposeListeningGuide(); closeModal(); document.getElementById('startListening').focus(); });
+  document.getElementById('mGo').addEventListener('click',function(){ disposeListeningGuide(); closeModal(); startListening(); });
+  document.getElementById('mGo').focus();
 });
 const LISTENING_AUDIO=document.getElementById('listeningAudio');
 const AUDIO_BTN=document.getElementById('btn-audio');

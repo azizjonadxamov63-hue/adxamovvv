@@ -1,3 +1,5 @@
 - [x] Add Listening 9 and Reading 9 without changing exam content.
 - [x] Remove VIP PACK and update Telegram links in the new tests only.
 - [x] Verify navigation, audio, submission, and saved attempt history.
+- [x] Add official Listening video guidance with a professional instruction-screen fallback to Mock Test only.
+- [x] Verify guidance precedes timer/audio start, fallback works, and answers save before Reading on desktop/laptop.
