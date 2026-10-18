@@ -38,9 +38,6 @@ const Navbar = () => {
     <nav className="fixed top-0 left-0 right-0 z-50 glass">
       <div className="container mx-auto flex items-center justify-between h-16 md:h-18">
         <Link to="/" className="flex items-center gap-2 group">
-          <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
-            <Target className="w-5 h-5 text-primary-foreground" />
-          </div>
           <span className="font-heading font-bold text-lg tracking-tight">
             Adxamov's <span className="text-primary">IELTS</span>
           </span>
