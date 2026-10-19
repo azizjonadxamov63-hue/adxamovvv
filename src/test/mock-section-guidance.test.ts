@@ -20,7 +20,7 @@ function setup() {
   const start = html.indexOf('let sectionGuidePlayer=');
   const end = html.indexOf('/* END SECTION GUIDANCE */', start);
   if (start < 0 || end < 0) throw new Error('Section guidance not found');
-  const open = new Function('showModal', 'closeModal', 'modalOverlay', html.slice(start, end) + ';return showSectionGuide;')(showModal, closeModal, overlay);
+  const open = new Function('showModal', 'closeModal', 'modalOverlay', 'showHome', html.slice(start, end) + ';return showSectionGuide;')(showModal, closeModal, overlay, vi.fn());
   return { open, destroy, failVideo: () => failVideo(), overlay };
 }
 
