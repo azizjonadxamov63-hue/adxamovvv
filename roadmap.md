@@ -3,3 +3,5 @@
 - [x] Verify navigation, audio, submission, and saved attempt history.
 - [x] Add official Listening video guidance with a professional instruction-screen fallback to Mock Test only.
 - [x] Verify guidance precedes timer/audio start, fallback works, and answers save before Reading on desktop/laptop.
+- [x] Add matching Reading and Writing videos with Start buttons before each section, including automatic transitions.
+- [x] Verify guidance fallback, unchanged section timing, answer preservation, and final results.

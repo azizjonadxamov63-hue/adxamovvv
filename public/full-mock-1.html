@@ -1107,7 +1107,7 @@ document.getElementById('startListening').addEventListener('click',function(){
       '<li><div><strong>Check your sound</strong>Use headphones and set a comfortable volume. After you start, press Play beside the timer to begin the test recording. Aim to listen once, as in the real exam. Pausing the audio does not pause the timer.</div></li>'+
       '<li><div><strong>Answer as you listen</strong>Type answers into the spaces, select options, or match items as instructed. Follow word and number limits exactly and check spelling. Use the question numbers to move between questions.</div></li>'+
       '<li><div><strong>32 minutes 10 seconds in this mock</strong>The timer begins only when you press Start Listening below. Use the time provided in the recording to read and check answers. There is no separate 10-minute paper-test answer-transfer period; the official computer test provides a short final checking period.</div></li>'+
-      '<li><div><strong>Automatic submission</strong>When time runs out, your Listening answers are saved automatically and Reading begins. You cannot return to Listening after submission.</div></li>'+
+      '<li><div><strong>Automatic submission</strong>When time runs out, your Listening answers are saved automatically and the Reading instructions appear. You cannot return to Listening after submission.</div></li>'+
     '</ol>'+
     '<p class="guide-ready">Your test audio and timer have not started. Continue when you are ready.</p>'+
     '<div class="m-actions"><button class="sec" id="mCancel">Back</button><button id="mGo">Start Listening ➜</button></div></section>', false);
@@ -1159,24 +1159,80 @@ function endListening(){
   AUDIO_BTN.classList.add('hide');
   AUDIO_STATUS.classList.add('hide');
   lResult=L.grade(L_KEY); listeningDone=true; closeModal(); saveTest1();
-  TIMER.stop(); enterTest(R,rapp,rfoot); lapp.classList.add('hide'); lfoot.classList.add('hide');
-  R.enter(); TIMER.start(READING_SECONDS, endReading);
+  TIMER.hide(); lapp.classList.add('hide'); lfoot.classList.add('hide');
+  showSectionGuide('Reading',startReading);
 }
+
+let sectionGuidePlayer=null, sectionGuideTimeout=null, sectionGuideSession=0;
+const SECTION_GUIDES={
+  Reading:{videoId:'Z0CvslTrL3Y',steps:[
+    ['Three passages · 40 questions','Read the academic texts and answer all 40 questions. The passage appears on the left and the questions on the right; scroll each side as needed.'],
+    ['60 minutes in total','There is no extra answer-transfer time. Your timer begins only after Start Reading and runs continuously until the section ends. Aim to spend about 20 minutes on each passage.'],
+    ['Follow each question’s instructions','Type your answers, select options, or match items as required. Observe word and number limits, check spelling, and distinguish False from Not Given carefully.'],
+    ['Navigate and review','Use the passage tabs and question numbers to move through the section. You can edit answers and mark questions for review before time runs out.'],
+    ['Automatic submission','At the end of the hour, your Reading answers are saved automatically and the Writing instructions appear. You cannot return to Reading after submission.']
+  ]},
+  Writing:{videoId:'VzY8rHkQGTo',steps:[
+    ['Two tasks · 60 minutes','Complete both Academic Writing tasks within one shared hour. Your timer begins only after Start Writing and does not pause when you switch tasks.'],
+    ['Task 1 · at least 150 words','Spend about 20 minutes describing the chart. Select the main features, include a clear overview, and make relevant comparisons using the information provided.'],
+    ['Task 2 · at least 250 words','Spend about 40 minutes answering the essay question. Address every part, present a clear position, and develop your ideas with reasons and relevant examples. Task 2 carries twice the weight of Task 1 in IELTS.'],
+    ['Write and check both answers','Type in the answer boxes and use the live word counts. Task 1 and Task 2 are separate pages; use the existing task buttons at the bottom to switch without losing your work. Check organisation, vocabulary, grammar, and spelling.'],
+    ['Automatic submission','When the hour ends, both Writing answers are saved automatically. Your combined Listening, Reading and Writing results appear, and the existing answers PDF is generated.']
+  ]}
+};
+function disposeSectionGuide(){
+  sectionGuideSession++;
+  clearTimeout(sectionGuideTimeout);
+  if(sectionGuidePlayer){ sectionGuidePlayer.destroy(); sectionGuidePlayer=null; }
+}
+function showSectionGuide(section,begin){
+  disposeSectionGuide();
+  const guide=SECTION_GUIDES[section], session=sectionGuideSession;
+  showModal('<section class="listening-guide" aria-labelledby="sectionGuideTitle">'+
+    '<h2 id="sectionGuideTitle">Before you start '+section+'</h2>'+
+    '<p class="guide-intro">IELTS on computer · '+section+' instructions</p>'+
+    '<div class="guide-video" id="sectionGuideVideo"><div id="sectionGuidePlayer"></div></div>'+
+    '<div class="guide-source" id="sectionGuideSource">Official British Council '+section+' tutorial. <a href="https://www.youtube.com/watch?v='+guide.videoId+'" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div>'+
+    '<ol class="guide-steps">'+guide.steps.map(function(step){return '<li><div><strong>'+step[0]+'</strong>'+step[1]+'</div></li>';}).join('')+'</ol>'+
+    '<p class="guide-ready">Your '+section+' timer has not started. Continue when you are ready.</p>'+
+    '<div class="m-actions"><button class="sec" id="mCancel">Back</button><button id="mGo">Start '+section+' ➜</button></div></section>',false);
+  function fallback(){
+    if(session!==sectionGuideSession) return;
+    disposeSectionGuide();
+    document.getElementById('sectionGuideVideo').classList.add('hide');
+    document.getElementById('sectionGuideSource').textContent=section+' instructions — read the steps below before starting.';
+  }
+  function createPlayer(){
+    if(session!==sectionGuideSession || !modalOverlay.classList.contains('open')) return;
+    sectionGuidePlayer=new window.YT.Player('sectionGuidePlayer',{
+      videoId:guide.videoId,
+      playerVars:{playsinline:1,rel:0,origin:window.location.origin},
+      events:{onReady:function(){if(session===sectionGuideSession) clearTimeout(sectionGuideTimeout);},onError:fallback}
+    });
+  }
+  sectionGuideTimeout=setTimeout(fallback,12000);
+  if(window.YT && window.YT.Player) createPlayer();
+  else{
+    window.onYouTubeIframeAPIReady=createPlayer;
+    if(!document.getElementById('listeningGuideAPI')){
+      const script=document.createElement('script');
+      script.id='listeningGuideAPI'; script.src='https://www.youtube.com/iframe_api';
+      script.onerror=fallback; document.head.appendChild(script);
+    }
+  }
+  document.getElementById('mCancel').addEventListener('click',function(){disposeSectionGuide();closeModal();showHome();document.getElementById('start'+section).focus();});
+  document.getElementById('mGo').addEventListener('click',function(){disposeSectionGuide();closeModal();begin();});
+  document.getElementById('mGo').focus();
+}
+/* END SECTION GUIDANCE */
 
 document.getElementById('startReading').addEventListener('click',function(){
   if(this.classList.contains('disabled')) return;
-  showModal('<h2>Reading</h2>'+
-    '<p>You have <b>1 hour</b> to answer all 40 questions across the three passages.</p>'+
-    '<ul class="warn-list">'+
-      '<li>The section <b>cannot be paused, stopped or ended early</b> once it starts.</li>'+
-      '<li>It ends <b>automatically</b> when the hour is up, and you will then be taken back to the home screen to begin the Writing test.</li>'+
-    '</ul>'+
-    '<div class="m-actions"><button class="sec" id="mCancel">Cancel</button><button id="mGo">➜ Start Reading</button></div>', false);
-  document.getElementById('mCancel').addEventListener('click',closeModal);
-  document.getElementById('mGo').addEventListener('click',function(){ closeModal(); enterTest(R,rapp,rfoot); R.enter(); TIMER.start(READING_SECONDS, endReading); });
+  showSectionGuide('Reading',startReading);
 });
+function startReading(){ enterTest(R,rapp,rfoot); R.enter(); TIMER.start(READING_SECONDS,endReading); }
 function endReading(){ rResult=R.grade(R_KEY); readingDone=true; closeModal(); saveTest1(); TIMER.stop();
-  rapp.classList.add('hide'); rfoot.classList.add('hide'); btnNotes.classList.add('hide'); startWriting(); }
+  rapp.classList.add('hide'); rfoot.classList.add('hide'); btnNotes.classList.add('hide'); TIMER.hide(); showSectionGuide('Writing',startWriting); }
 function saveTest1(){ try{ localStorage.setItem('ielts-mock-test1-v1', JSON.stringify({ savedAt:new Date().toISOString(),
   listening: lResult?lResult.rows.map(function(r){return {q:r.n,answer:r.user||''};}):null,
   reading: rResult?rResult.rows.map(function(r){return {q:r.n,answer:r.user||''};}):null,
@@ -1238,16 +1294,7 @@ function buildWritingFooter(){
 }
 document.getElementById('startWriting').addEventListener('click',function(){
   if(this.classList.contains('disabled')) return;
-  showModal('<h2>Writing</h2>'+
-    '<p>You have <b>1 hour</b> to complete <b>Task 1</b> and <b>Task 2</b>.</p>'+
-    '<ul class="warn-list">'+
-      '<li>Task 1: at least 150 words — about 20 minutes. Task 2: at least 250 words — about 40 minutes.</li>'+
-      '<li>Switch between the two tasks at any time using the buttons at the bottom.</li>'+
-      '<li>When time runs out, your answers are saved automatically and your Listening, Reading and Writing results appear together.</li>'+
-    '</ul>'+
-    '<div class="m-actions"><button class="sec" id="mCancel">Cancel</button><button id="mGo">➜ Start Writing</button></div>', false);
-  document.getElementById('mCancel').addEventListener('click',closeModal);
-  document.getElementById('mGo').addEventListener('click',function(){ closeModal(); startWriting(); });
+  showSectionGuide('Writing',startWriting);
 });
 function startWriting(){
   home.classList.add('hide'); wapp.classList.remove('hide'); wfoot.classList.remove('hide');
