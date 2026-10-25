@@ -240,49 +240,6 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Testimonials Preview */}
-      <section className="section-padding bg-background">
-        <div className="container mx-auto">
-          <SectionHeading
-            badge="Student Success"
-            title="Real Results, Real Stories"
-            subtitle="Hear from students who achieved their target band scores."
-          />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { name: "Dilnoza M.", text: "I went from 5.5 to 7.5 in just 2 months! The practice tests and strategies were exactly what I needed.", rating: 5 },
-              { name: "Jasurbek A.", text: "Eng yaxshi IELTS tayyorlov platformasi! Barcha materiallar juda foydali va tushunarli.", rating: 5 },
-              { name: "Madina K.", text: "The writing tips alone helped me jump from 6.0 to 7.0. Adxamov really knows what examiners want.", rating: 5 },
-            ].map((t, i) => (
-              <motion.div
-                key={t.name}
-                {...stagger}
-                transition={{ delay: i * 0.1 }}
-                className="p-6 rounded-2xl border border-border bg-card hover-lift"
-              >
-                <div className="flex items-center gap-1 mb-3">
-                  {Array(t.rating).fill(0).map((_, j) => (
-                    <Star key={j} className="w-4 h-4 fill-primary text-primary" />
-                  ))}
-                </div>
-                <p className="text-sm text-muted-foreground leading-relaxed mb-4">"{t.text}"</p>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center font-heading font-bold text-primary text-sm">
-                    {t.name.charAt(0)}
-                  </div>
-                  <span className="font-medium text-sm">{t.name}</span>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-          <div className="text-center mt-8">
-            <Link to="/testimonials" className="text-primary font-semibold hover:underline inline-flex items-center gap-1">
-              View All Testimonials <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
       {/* CTA */}
       <section className="section-padding gradient-dark relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,hsl(0_85%_50%/0.1),transparent_60%)]" />
