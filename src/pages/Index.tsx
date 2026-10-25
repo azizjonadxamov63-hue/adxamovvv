@@ -240,8 +240,6 @@ const Index = () => {
         </div>
       </section>
 
-
-      {/* CTA */}
       <section className="section-padding gradient-dark relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,hsl(0_85%_50%/0.1),transparent_60%)]" />
         <div className="container mx-auto relative z-10 text-center">
