@@ -12,3 +12,6 @@ verify_jwt = false
 [functions.analyze-task1]
 verify_jwt = false
 
+
+[functions.analyze-mistakes]
+verify_jwt = false
