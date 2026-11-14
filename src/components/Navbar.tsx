@@ -21,7 +21,6 @@ const Navbar = () => {
     { label: t("nav.vocabulary"), path: "/vocabulary" },
     { label: t("nav.grammar"), path: "/grammar" },
     { label: t("nav.daily"), path: "/daily-challenge" },
-    { label: t("nav.testimonials"), path: "/testimonials" },
     { label: t("nav.contact"), path: "/contact" },
   ];
 

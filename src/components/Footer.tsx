@@ -36,7 +36,6 @@ const Footer = () => {
                 { label: "About Me", path: "/about" },
                 { label: "IELTS Tools", path: "/tools" },
                 { label: "Practice Materials", path: "/practice" },
-                { label: "Testimonials", path: "/testimonials" },
                 { label: "Contact", path: "/contact" },
               ].map((link) => (
                 <Link key={link.path} to={link.path} className="text-sm text-accent-foreground/60 hover:text-primary transition-colors">

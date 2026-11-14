@@ -32,11 +32,6 @@ const ROUTE_META: Record<string, Meta> = {
     description:
       "Practise with real exam style IELTS Listening and Reading tests, timed Writing Task 1 & 2 with AI band scoring, and full Speaking mocks.",
   },
-  "/testimonials": {
-    title: "Student Results & Reviews — IELTS Success Stories",
-    description:
-      "Read reviews from students who raised their IELTS band score from 5.5 to 7.5+ using Adxamov's IELTS practice tests and strategies.",
-  },
   "/contact": {
     title: "Contact Adxamov's IELTS — Free Consultation",
     description:
@@ -73,9 +68,9 @@ const ROUTE_META: Record<string, Meta> = {
       "Build a study streak with a fresh daily IELTS challenge covering grammar, vocabulary and exam skills.",
   },
   "/shop": {
-    title: "Coin Shop — Rewards for IELTS Practice",
+    title: "Shop — Coming Soon",
     description:
-      "Earn coins by completing IELTS tests, grammar and daily questions, and redeem rewards.",
+      "Our IELTS rewards shop is launching soon. Shopping and redemption are temporarily unavailable; learning and earned coins are preserved.",
   },
   "/study-planner": {
     title: "IELTS Study Planner — Personalised Coach",
