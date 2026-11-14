@@ -5,5 +5,8 @@
 - [x] Verify guidance precedes timer/audio start, fallback works, and answers save before Reading on desktop/laptop.
 - [x] Add matching Reading and Writing videos with Start buttons before each section, including automatic transitions.
 - [x] Verify guidance fallback, unchanged section timing, answer preservation, and final results.
-- [ ] Add animated Wi-Fi and notification panels with connectivity status and unread alerts to the Mock header.
-- [ ] Verify header interaction, dismissal, live alerts, and unchanged exam behavior.
+- [ ] Rebuild Grammar lessons, exercises, explanations and saved learning progress.
+- [ ] Rebuild Vocabulary browsing, flashcards, quizzes and scheduled review.
+- [ ] Rebuild Model Answers with high-band content, analysis, comparison and saved phrases.
+- [ ] Remove Testimonials pages and links; temporarily replace Shop with Coming Soon.
+- [ ] Test learning workflows, saved progress, and mobile/day/night layouts.
