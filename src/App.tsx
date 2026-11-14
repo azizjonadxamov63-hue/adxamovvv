@@ -21,7 +21,6 @@ import ListeningTest2 from "./pages/ListeningTest2";
 import ReadingTest from "./pages/ReadingTest";
 import ReadingTest2 from "./pages/ReadingTest2";
 import ReadingTest3 from "./pages/ReadingTest3";
-import Testimonials from "./pages/Testimonials";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import Vocabulary from "./pages/Vocabulary";
@@ -77,7 +76,6 @@ const AppLayout = () => {
         <Route path="/reading-test" element={<ReadingTest />} />
         <Route path="/reading-test-2" element={<ReadingTest2 />} />
         <Route path="/reading-test-3" element={<ReadingTest3 />} />
-        <Route path="/testimonials" element={<Testimonials />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/vocabulary" element={<Vocabulary />} />
         <Route path="/grammar" element={<Grammar />} />
