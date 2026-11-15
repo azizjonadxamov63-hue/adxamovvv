@@ -5,8 +5,13 @@
 - [x] Verify guidance precedes timer/audio start, fallback works, and answers save before Reading on desktop/laptop.
 - [x] Add matching Reading and Writing videos with Start buttons before each section, including automatic transitions.
 - [x] Verify guidance fallback, unchanged section timing, answer preservation, and final results.
-- [ ] Rebuild Grammar lessons, exercises, explanations and saved learning progress.
-- [ ] Rebuild Vocabulary browsing, flashcards, quizzes and scheduled review.
-- [ ] Rebuild Model Answers with high-band content, analysis, comparison and saved phrases.
-- [ ] Remove Testimonials pages and links; temporarily replace Shop with Coming Soon.
-- [ ] Test learning workflows, saved progress, and mobile/day/night layouts.
+- [x] Rebuild Grammar lessons, exercises, explanations and saved learning progress.
+- [x] Remove Testimonials pages and links; temporarily replace Shop with Coming Soon.
+- [x] Test current learning workflows, saved progress, and mobile/day/night layouts.
+- [x] Fix Grammar compatibility errors and verify current routes, embedded tests, learning workflows and persistence without redesigning unfinished pages.
+
+Deferred prior redesign scope, not part of this error-fix request:
+- Vocabulary redesign and scheduled review.
+- Model Answers redesign, comparison and saved phrases.
+
+Verification limits: routes and embedded exams load without runtime errors; Grammar completion/persistence, vocabulary favourites/flashcards/quizzes and model-answer search/expansion passed. Full exam submissions, external audio and AI evaluation were not re-tested in this error-fix pass.
