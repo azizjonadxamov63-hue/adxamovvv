@@ -10,3 +10,4 @@
 - [ ] Rebuild Model Answers with high-band content, analysis, comparison and saved phrases.
 - [ ] Remove Testimonials pages and links; temporarily replace Shop with Coming Soon.
 - [ ] Test learning workflows, saved progress, and mobile/day/night layouts.
+- [ ] Fix Grammar compatibility errors and verify current routes, learning workflows and persistence without redesigning unfinished pages.
