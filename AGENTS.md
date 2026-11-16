@@ -5,3 +5,4 @@
 - Keep Mock header interactions in a standalone presentation script that observes browser connectivity, audio events, and displayed timing without controlling the exam engine, preserving exam behavior.
 - Keep learning lesson content and model answers in typed data modules, and account-scoped browser learning state in a shared storage hook; this preserves existing exam and activity integrations independently of learning-page presentation.
 - Schedule vocabulary reviews with a pure interval function so review timing is testable independently of the flashcard interface.
+- Serve the English dictionary as a lightweight headword index plus lazy alphabetic definition files; keep historical source attribution separate from curated IELTS content to avoid invented translations and excessive initial downloads.
