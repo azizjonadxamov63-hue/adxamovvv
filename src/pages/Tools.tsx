@@ -1319,88 +1319,120 @@ const toolPages = [
 ];
 
 /* ───── Main Tools Page ───── */
+const toolCategories = ["All", ...Array.from(new Set(toolPages.map(t => t.tag)))];
+const aiTools = new Set(["paraphrase", "idea-generator", "task1-analyzer"]);
+
 const Tools = () => {
   const [activeTool, setActiveTool] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("All");
 
   const currentTool = toolPages.find(t => t.id === activeTool);
+  const open = (id: string) => { setActiveTool(id); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
   const filtered = toolPages.filter(t =>
+    (category === "All" || t.tag === category) &&
     `${t.label} ${t.desc} ${t.tag}`.toLowerCase().includes(search.trim().toLowerCase())
   );
 
   if (currentTool) {
     const Component = currentTool.component;
     return (
-      <div className="min-h-screen pt-20">
-        <section className="section-padding bg-background">
-          <div className="container mx-auto">
+      <div className="min-h-screen pt-16 bg-background">
+        <div className="border-b border-border bg-card/60">
+          <div className="container mx-auto px-5 py-6">
             <button onClick={() => setActiveTool(null)}
-              className="text-sm text-primary font-medium hover:underline inline-flex items-center gap-1 mb-6">
-              <ArrowLeft className="w-4 h-4" /> Back to Tools
+              className="text-sm text-muted-foreground hover:text-primary font-medium inline-flex items-center gap-1.5 mb-4">
+              <ArrowLeft className="w-4 h-4" /> All tools
             </button>
-            <div className="flex items-center gap-4 mb-8">
-              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
-                <currentTool.icon className="w-7 h-7 text-primary" />
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0">
+                <currentTool.icon className="w-6 h-6" />
               </div>
-              <div>
-                <h1 className="font-heading font-bold text-2xl">{currentTool.label}</h1>
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-primary">{currentTool.tag}{aiTools.has(currentTool.id) && " · AI powered"}</p>
+                <h1 className="font-heading font-bold text-2xl md:text-3xl">{currentTool.label}</h1>
                 <p className="text-sm text-muted-foreground">{currentTool.desc}</p>
               </div>
             </div>
-            <Component />
+            <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
+              {toolPages.map(t => (
+                <button key={t.id} onClick={() => open(t.id)}
+                  className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${t.id === currentTool.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:text-foreground"}`}>
+                  <t.icon className="w-3.5 h-3.5" />{t.label}
+                </button>
+              ))}
+            </div>
           </div>
+        </div>
+        <section className="container mx-auto px-5 py-8">
+          <Component />
         </section>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen pt-20">
-      <section className="section-padding bg-background">
-        <div className="container mx-auto">
-          <SectionHeading
-            badge="IELTS Tools"
-            title="Smart Tools for Smart Students"
-            subtitle="Interactive tools designed to accelerate your IELTS preparation and boost your confidence."
-          />
-
-          <div className="max-w-md mx-auto mb-8 relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input
-              type="text"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search tools…"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
-            />
+    <div className="min-h-screen pt-16 bg-background">
+      <header className="border-b border-border">
+        <div className="container mx-auto px-5 py-10 md:py-14 grid gap-8 md:grid-cols-[1.3fr_1fr] md:items-end">
+          <div>
+            <p className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary"><span className="h-1.5 w-1.5 rounded-full bg-primary" />IELTS Tools</p>
+            <h1 className="font-heading text-4xl md:text-5xl font-bold leading-tight">Smart tools for<br />smart students</h1>
+            <p className="mt-4 max-w-md text-muted-foreground">Plan your study, check your writing with AI and practise the skills that move your band score.</p>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filtered.map((tool, i) => (
-              <motion.div key={tool.id} {...stagger} transition={{ delay: i * 0.05 }}
-                onClick={() => setActiveTool(tool.id)}
-                className="group p-6 rounded-2xl border border-border bg-card hover:shadow-xl hover:border-primary/30 hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col"
-              >
-                <div className="flex items-start justify-between mb-4">
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/15 to-primary/5 group-hover:from-primary/25 group-hover:to-primary/10 flex items-center justify-center transition-colors">
-                    <tool.icon className="w-7 h-7 text-primary" />
-                  </div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-muted text-muted-foreground">{tool.tag}</span>
-                </div>
-                <h3 className="font-heading font-bold text-lg mb-1">{tool.label}</h3>
-                <p className="text-sm text-muted-foreground mb-4 flex-1">{tool.desc}</p>
-                <span className="text-xs text-primary font-semibold inline-flex items-center gap-1 group-hover:gap-2 transition-all">
-                  Open Tool <ArrowRight className="w-3.5 h-3.5" />
-                </span>
-              </motion.div>
+          <div className="grid grid-cols-3 gap-3">
+            {[[toolPages.length, "Tools"], [aiTools.size, "AI powered"], ["Free", "For everyone"]].map(([v, l]) => (
+              <div key={l as string} className="rounded-xl border border-border bg-card p-4">
+                <p className="text-2xl font-bold">{v}</p><p className="text-xs text-muted-foreground">{l}</p>
+              </div>
             ))}
           </div>
-
-          {filtered.length === 0 && (
-            <p className="text-center text-sm text-muted-foreground py-12">No tools match "{search}".</p>
-          )}
         </div>
+      </header>
+
+      <section className="container mx-auto px-5 py-8">
+        <div className="mb-8 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {toolCategories.map(c => (
+              <button key={c} onClick={() => setCategory(c)}
+                className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors ${category === c ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}>{c}</button>
+            ))}
+          </div>
+          <div className="relative md:w-72">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search tools…"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filtered.map((tool, i) => (
+            <motion.button type="button" key={tool.id} {...stagger} transition={{ delay: i * 0.04 }}
+              onClick={() => open(tool.id)}
+              className={`group relative text-left p-6 rounded-2xl border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/60 hover:shadow-lg flex flex-col ${tool.full ? "sm:col-span-2 lg:col-span-2 border-primary/40" : "border-border"}`}>
+              <div className="flex items-start justify-between mb-5">
+                <div className="w-12 h-12 rounded-xl bg-primary/10 group-hover:bg-primary group-hover:text-primary-foreground text-primary flex items-center justify-center transition-colors">
+                  <tool.icon className="w-6 h-6" />
+                </div>
+                <div className="flex gap-1.5">
+                  {aiTools.has(tool.id) && <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-primary/10 text-primary">AI</span>}
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full bg-muted text-muted-foreground">{tool.tag}</span>
+                </div>
+              </div>
+              <span className="absolute right-6 bottom-6 font-heading text-4xl font-bold text-muted/80 select-none">{String(toolPages.indexOf(tool) + 1).padStart(2, "0")}</span>
+              <h3 className="font-heading font-bold text-lg mb-1">{tool.label}</h3>
+              <p className="text-sm text-muted-foreground mb-5 flex-1 max-w-md pr-12">{tool.desc}</p>
+              <span className="text-sm text-primary font-semibold inline-flex items-center gap-1 group-hover:gap-2 transition-all">
+                Open tool <ArrowRight className="w-4 h-4" />
+              </span>
+            </motion.button>
+          ))}
+        </div>
+
+        {filtered.length === 0 && (
+          <p className="text-center text-sm text-muted-foreground py-12">No tools match your search.</p>
+        )}
       </section>
     </div>
   );
