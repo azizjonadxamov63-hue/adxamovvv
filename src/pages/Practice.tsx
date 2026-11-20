@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { useTestProgress, statusLabel, type TestStatus } from "@/hooks/useTestProgress";
 import EssayWriter from "@/components/EssayWriter";
 import MyAttempts from "@/components/MyAttempts";
+import TestCatalog from "@/components/practice/TestCatalog";
 
 const StatusBadge = ({ status }: { status: TestStatus }) => {
   const cls =
@@ -154,101 +155,8 @@ const ListeningTab = () => {
   ];
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="font-heading font-semibold text-lg">Listening Tests</h3>
-        <Badge variant="secondary">{tests.length} Tests</Badge>
-      </div>
-      <div className="space-y-2">
-        {tests.map((test, i) => {
-          const isOpen = openItems.has(test.id);
-          const status = getStatus(test.id);
-          return (
-            <motion.div
-              key={test.id}
-              initial={false}
-              className="rounded-xl border border-border bg-card overflow-hidden"
-            >
-              <button
-                onClick={() => toggleItem(test.id)}
-                className="w-full flex items-center justify-between px-4 sm:px-5 py-4 text-left hover:bg-muted/50 transition-colors"
-              >
-                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                  <span className="text-sm font-mono font-semibold text-muted-foreground shrink-0 w-12 sm:w-14">
-                    Test {i + 1}
-                  </span>
-                  <div className="min-w-0">
-                    <h4 className="font-heading font-semibold text-sm truncate">{test.name}</h4>
-                    <p className="text-xs text-muted-foreground">{test.desc}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-2 sm:ml-3">
-                  <StatusBadge status={status} />
-                  <Badge
-                    variant={test.difficulty === "Easy" ? "secondary" : test.difficulty === "Medium" ? "default" : "destructive"}
-                    className="text-[10px] hidden sm:inline-flex"
-                  >
-                    {test.difficulty}
-                  </Badge>
-                  <Badge variant="outline" className="text-[10px] hidden md:inline-flex">
-                    {test.questions} Q
-                  </Badge>
-                  <motion.div
-                    animate={{ rotate: isOpen ? 90 : 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                  </motion.div>
-                </div>
-              </button>
-
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25, ease: "easeInOut" }}
-                    className="overflow-hidden"
-                  >
-                    <div className="px-4 sm:px-5 pb-5 pt-0 border-t border-border/50">
-                      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-3 text-xs text-muted-foreground">
-                        <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> {test.duration}</span>
-                        <span className="flex items-center gap-1.5"><Layers className="w-3.5 h-3.5" /> {test.sections} sections</span>
-                        <span className="flex items-center gap-1.5"><Headphones className="w-3.5 h-3.5" /> {test.type}</span>
-                        <span className="flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Target: {test.band}</span>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          onClick={() => startTest(test.id, test.route)}
-                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
-                        >
-                          <Play className="w-4 h-4" /> Testni boshlash
-                        </button>
-                        {status !== "completed" ? (
-                          <button
-                            onClick={() => setStatus(test.id, "completed")}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-sm font-medium hover:bg-emerald-500/10 transition-colors"
-                          >
-                            <CheckCircle className="w-4 h-4" /> Mark as completed
-                          </button>
-                        ) : (
-                          <button
-                            onClick={() => setStatus(test.id, "not_started")}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border text-sm font-medium text-muted-foreground hover:bg-muted/50 transition-colors"
-                          >
-                            <RotateCcw className="w-4 h-4" /> Reset progress
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.div>
-          );
-        })}
-      </div>
+    <div className="space-y-8">
+      <TestCatalog title="Listening Tests" icon={Headphones} tests={tests} getStatus={getStatus} setStatus={setStatus} onStart={startTest} />
       <MyAttempts type="listening" />
     </div>
   );
@@ -287,101 +195,8 @@ const ReadingTab = () => {
   ];
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="font-heading font-semibold text-lg">Reading Tests</h3>
-        <Badge variant="secondary">{tests.length} Tests</Badge>
-      </div>
-      <div className="space-y-2">
-        {tests.map((test, i) => {
-          const isOpen = openItems.has(test.id);
-          const status = getStatus(test.id);
-          return (
-            <motion.div
-              key={test.id}
-              initial={false}
-              className="rounded-xl border border-border bg-card overflow-hidden"
-            >
-              <button
-                onClick={() => toggleItem(test.id)}
-                className="w-full flex items-center justify-between px-4 sm:px-5 py-4 text-left hover:bg-muted/50 transition-colors"
-              >
-                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                  <span className="text-sm font-mono font-semibold text-muted-foreground shrink-0 w-12 sm:w-14">
-                    Test {i + 1}
-                  </span>
-                  <div className="min-w-0">
-                    <h4 className="font-heading font-semibold text-sm truncate">{test.name}</h4>
-                    <p className="text-xs text-muted-foreground">{test.desc}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-2 sm:ml-3">
-                  <StatusBadge status={status} />
-                  <Badge
-                    variant={test.difficulty === "Easy" ? "secondary" : test.difficulty === "Medium" ? "default" : "destructive"}
-                    className="text-[10px] hidden sm:inline-flex"
-                  >
-                    {test.difficulty}
-                  </Badge>
-                  <Badge variant="outline" className="text-[10px] hidden md:inline-flex">
-                    {test.questions} Q
-                  </Badge>
-                  <motion.div
-                    animate={{ rotate: isOpen ? 90 : 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                  </motion.div>
-                </div>
-              </button>
-
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25, ease: "easeInOut" }}
-                    className="overflow-hidden"
-                  >
-                    <div className="px-4 sm:px-5 pb-5 pt-0 border-t border-border/50">
-                      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-3 text-xs text-muted-foreground">
-                        <span className="flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> {test.duration}</span>
-                        <span className="flex items-center gap-1.5"><BookOpen className="w-3.5 h-3.5" /> {test.passages} passages</span>
-                        <span className="flex items-center gap-1.5"><BookOpen className="w-3.5 h-3.5" /> {test.type}</span>
-                        <span className="flex items-center gap-1.5"><Target className="w-3.5 h-3.5" /> Target: {test.band}</span>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          onClick={() => startTest(test.id, test.route)}
-                          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
-                        >
-                          <Play className="w-4 h-4" /> Testni boshlash
-                        </button>
-                        {status !== "completed" ? (
-                          <button
-                            onClick={() => setStatus(test.id, "completed")}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-sm font-medium hover:bg-emerald-500/10 transition-colors"
-                          >
-                            <CheckCircle className="w-4 h-4" /> Mark as completed
-                          </button>
-                        ) : (
-                          <button
-                            onClick={() => setStatus(test.id, "not_started")}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border text-sm font-medium text-muted-foreground hover:bg-muted/50 transition-colors"
-                          >
-                            <RotateCcw className="w-4 h-4" /> Reset progress
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.div>
-          );
-        })}
-      </div>
+    <div className="space-y-8">
+      <TestCatalog title="Reading Tests" icon={BookOpen} tests={tests} getStatus={getStatus} setStatus={setStatus} onStart={startTest} />
       <MyAttempts type="reading" />
     </div>
   );
@@ -1398,31 +1213,27 @@ const Practice = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen pt-20">
-      <section className="section-padding bg-background">
-        <div className="container mx-auto">
-          <SectionHeading
-            badge="Practice Materials"
-            title="Your IELTS Exam Room"
-            subtitle="Practice all four skills with Real-Exam materials in a focused, exam-like environment."
-          />
-
-          <div className="flex flex-wrap gap-2 mb-8 justify-center">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-                  activeTab === tab.id
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground hover:bg-muted/80"
-                }`}
-              >
-                <tab.icon className="w-4 h-4" />
-                {tab.label}
-              </button>
-            ))}
-          </div>
+    <div className="min-h-screen pt-16 bg-background">
+      <header className="border-b border-border">
+        <div className="container mx-auto px-5 py-10 md:py-12">
+          <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary"><span className="h-1.5 w-1.5 rounded-full bg-primary" />Practice materials</p>
+          <h1 className="font-heading text-4xl font-bold md:text-5xl">Your IELTS exam room</h1>
+          <p className="mt-3 max-w-xl text-muted-foreground">Real-exam Listening, Reading, Writing and Speaking practice in a focused, exam-like environment.</p>
+        </div>
+      </header>
+      <nav aria-label="Practice sections" className="sticky top-16 z-30 border-b border-border bg-background/90 backdrop-blur">
+        <div className="container mx-auto flex gap-1 overflow-x-auto px-5">
+          {tabs.map((tab) => (
+            <button key={tab.id} onClick={() => setActiveTab(tab.id)} aria-current={activeTab === tab.id ? "page" : undefined}
+              className={`relative flex shrink-0 items-center gap-2 px-4 py-4 text-sm font-semibold transition-colors ${activeTab === tab.id ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}>
+              <tab.icon className="w-4 h-4" />{tab.label}
+              {activeTab === tab.id && <motion.span layoutId="practice-tab" className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary" />}
+            </button>
+          ))}
+        </div>
+      </nav>
+      <section className="py-8 md:py-10">
+        <div className="container mx-auto px-5">
 
           <motion.div
             key={activeTab}
