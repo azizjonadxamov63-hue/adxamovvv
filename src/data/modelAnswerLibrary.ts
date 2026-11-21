@@ -1,3 +1,4 @@
+import { extraAnswers } from "./modelAnswerExtra";
 export type MACategory = "task1" | "task2" | "speaking1" | "speaking2" | "speaking3";
 export type PhraseType = "vocabulary" | "linking" | "grammar" | "topic";
 
@@ -326,4 +327,5 @@ What really struck me was how such a simple story could carry such a profound me
       { text: "if they choose products", type: "grammar", meaning: "First conditional for a realistic result.", example: "If we leave now, we will arrive on time." },
     ],
   },
+  ...extraAnswers,
 ];
