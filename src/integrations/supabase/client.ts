@@ -3,8 +3,18 @@ import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
 import { brokeredPreviewStorage } from './previewAuthStorage';
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+// Generated from .env so values reach the browser even if env injection fails.
+import { SUPABASE_URL as ENV_URL, SUPABASE_PUBLISHABLE_KEY as ENV_KEY } from "../../generated/env";
+
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || ENV_URL;
+const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY || ENV_KEY;
+
+if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+  // Throwing here blanks the page; a visible console error is more actionable.
+  console.error(
+    "Supabase configuration missing. Expected VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY (or the generated env module).",
+  );
+}
 
 
 function isNewSupabaseApiKey(value: string): boolean {

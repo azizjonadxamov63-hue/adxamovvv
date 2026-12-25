@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 
-const FN_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-manage`;
+import { SUPABASE_URL as ENV_URL } from "../generated/env";
+const FN_URL = `${import.meta.env.VITE_SUPABASE_URL || ENV_URL}/functions/v1/admin-manage`;
 
 export interface AdminUserRow {
   id: string;
