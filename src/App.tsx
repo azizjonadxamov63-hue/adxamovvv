@@ -34,6 +34,9 @@ import { startCoinSync } from "./lib/coins";
 import MistakeAnalysis from "./pages/MistakeAnalysis";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
+import AdminPanel from "./pages/AdminPanel";
+import Setup from "./pages/Setup";
+import { RequireAuth } from "./pages/TestingMode";
 import ListeningTest3 from "./pages/ListeningTest3";
 import ListeningTest4 from "./pages/ListeningTest4";
 import ReadingTest4 from "./pages/ReadingTest4";
@@ -66,6 +69,7 @@ const AppLayout = () => {
       <Seo />
       {!hideChrome && <Navbar />}
       <Routes>
+        <Route path="/setup" element={<Setup />} />
         <Route path="/" element={<Index />} />
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/about" element={<About />} />
@@ -106,6 +110,7 @@ const AppLayout = () => {
         <Route path="/mock" element={<FullMock />} />
         <Route path="/mock/test-1" element={<FullMock />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/admin" element={<AdminPanel />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       {!hideChrome && <Footer />}
@@ -122,7 +127,9 @@ const App = () => (
             <Toaster />
             <Sonner />
             <BrowserRouter>
-              <AppLayout />
+              <RequireAuth>
+                <AppLayout />
+              </RequireAuth>
             </BrowserRouter>
           </TooltipProvider>
         </UserProvider>

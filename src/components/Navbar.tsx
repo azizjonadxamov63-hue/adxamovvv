@@ -31,7 +31,8 @@ const Navbar = () => {
     { label: t("nav.analysis"), path: "/mistake-analysis" },
   ];
 
-  const allLinks = [...navLinks, ...moreLinks];
+  const adminLinks = user?.role === "admin" ? [{ label: "Admin Panel", path: "/admin" }] : [];
+  const allLinks = [...navLinks, ...moreLinks, ...adminLinks];
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 glass">
@@ -64,7 +65,7 @@ const Navbar = () => {
             </button>
             <div className="absolute right-0 top-full mt-1 w-52 rounded-xl border border-border bg-card shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
               <div className="p-2">
-                {[...navLinks.slice(6), ...moreLinks].map(link => (
+                {[...navLinks.slice(6), ...moreLinks, ...adminLinks].map(link => (
                   <Link key={link.path} to={link.path}
                     className={`block px-3 py-2 rounded-lg text-sm transition-colors ${location.pathname === link.path ? "bg-primary text-primary-foreground" : "text-foreground/70 hover:bg-muted"}`}
                   >{link.label}</Link>
@@ -75,6 +76,11 @@ const Navbar = () => {
           <ThemeLangSwitcher />
           {user ? (
             <div className="flex items-center gap-2 ml-2">
+              {user.role === "admin" && (
+                <Link to="/admin" className="px-3 py-2 rounded-lg text-xs font-semibold text-amber-600 dark:text-amber-400 hover:bg-muted transition-colors">
+                  Admin Panel
+                </Link>
+              )}
               <Link to="/dashboard" className="px-3 py-2 rounded-lg text-xs font-semibold bg-accent text-accent-foreground hover:bg-accent/90 transition-colors">
                 {t("nav.dashboard")}
               </Link>
@@ -127,6 +133,11 @@ const Navbar = () => {
               ))}
               {user ? (
                 <>
+                  {user.role === "admin" && (
+                    <Link to="/admin" onClick={() => setMobileOpen(false)}
+                      className="px-4 py-3 rounded-lg text-sm font-semibold text-amber-600 dark:text-amber-400 text-center"
+                    >Admin Panel</Link>
+                  )}
                   <Link to="/dashboard" onClick={() => setMobileOpen(false)}
                     className="px-4 py-3 rounded-lg text-sm font-semibold bg-accent text-accent-foreground text-center mt-2"
                   >{t("nav.dashboard")}</Link>

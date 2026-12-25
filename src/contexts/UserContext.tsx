@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 export interface UserProgress {
   listeningScores: number[];
@@ -22,6 +23,7 @@ export interface User {
   id: string;
   email: string;
   name: string;
+  role: "user" | "admin";
   progress: UserProgress;
 }
 
@@ -45,9 +47,9 @@ const defaultProgress: UserProgress = {
 
 interface UserContextType {
   user: User | null;
-  login: (email: string, password: string) => boolean;
-  register: (name: string, email: string, password: string) => boolean;
-  logout: () => void;
+  loading: boolean;
+  login: (username: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  logout: () => Promise<void>;
   updateProgress: (updates: Partial<UserProgress>) => void;
   addScore: (skill: "listening" | "reading" | "writing" | "speaking", score: number) => void;
   addPracticeHistory: (entry: { type: string; score: number; total: number }) => void;
@@ -60,35 +62,86 @@ interface UserContextType {
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
-const USERS_KEY = "ielts-users";
-const CURRENT_KEY = "ielts-current-user";
+const PROGRESS_KEY = "ielts-progress";
+const LEGACY_CURRENT_KEY = "ielts-current-user";
 
-const getUsers = (): Record<string, { name: string; email: string; password: string; progress: UserProgress }> => {
-  try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); } catch { return {}; }
+const loadProgress = (userId: string): UserProgress => {
+  try {
+    const all = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}");
+    // Migrate progress saved under the old email-keyed scheme to the new user id.
+    const legacy = localStorage.getItem(LEGACY_CURRENT_KEY);
+    const legacyProgress = legacy ? all[legacy]?.progress : undefined;
+    const saved = all[userId]?.progress ?? legacyProgress;
+    if (saved) return { ...defaultProgress, ...saved };
+  } catch { /* fall through to defaults */ }
+  return { ...defaultProgress, nickname: "" };
 };
 
-const saveUsers = (users: any) => localStorage.setItem(USERS_KEY, JSON.stringify(users));
+const persistProgress = (userId: string, progress: UserProgress) => {
+  try {
+    const all = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}");
+    all[userId] = { progress };
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(all));
+  } catch { /* ignore storage failures */ }
+};
 
 export const UserProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User | null>(() => {
-    const currentEmail = localStorage.getItem(CURRENT_KEY);
-    if (!currentEmail) return null;
-    const users = getUsers();
-    const u = users[currentEmail];
-    if (!u) return null;
-    return { id: currentEmail, email: currentEmail, name: u.name, progress: { ...defaultProgress, ...u.progress } };
-  });
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const buildUser = async (sessionUser: { id: string; email?: string }): Promise<User | null> => {
+    const { data: profile } = await supabase
+      .from("app_users")
+      .select("username, role, is_active")
+      .eq("id", sessionUser.id)
+      .maybeSingle();
+
+    if (!profile || !profile.is_active) {
+      await supabase.auth.signOut();
+      return null;
+    }
+    return {
+      id: sessionUser.id,
+      email: sessionUser.email ?? "",
+      name: profile.username,
+      role: (profile.role as "user" | "admin") ?? "user",
+      progress: loadProgress(sessionUser.id),
+    };
+  };
 
   useEffect(() => {
-    if (user) {
-      localStorage.setItem(CURRENT_KEY, user.email);
-      const users = getUsers();
-      users[user.email] = { name: user.name, email: user.email, password: users[user.email]?.password || "", progress: user.progress };
-      saveUsers(users);
-    }
-  }, [user]);
+    let mounted = true;
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (!mounted) return;
+      if (session?.user) {
+        setUser(await buildUser(session.user));
+      }
+      setLoading(false);
+    });
 
-  // Update streak
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      (async () => {
+        if (!mounted) return;
+        if (event === "SIGNED_OUT") {
+          setUser(null);
+          return;
+        }
+        if (session?.user) {
+          if (event === "TOKEN_REFRESHED") return;
+          setUser(await buildUser(session.user));
+        } else if (event === "SIGNED_IN") {
+          setLoading(false);
+        }
+      })();
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  // Streak bookkeeping
   useEffect(() => {
     if (user) {
       const today = new Date().toISOString().slice(0, 10);
@@ -98,32 +151,28 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         setUser(prev => prev ? { ...prev, progress: { ...prev.progress, streakDays: streak, lastActiveDate: today } } : null);
       }
     }
-  }, []);
+  }, [user?.id]);
 
-  const login = (email: string, password: string) => {
-    const users = getUsers();
-    const u = users[email];
-    if (u && u.password === password) {
-      setUser({ id: email, email, name: u.name, progress: { ...defaultProgress, ...u.progress } });
-      localStorage.setItem(CURRENT_KEY, email);
-      return true;
+  useEffect(() => {
+    if (user) persistProgress(user.id, user.progress);
+  }, [user]);
+
+  const login = async (username: string, password: string) => {
+    const email = `${username.toLowerCase()}@users.adxamov-ielts.app`;
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      const msg = error.message.toLowerCase();
+      if (msg.includes("invalid login") || msg.includes("invalid credentials")) {
+        return { ok: false, error: "Invalid username or password" };
+      }
+      return { ok: false, error: "Could not sign in. Please try again." };
     }
-    return false;
+    return { ok: true };
   };
 
-  const register = (name: string, email: string, password: string) => {
-    const users = getUsers();
-    if (users[email]) return false;
-    users[email] = { name, email, password, progress: { ...defaultProgress, nickname: name } };
-    saveUsers(users);
-    setUser({ id: email, email, name, progress: { ...defaultProgress, nickname: name } });
-    localStorage.setItem(CURRENT_KEY, email);
-    return true;
-  };
-
-  const logout = () => {
+  const logout = async () => {
+    await supabase.auth.signOut();
     setUser(null);
-    localStorage.removeItem(CURRENT_KEY);
   };
 
   const updateProgress = (updates: Partial<UserProgress>) => {
@@ -187,7 +236,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <UserContext.Provider value={{ user, login, register, logout, updateProgress, addScore, addPracticeHistory, toggleVocabulary, addWeakArea, addPoints, completeChallenge, saveWriting }}>
+    <UserContext.Provider value={{ user, loading, login, logout, updateProgress, addScore, addPracticeHistory, toggleVocabulary, addWeakArea, addPoints, completeChallenge, saveWriting }}>
       {children}
     </UserContext.Provider>
   );

@@ -1,0 +1,29 @@
+{
+  "projectId": "73933418",
+  "functions": {
+    "analyze-mistakes": {
+      "hasChanged": false,
+      "hash": "eed044230121a7b975287c5d03e3e6254f06def3dbd56a08ebb59df9d9b2c752"
+    },
+    "analyze-task1": {
+      "hasChanged": false,
+      "hash": "6e92651704c5ca8b6c1f88ad9af7f110956811d5a63ee000987a2acbc7b73139"
+    },
+    "evaluate-essay": {
+      "hasChanged": false,
+      "hash": "4d1eb714c32844e9c2ad3e079e9af7c1a7652e4cd6d49a0dba9ef7adcd0c480e"
+    },
+    "evaluate-speaking": {
+      "hasChanged": false,
+      "hash": "f08fc99ceac64e56b86e3aef372484fb0593662776ae8b4b32c33d486de1b576"
+    },
+    "writing-tools": {
+      "hasChanged": false,
+      "hash": "02eaa9c6c6af9c13885fcef7ff5482763360058620cc8525693b88dd848920ac"
+    },
+    "admin-manage": {
+      "hasChanged": false,
+      "hash": "915248830f025c1f7fe53b8167eeabb9fd034596104ee0a0ae142683ac28663a"
+    }
+  }
+}
