@@ -1,9 +1,39 @@
 import { Link } from "react-router-dom";
-import { Target, Instagram, Send, Mail, Phone } from "lucide-react";
+import { Target, Instagram, Send, Mail, Phone, Snowflake } from "lucide-react";
+import { useUser } from "@/contexts/UserContext";
 
 const Footer = () => {
+  const { user } = useUser();
+  const quickLinks = user
+    ? [
+        { label: "Home", path: "/" },
+        { label: "About Me", path: "/about" },
+        { label: "Pricing", path: "/pricing" },
+        { label: "IELTS Tools", path: "/tools" },
+        { label: "Practice Materials", path: "/practice" },
+        { label: "Contact", path: "/contact" },
+      ]
+    : [
+        { label: "Home", path: "/" },
+        { label: "About Me", path: "/about" },
+        { label: "Pricing", path: "/pricing" },
+        { label: "Practice Materials", path: "/practice" },
+      ];
+
   return (
-    <footer className="bg-accent text-accent-foreground">
+    <footer className="relative bg-accent text-accent-foreground">
+      {/* Subtle snowdrift cap along top edge of footer */}
+      <svg
+        className="pointer-events-none absolute -top-3 left-0 h-4 w-full text-sky-100/85 dark:text-sky-200/25"
+        viewBox="0 0 1440 28"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          fill="currentColor"
+          d="M0,28 L0,16 Q90,2 180,14 T360,12 T540,16 T720,10 T900,15 T1080,11 T1260,16 T1440,12 L1440,28 Z"
+        />
+      </svg>
       <div className="container mx-auto py-16 px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand */}
@@ -31,13 +61,7 @@ const Footer = () => {
           <div>
             <h4 className="font-heading font-semibold mb-4">Quick Links</h4>
             <div className="flex flex-col gap-2">
-              {[
-                { label: "Home", path: "/" },
-                { label: "About Me", path: "/about" },
-                { label: "IELTS Tools", path: "/tools" },
-                { label: "Practice Materials", path: "/practice" },
-                { label: "Contact", path: "/contact" },
-              ].map((link) => (
+              {quickLinks.map((link) => (
                 <Link key={link.path} to={link.path} className="text-sm text-accent-foreground/60 hover:text-primary transition-colors">
                   {link.label}
                 </Link>
@@ -87,8 +111,11 @@ const Footer = () => {
           <p className="text-sm text-accent-foreground/40">
             © {new Date().getFullYear()} All rights reserved by Adxamov Aziz.
           </p>
-          <p className="text-sm text-accent-foreground/40">
-            Built for IELTS excellence
+          <p className="text-sm text-accent-foreground/40 flex items-center gap-2">
+            <span>Built for IELTS excellence</span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-sky-300/20 bg-sky-400/10 px-2.5 py-0.5 text-[11px] font-medium text-sky-200/80">
+              <Snowflake className="w-3 h-3" /> Winter Edition
+            </span>
           </p>
         </div>
       </div>

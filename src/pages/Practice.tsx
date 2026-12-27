@@ -1,11 +1,11 @@
 import { useState, useRef, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { jsPDF } from "jspdf";
 import {
   Headphones, BookOpen, Pen, MessageCircle, Play, Pause, Square,
   ChevronRight, CheckCircle, Clock, Download, Mic, RotateCcw, ChevronDown,
-  ArrowLeft, ImageIcon, Upload, Layers, Target, FileText
+  ArrowLeft, ImageIcon, Upload, Layers, Target, FileText, Lock, Send
 } from "lucide-react";
 import SectionHeading from "@/components/SectionHeading";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +13,8 @@ import { useTestProgress, statusLabel, type TestStatus } from "@/hooks/useTestPr
 import EssayWriter from "@/components/EssayWriter";
 import MyAttempts from "@/components/MyAttempts";
 import TestCatalog from "@/components/practice/TestCatalog";
+import { useUser } from "@/contexts/UserContext";
+import LockedSection, { TELEGRAM_URL } from "@/components/LockedOverlay";
 
 const StatusBadge = ({ status }: { status: TestStatus }) => {
   const cls =
@@ -121,7 +123,7 @@ const ArticlesTab = () => {
 
 
 /* ═══════════════════ LISTENING TAB ═══════════════════ */
-const ListeningTab = () => {
+const ListeningTab = ({ isGuest }: { isGuest: boolean }) => {
   const navigate = useNavigate();
   const [openItems, setOpenItems] = useState<Set<string>>(new Set());
 
@@ -137,6 +139,7 @@ const ListeningTab = () => {
   };
 
   const startTest = (id: string, route: string) => {
+    if (isGuest && id !== "l1") return;
     if (getStatus(id) === "not_started") setStatus(id, "in_progress");
     navigate(route);
   };
@@ -156,14 +159,22 @@ const ListeningTab = () => {
 
   return (
     <div className="space-y-8">
-      <TestCatalog title="Listening Tests" icon={Headphones} tests={tests} getStatus={getStatus} setStatus={setStatus} onStart={startTest} />
-      <MyAttempts type="listening" />
+      <TestCatalog
+        title="Listening Tests"
+        icon={Headphones}
+        tests={tests}
+        getStatus={getStatus}
+        setStatus={setStatus}
+        onStart={startTest}
+        freeTestIds={isGuest ? ["l1"] : undefined}
+      />
+      {!isGuest && <MyAttempts type="listening" />}
     </div>
   );
 };
 
 /* ═══════════════════ READING TAB ═══════════════════ */
-const ReadingTab = () => {
+const ReadingTab = ({ isGuest }: { isGuest: boolean }) => {
   const navigate = useNavigate();
   const [openItems, setOpenItems] = useState<Set<string>>(new Set());
   const { getStatus, setStatus } = useTestProgress();
@@ -178,6 +189,7 @@ const ReadingTab = () => {
   };
 
   const startTest = (id: string, route: string) => {
+    if (isGuest && id !== "r1") return;
     if (getStatus(id) === "not_started") setStatus(id, "in_progress");
     navigate(route);
   };
@@ -196,8 +208,16 @@ const ReadingTab = () => {
 
   return (
     <div className="space-y-8">
-      <TestCatalog title="Reading Tests" icon={BookOpen} tests={tests} getStatus={getStatus} setStatus={setStatus} onStart={startTest} />
-      <MyAttempts type="reading" />
+      <TestCatalog
+        title="Reading Tests"
+        icon={BookOpen}
+        tests={tests}
+        getStatus={getStatus}
+        setStatus={setStatus}
+        onStart={startTest}
+        freeTestIds={isGuest ? ["r1"] : undefined}
+      />
+      {!isGuest && <MyAttempts type="reading" />}
     </div>
   );
 };
@@ -1211,6 +1231,8 @@ const SpeakingTab = () => {
 const Practice = () => {
   const [activeTab, setActiveTab] = useState("listening");
   const navigate = useNavigate();
+  const { user } = useUser();
+  const isGuest = !user;
 
   return (
     <div className="min-h-screen pt-16 bg-background">
@@ -1219,17 +1241,52 @@ const Practice = () => {
           <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary"><span className="h-1.5 w-1.5 rounded-full bg-primary" />Practice materials</p>
           <h1 className="font-heading text-4xl font-bold md:text-5xl">Your IELTS exam room</h1>
           <p className="mt-3 max-w-xl text-muted-foreground">Real-exam Listening, Reading, Writing and Speaking practice in a focused, exam-like environment.</p>
+          {isGuest && (
+            <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-primary/25 bg-primary/5 p-4 max-w-3xl">
+              <div className="flex items-start gap-3">
+                <Lock className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                <div className="text-sm">
+                  <span className="font-semibold text-foreground">Preview Mode:</span>{" "}
+                  <span className="text-muted-foreground">
+                    1 Reading test and 1 Listening test are unlocked for free. All other materials are locked.
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Link
+                  to="/login"
+                  className="px-3.5 py-2 rounded-lg border border-border bg-background text-xs font-semibold hover:bg-muted transition-colors"
+                >
+                  Sign in
+                </Link>
+                <a
+                  href={TELEGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  @adxamovv7
+                </a>
+              </div>
+            </div>
+          )}
         </div>
       </header>
       <nav aria-label="Practice sections" className="sticky top-16 z-30 border-b border-border bg-background/90 backdrop-blur">
         <div className="container mx-auto flex gap-1 overflow-x-auto px-5">
-          {tabs.map((tab) => (
-            <button key={tab.id} onClick={() => setActiveTab(tab.id)} aria-current={activeTab === tab.id ? "page" : undefined}
-              className={`relative flex shrink-0 items-center gap-2 px-4 py-4 text-sm font-semibold transition-colors ${activeTab === tab.id ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}>
-              <tab.icon className="w-4 h-4" />{tab.label}
-              {activeTab === tab.id && <motion.span layoutId="practice-tab" className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary" />}
-            </button>
-          ))}
+          {tabs.map((tab) => {
+            const tabLocked = isGuest && tab.id !== "listening" && tab.id !== "reading";
+            return (
+              <button key={tab.id} onClick={() => setActiveTab(tab.id)} aria-current={activeTab === tab.id ? "page" : undefined}
+                className={`relative flex shrink-0 items-center gap-2 px-4 py-4 text-sm font-semibold transition-colors ${activeTab === tab.id ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}>
+                <tab.icon className="w-4 h-4" />
+                {tab.label}
+                {tabLocked && <Lock className="w-3 h-3 text-primary/80" />}
+                {activeTab === tab.id && <motion.span layoutId="practice-tab" className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary" />}
+              </button>
+            );
+          })}
         </div>
       </nav>
       <section className="py-8 md:py-10">
@@ -1241,24 +1298,80 @@ const Practice = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
           >
-            {activeTab === "listening" && <ListeningTab />}
-            {activeTab === "reading" && <ReadingTab />}
-            {activeTab === "writing" && <WritingTab />}
-            {activeTab === "articles" && <ArticlesTab />}
-            {activeTab === "speaking" && <SpeakingTab />}
+            {activeTab === "listening" && <ListeningTab isGuest={isGuest} />}
+            {activeTab === "reading" && <ReadingTab isGuest={isGuest} />}
+            {activeTab === "writing" && (
+              isGuest ? (
+                <LockedSection>
+                  <div className="p-6 space-y-4">
+                    <h3 className="font-heading text-xl font-bold">Writing Task 1 & Task 2 Practice</h3>
+                    <p className="text-sm text-muted-foreground">Upload Task 1 charts, practice Task 2 essays with timers, word counters, and PDF export.</p>
+                    <div className="grid gap-4 md:grid-cols-2">
+                      <div className="h-44 rounded-2xl border border-border bg-muted/40" />
+                      <div className="h-44 rounded-2xl border border-border bg-muted/40" />
+                    </div>
+                  </div>
+                </LockedSection>
+              ) : (
+                <WritingTab />
+              )
+            )}
+            {activeTab === "articles" && (
+              isGuest ? (
+                <LockedSection>
+                  <div className="p-6 space-y-3 max-w-3xl mx-auto">
+                    {articles.map((a) => (
+                      <div key={a.file} className="flex items-center justify-between p-4 rounded-2xl border border-border bg-muted/30">
+                        <span className="font-semibold text-sm">{a.title}</span>
+                        <span className="px-4 py-2 rounded-xl bg-primary/40 text-xs font-semibold">Read</span>
+                      </div>
+                    ))}
+                  </div>
+                </LockedSection>
+              ) : (
+                <ArticlesTab />
+              )
+            )}
+            {activeTab === "speaking" && (
+              isGuest ? (
+                <LockedSection>
+                  <div className="p-6 space-y-4">
+                    <h3 className="font-heading text-xl font-bold">Speaking Part 1, 2 & 3 Practice</h3>
+                    <div className="grid gap-3 grid-cols-2 sm:grid-cols-3">
+                      {Array.from({ length: 6 }).map((_, i) => (
+                        <div key={i} className="h-28 rounded-2xl border border-border bg-muted/40" />
+                      ))}
+                    </div>
+                  </div>
+                </LockedSection>
+              ) : (
+                <SpeakingTab />
+              )
+            )}
             {activeTab === "mock" && (
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="glass-card rounded-2xl border border-border p-6 flex flex-col gap-3">
-                  <h3 className="text-xl font-bold text-foreground">Test 1</h3>
-                  <p className="text-sm text-muted-foreground">Full IELTS mock: Listening → Reading → Writing. Your answers are saved and downloaded as a PDF at the end.</p>
-                  <button
-                    onClick={() => navigate("/mock/test-1")}
-                    className="mt-auto self-start rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
-                  >
-                    Start Test 1 →
-                  </button>
+              isGuest ? (
+                <LockedSection>
+                  <div className="p-6">
+                    <div className="rounded-2xl border border-border bg-muted/30 p-6 max-w-md">
+                      <h3 className="text-xl font-bold">Full IELTS Mock Test 1</h3>
+                      <p className="mt-2 text-sm text-muted-foreground">Listening → Reading → Writing full simulation with saved answers and PDF download.</p>
+                    </div>
+                  </div>
+                </LockedSection>
+              ) : (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="glass-card rounded-2xl border border-border p-6 flex flex-col gap-3">
+                    <h3 className="text-xl font-bold text-foreground">Test 1</h3>
+                    <p className="text-sm text-muted-foreground">Full IELTS mock: Listening → Reading → Writing. Your answers are saved and downloaded as a PDF at the end.</p>
+                    <button
+                      onClick={() => navigate("/mock/test-1")}
+                      className="mt-auto self-start rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
+                    >
+                      Start Test 1 →
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )
             )}
 
           </motion.div>

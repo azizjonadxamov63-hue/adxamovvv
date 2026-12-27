@@ -7,10 +7,11 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
-import { UserProvider } from "@/contexts/UserContext";
+import { UserProvider, useUser } from "@/contexts/UserContext";
 import Navbar from "./components/Navbar";
 import Seo from "./components/Seo";
 import Footer from "./components/Footer";
+import WinterTheme from "./components/WinterTheme";
 import Index from "./pages/Index";
 import Pricing from "./pages/Pricing";
 import About from "./pages/About";
@@ -59,59 +60,80 @@ const queryClient = new QueryClient();
 
 const HIDE_CHROME_ROUTES = ["/listening-test", "/listening-test-2", "/listening-test-3", "/listening-test-4", "/listening-test-5", "/listening-test-6", "/listening-test-7", "/listening-test-8", "/listening-test-9", "/reading-test", "/reading-test-2", "/reading-test-3", "/reading-test-4", "/reading-test-5", "/reading-test-6", "/reading-test-7", "/reading-test-8", "/mock", "/mock/test-1"];
 
+const RequireAdmin = ({ children }: { children: React.ReactNode }) => {
+  const { user } = useUser();
+  if (!user || user.role !== "admin") return <Navigate to="/" replace />;
+  return <>{children}</>;
+};
+
 const AppLayout = () => {
   useEffect(() => startCoinSync(), []);
   const location = useLocation();
-  const hideChrome = HIDE_CHROME_ROUTES.includes(location.pathname) || ["/listening-test-10", "/reading-test-9"].includes(location.pathname);
+  const isExamRoute = HIDE_CHROME_ROUTES.includes(location.pathname) || ["/listening-test-10", "/reading-test-9"].includes(location.pathname);
+  const isAuthPage = location.pathname === "/login" || location.pathname === "/setup";
+  const hideChrome = isExamRoute || isAuthPage;
 
   return (
     <>
       <Seo />
+      <WinterTheme disabled={isExamRoute} />
       {!hideChrome && <Navbar />}
       <Routes>
-        <Route path="/setup" element={<Setup />} />
+        {/* Public pages */}
         <Route path="/" element={<Index />} />
-        <Route path="/pricing" element={<Pricing />} />
         <Route path="/about" element={<About />} />
-        <Route path="/tools" element={<Tools />} />
+        <Route path="/pricing" element={<Pricing />} />
         <Route path="/practice" element={<Practice />} />
-        <Route path="/listening-test" element={<ListeningTest />} />
-            <Route path="/listening-test-2" element={<ListeningTest2 />} />
+
+        {/* Free preview tests (1 Reading + 1 Listening) */}
         <Route path="/reading-test" element={<ReadingTest />} />
-        <Route path="/reading-test-2" element={<ReadingTest2 />} />
-        <Route path="/reading-test-3" element={<ReadingTest3 />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/vocabulary" element={<Vocabulary />} />
-        <Route path="/grammar" element={<Grammar />} />
-        
-        <Route path="/speaking-generator" element={<SpeakingGenerator />} />
-        <Route path="/model-answers" element={<ModelAnswers />} />
-        <Route path="/daily-challenge" element={<DailyChallenge />} />
-        <Route path="/shop" element={<Shop />} />
-        <Route path="/leaderboard" element={<Navigate to="/shop" replace />} />
-        <Route path="/mistake-analysis" element={<MistakeAnalysis />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/listening-test-3" element={<ListeningTest3 />} />
-        <Route path="/listening-test-4" element={<ListeningTest4 />} />
-        <Route path="/listening-test-5" element={<ListeningTest5 />} />
-        <Route path="/listening-test-6" element={<ListeningTest6 />} />
-        <Route path="/listening-test-7" element={<ListeningTest7 />} />
-        <Route path="/listening-test-8" element={<ListeningTest8 />} />
-        <Route path="/listening-test-9" element={<ListeningTest9 />} />
-        <Route path="/reading-test-4" element={<ReadingTest4 />} />
-        <Route path="/reading-test-5" element={<ReadingTest5 />} />
-        <Route path="/reading-test-6" element={<ReadingTest6 />} />
-        <Route path="/reading-test-7" element={<ReadingTest7 />} />
-        <Route path="/reading-test-8" element={<ReadingTest8 />} />
-        <Route path="/reading-test-9" element={<ReadingTest9 />} />
-        <Route path="/listening-test-10" element={<ListeningTest10 />} />
-        <Route path="/speaking-mock" element={<RealExamSpeaking />} />
-        <Route path="/real-exam-speaking" element={<RealExamSpeaking />} />
-        <Route path="/mock" element={<FullMock />} />
-        <Route path="/mock/test-1" element={<FullMock />} />
+        <Route path="/listening-test" element={<ListeningTest />} />
+
+        {/* Auth routes */}
+        <Route path="/setup" element={<Setup />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/admin" element={<AdminPanel />} />
-        <Route path="*" element={<NotFound />} />
+
+        {/* Protected routes — authorized users only */}
+        <Route path="*" element={
+          <RequireAuth>
+            <Routes>
+              <Route path="/tools" element={<Tools />} />
+              <Route path="/listening-test-2" element={<ListeningTest2 />} />
+              <Route path="/reading-test-2" element={<ReadingTest2 />} />
+              <Route path="/reading-test-3" element={<ReadingTest3 />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/vocabulary" element={<Vocabulary />} />
+              <Route path="/grammar" element={<Grammar />} />
+              <Route path="/speaking-generator" element={<SpeakingGenerator />} />
+              <Route path="/model-answers" element={<ModelAnswers />} />
+              <Route path="/daily-challenge" element={<DailyChallenge />} />
+              <Route path="/shop" element={<Shop />} />
+              <Route path="/leaderboard" element={<Navigate to="/shop" replace />} />
+              <Route path="/mistake-analysis" element={<MistakeAnalysis />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/listening-test-3" element={<ListeningTest3 />} />
+              <Route path="/listening-test-4" element={<ListeningTest4 />} />
+              <Route path="/listening-test-5" element={<ListeningTest5 />} />
+              <Route path="/listening-test-6" element={<ListeningTest6 />} />
+              <Route path="/listening-test-7" element={<ListeningTest7 />} />
+              <Route path="/listening-test-8" element={<ListeningTest8 />} />
+              <Route path="/listening-test-9" element={<ListeningTest9 />} />
+              <Route path="/reading-test-4" element={<ReadingTest4 />} />
+              <Route path="/reading-test-5" element={<ReadingTest5 />} />
+              <Route path="/reading-test-6" element={<ReadingTest6 />} />
+              <Route path="/reading-test-7" element={<ReadingTest7 />} />
+              <Route path="/reading-test-8" element={<ReadingTest8 />} />
+              <Route path="/reading-test-9" element={<ReadingTest9 />} />
+              <Route path="/listening-test-10" element={<ListeningTest10 />} />
+              <Route path="/speaking-mock" element={<RealExamSpeaking />} />
+              <Route path="/real-exam-speaking" element={<RealExamSpeaking />} />
+              <Route path="/mock" element={<FullMock />} />
+              <Route path="/mock/test-1" element={<FullMock />} />
+              <Route path="/admin" element={<RequireAdmin><AdminPanel /></RequireAdmin>} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </RequireAuth>
+        } />
       </Routes>
       {!hideChrome && <Footer />}
     </>
@@ -127,9 +149,7 @@ const App = () => (
             <Toaster />
             <Sonner />
             <BrowserRouter>
-              <RequireAuth>
-                <AppLayout />
-              </RequireAuth>
+              <AppLayout />
             </BrowserRouter>
           </TooltipProvider>
         </UserProvider>

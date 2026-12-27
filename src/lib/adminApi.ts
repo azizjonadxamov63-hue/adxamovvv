@@ -32,8 +32,16 @@ const callAdmin = async (
   return { data: json };
 };
 
-export const bootstrapAdmin = (username: string, password: string) =>
-  callAdmin("bootstrap", "POST", { username, password });
+export const bootstrapAdmin = async (username: string, password: string) => {
+  const res = await fetch(`${FN_URL}/bootstrap`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) return { error: (json.error ?? `Request failed (${res.status})`) as string };
+  return { data: json };
+};
 
 export const listUsers = async () => {
   const res = await callAdmin("users", "GET");

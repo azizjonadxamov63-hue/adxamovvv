@@ -134,3 +134,38 @@ html {
 @layer components {
   .btn-tool { @apply inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium transition-colors hover:border-primary/60; }
 }
+
+/* Subtle winter edition accents (keeps red/white/black brand intact) */
+.winter-nav-frost {
+  border-bottom: 1px solid hsla(205, 70%, 75%, 0.28);
+  box-shadow: 0 4px 20px -12px hsla(205, 80%, 65%, 0.35);
+}
+.winter-bottom-frost {
+  background: linear-gradient(
+    to top,
+    hsla(205, 65%, 92%, 0.22) 0%,
+    hsla(205, 65%, 92%, 0.06) 45%,
+    transparent 100%
+  );
+}
+.dark .winter-bottom-frost {
+  background: linear-gradient(
+    to top,
+    hsla(205, 85%, 92%, 0.08) 0%,
+    hsla(205, 85%, 92%, 0.02) 45%,
+    transparent 100%
+  );
+}
+@keyframes winter-slow-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.winter-slow-spin {
+  animation: winter-slow-spin 55s linear infinite;
+}
+.winter-slow-spin-reverse {
+  animation: winter-slow-spin 70s linear infinite reverse;
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter-slow-spin, .winter-slow-spin-reverse { animation: none; }
+}
