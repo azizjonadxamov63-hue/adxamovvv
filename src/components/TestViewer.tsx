@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Menu, X, Minus, Plus, ArrowLeft } from "lucide-react";
-import { Link } from "react-router-dom";
+import { ArrowLeft, Menu, X, Minus, Plus } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 interface TestViewerProps {
   src: string;
@@ -12,6 +12,7 @@ const STORAGE_KEY = "test-reader-settings";
 const STYLE_ID = "__reader_injected_styles__";
 
 const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
+  const navigate = useNavigate();
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(0);
@@ -64,13 +65,15 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
         style={{ borderColor: "rgba(127,127,127,0.25)" }}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <Link
-            to="/practice"
+          <button
+            type="button"
+            onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/practice"))}
             className="p-2 rounded-md hover:bg-black/10 dark:hover:bg-white/10 shrink-0"
-            aria-label="Back"
+            aria-label="Back to previous page"
+            title="Back to previous page"
           >
             <ArrowLeft size={18} />
-          </Link>
+          </button>
           <h1 className="font-heading font-semibold text-base md:text-lg truncate">
             {topic}
           </h1>

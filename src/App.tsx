@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { Navigate } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
@@ -69,6 +69,22 @@ const RequireAdmin = ({ children }: { children: React.ReactNode }) => {
 const AppLayout = () => {
   useEffect(() => startCoinSync(), []);
   const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.data?.type === "IELTS_TEST_BACK") {
+        if (window.history.length > 1) {
+          navigate(-1);
+        } else {
+          navigate("/practice");
+        }
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [navigate]);
   const isExamRoute = HIDE_CHROME_ROUTES.includes(location.pathname) || ["/listening-test-10", "/reading-test-9"].includes(location.pathname);
   const isAuthPage = location.pathname === "/login" || location.pathname === "/setup";
   const hideChrome = isExamRoute || isAuthPage;

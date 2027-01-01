@@ -135,27 +135,80 @@ html {
   .btn-tool { @apply inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium transition-colors hover:border-primary/60; }
 }
 
-/* Subtle winter edition accents (keeps red/white/black brand intact) */
-.winter-nav-frost {
-  border-bottom: 1px solid hsla(205, 70%, 75%, 0.28);
-  box-shadow: 0 4px 20px -12px hsla(205, 80%, 65%, 0.35);
+/* Immersive Winter Mode atmosphere (preserves red/white/black identity & readability) */
+html.winter-mode body {
+  background-image:
+    radial-gradient(circle at 12% 8%, hsla(205, 85%, 86%, 0.34), transparent 36%),
+    radial-gradient(circle at 88% 12%, hsla(210, 80%, 88%, 0.28), transparent 34%),
+    radial-gradient(circle at 50% 100%, hsla(205, 70%, 90%, 0.24), transparent 45%);
+  background-attachment: fixed;
+}
+html.dark.winter-mode body {
+  background-image:
+    radial-gradient(circle at 15% 10%, hsla(205, 90%, 55%, 0.14), transparent 38%),
+    radial-gradient(circle at 85% 14%, hsla(195, 85%, 52%, 0.12), transparent 36%),
+    radial-gradient(circle at 50% 100%, hsla(210, 75%, 60%, 0.10), transparent 45%);
+  background-attachment: fixed;
+}
+html.winter-mode .winter-nav-frost {
+  border-bottom: 1px solid hsla(205, 80%, 75%, 0.45);
+  box-shadow: 0 6px 26px -10px hsla(205, 85%, 60%, 0.45);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+html.winter-mode .bg-card {
+  box-shadow: 0 4px 22px -12px hsla(205, 70%, 50%, 0.18), inset 0 1px 0 hsla(0, 0%, 100%, 0.55);
+}
+html.dark.winter-mode .bg-card {
+  box-shadow: 0 4px 24px -12px hsla(205, 85%, 60%, 0.18), inset 0 1px 0 hsla(205, 90%, 90%, 0.08);
+}
+.winter-aurora {
+  background: linear-gradient(
+    180deg,
+    hsla(205, 85%, 80%, 0.28) 0%,
+    hsla(195, 80%, 84%, 0.10) 45%,
+    transparent 100%
+  );
+  animation: winter-aurora 12s ease-in-out infinite alternate;
+}
+.dark .winter-aurora {
+  background: linear-gradient(
+    180deg,
+    hsla(200, 90%, 60%, 0.18) 0%,
+    hsla(215, 85%, 55%, 0.06) 50%,
+    transparent 100%
+  );
 }
 .winter-bottom-frost {
   background: linear-gradient(
     to top,
-    hsla(205, 65%, 92%, 0.22) 0%,
-    hsla(205, 65%, 92%, 0.06) 45%,
+    hsla(205, 75%, 94%, 0.32) 0%,
+    hsla(205, 70%, 92%, 0.10) 45%,
     transparent 100%
   );
 }
 .dark .winter-bottom-frost {
   background: linear-gradient(
     to top,
-    hsla(205, 85%, 92%, 0.08) 0%,
-    hsla(205, 85%, 92%, 0.02) 45%,
+    hsla(205, 85%, 90%, 0.14) 0%,
+    hsla(205, 85%, 88%, 0.04) 45%,
     transparent 100%
   );
 }
+@keyframes winter-aurora {
+  0% { opacity: 0.7; transform: translateX(-2%); }
+  100% { opacity: 1; transform: translateX(2%); }
+}
+@keyframes winter-twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.75); }
+  50% { opacity: 0.95; transform: scale(1.25); }
+}
+.winter-sparkle {
+  animation: winter-twinkle 3.8s ease-in-out infinite;
+  box-shadow: 0 0 10px 2px hsla(205, 95%, 82%, 0.65);
+}
+.winter-sparkle-delay-1 { animation-delay: 0.9s; }
+.winter-sparkle-delay-2 { animation-delay: 1.8s; }
+.winter-sparkle-delay-3 { animation-delay: 2.7s; }
 @keyframes winter-slow-spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
@@ -167,5 +220,5 @@ html {
   animation: winter-slow-spin 70s linear infinite reverse;
 }
 @media (prefers-reduced-motion: reduce) {
-  .winter-slow-spin, .winter-slow-spin-reverse { animation: none; }
+  .winter-slow-spin, .winter-slow-spin-reverse, .winter-aurora, .winter-sparkle { animation: none; }
 }

@@ -111,12 +111,60 @@
     });
   }
 
+  function showBackButton() {
+    if (document.getElementById("__ielts_back_prev_btn__")) return;
+    var btn = document.createElement("button");
+    btn.id = "__ielts_back_prev_btn__";
+    btn.type = "button";
+    btn.innerHTML = "&#8592; Back to Previous Page";
+    btn.setAttribute("aria-label", "Back to Previous Page");
+    btn.style.cssText = [
+      "position:fixed",
+      "bottom:22px",
+      "right:22px",
+      "z-index:2147483647",
+      "display:inline-flex",
+      "align-items:center",
+      "gap:8px",
+      "padding:12px 20px",
+      "border-radius:12px",
+      "border:1px solid rgba(255,255,255,0.22)",
+      "background:#dc2626",
+      "color:#ffffff",
+      "font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif",
+      "font-size:14px",
+      "font-weight:700",
+      "line-height:1",
+      "cursor:pointer",
+      "box-shadow:0 10px 28px rgba(0,0,0,0.32)",
+      "transition:transform 0.15s ease,background 0.15s ease"
+    ].join(";");
+    btn.onmouseenter = function () { btn.style.background = "#b91c1c"; btn.style.transform = "translateY(-1px)"; };
+    btn.onmouseleave = function () { btn.style.background = "#dc2626"; btn.style.transform = "translateY(0)"; };
+    btn.onclick = function () {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "IELTS_TEST_BACK" }, window.location.origin);
+          return;
+        }
+      } catch (e) {}
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = "/practice";
+      }
+    };
+    document.body.appendChild(btn);
+  }
+
   function wrap() {
     var orig = window.showResults;
     if (typeof orig !== "function" || orig.__attemptWrapped) return;
     var wrapped = function () {
       try { record(arguments); } catch (e) {}
-      return orig.apply(this, arguments);
+      var res = orig.apply(this, arguments);
+      try { showBackButton(); } catch (e) {}
+      return res;
     };
     wrapped.__attemptWrapped = true;
     window.showResults = wrapped;
