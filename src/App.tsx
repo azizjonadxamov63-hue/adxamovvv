@@ -82,7 +82,8 @@ const AppLayout = () => {
         {/* Public pages */}
         <Route path="/" element={<Index />} />
         <Route path="/about" element={<About />} />
-        <Route path="/pricing" element={<Pricing />} />
+        <Route path="/capabilities" element={<Pricing />} />
+        <Route path="/pricing" element={<Navigate to="/capabilities" replace />} />
         <Route path="/practice" element={<Practice />} />
 
         {/* Free preview tests (1 Reading + 1 Listening) */}

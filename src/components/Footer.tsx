@@ -8,7 +8,7 @@ const Footer = () => {
     ? [
         { label: "Home", path: "/" },
         { label: "About Me", path: "/about" },
-        { label: "Pricing", path: "/pricing" },
+        { label: "Capabilities", path: "/capabilities" },
         { label: "IELTS Tools", path: "/tools" },
         { label: "Practice Materials", path: "/practice" },
         { label: "Contact", path: "/contact" },
@@ -16,7 +16,7 @@ const Footer = () => {
     : [
         { label: "Home", path: "/" },
         { label: "About Me", path: "/about" },
-        { label: "Pricing", path: "/pricing" },
+        { label: "Capabilities", path: "/capabilities" },
         { label: "Practice Materials", path: "/practice" },
       ];
 

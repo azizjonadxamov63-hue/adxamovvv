@@ -12,10 +12,15 @@ const ROUTE_META: Record<string, Meta> = {
     description:
       "Prepare for IELTS with real exam practice tests, AI essay and speaking feedback, grammar drills and vocabulary tools. Join 500+ successful students.",
   },
-  "/pricing": {
-    title: `Platform Capabilities & Access — ${BRAND}`,
+  "/capabilities": {
+    title: `Capabilities — ${BRAND}`,
     description:
-      "Explore every real feature inside Adxamov's IELTS. Website access is available by administrator approval only.",
+      "Explore the core capabilities inside Adxamov's IELTS. Access is available by administrator approval only.",
+  },
+  "/pricing": {
+    title: `Capabilities — ${BRAND}`,
+    description:
+      "Explore the core capabilities inside Adxamov's IELTS. Access is available by administrator approval only.",
   },
   "/about": {
     title: `About ${BRAND} — Platform & Mentor`,
