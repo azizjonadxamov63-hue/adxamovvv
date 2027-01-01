@@ -111,6 +111,41 @@
     });
   }
 
+  function isTestPath(path) {
+    return /\/(reading|listening)-test/i.test(path || "") || /\.html$/i.test(path || "");
+  }
+
+  function goBackToPreviousPage() {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "IELTS_TEST_BACK" }, window.location.origin);
+        return;
+      }
+    } catch (e) {}
+
+    try {
+      var stored = sessionStorage.getItem("ielts-prev-page");
+      if (stored && stored.charAt(0) === "/" && !isTestPath(stored)) {
+        window.location.href = stored;
+        return;
+      }
+    } catch (e) {}
+
+    try {
+      if (document.referrer) {
+        var refUrl = new URL(document.referrer);
+        if (refUrl.origin === window.location.origin && !isTestPath(refUrl.pathname)) {
+          window.location.href = refUrl.pathname + refUrl.search;
+          return;
+        }
+      }
+    } catch (e) {}
+
+    window.location.href = "/practice";
+  }
+
+  window.__ieltsGoBack = goBackToPreviousPage;
+
   function showBackButton() {
     if (document.getElementById("__ielts_back_prev_btn__")) return;
     var btn = document.createElement("button");
@@ -128,7 +163,7 @@
       "gap:8px",
       "padding:12px 20px",
       "border-radius:12px",
-      "border:1px solid rgba(255,255,255,0.22)",
+      "border:1px solid rgba(255,255,255,0.25)",
       "background:#dc2626",
       "color:#ffffff",
       "font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif",
@@ -136,25 +171,22 @@
       "font-weight:700",
       "line-height:1",
       "cursor:pointer",
-      "box-shadow:0 10px 28px rgba(0,0,0,0.32)",
+      "box-shadow:0 10px 28px rgba(0,0,0,0.35)",
       "transition:transform 0.15s ease,background 0.15s ease"
     ].join(";");
     btn.onmouseenter = function () { btn.style.background = "#b91c1c"; btn.style.transform = "translateY(-1px)"; };
     btn.onmouseleave = function () { btn.style.background = "#dc2626"; btn.style.transform = "translateY(0)"; };
-    btn.onclick = function () {
-      try {
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ type: "IELTS_TEST_BACK" }, window.location.origin);
-          return;
-        }
-      } catch (e) {}
-      if (window.history.length > 1) {
-        window.history.back();
-      } else {
-        window.location.href = "/practice";
-      }
-    };
+    btn.onclick = goBackToPreviousPage;
     document.body.appendChild(btn);
+  }
+
+  function watchResultsPanel() {
+    if (typeof MutationObserver === "undefined" || !document.body) return;
+    var obs = new MutationObserver(function () {
+      var panel = document.getElementById("rr-results");
+      if (panel && !panel.hidden) showBackButton();
+    });
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class"] });
   }
 
   function wrap() {
@@ -172,10 +204,13 @@
 
   function install() {
     wrap();
+    watchResultsPanel();
     // Re-wrap in case a later script (e.g. reading-results.js) replaces it.
     setTimeout(wrap, 0);
+    setTimeout(wrap, 150);
     setTimeout(wrap, 500);
     setTimeout(wrap, 1500);
+    setTimeout(wrap, 3000);
   }
 
   if (document.readyState === "loading") {

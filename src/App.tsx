@@ -71,23 +71,41 @@ const AppLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
+  const isExamRoute = HIDE_CHROME_ROUTES.includes(location.pathname) || ["/listening-test-10", "/reading-test-9"].includes(location.pathname);
+  const isAuthPage = location.pathname === "/login" || location.pathname === "/setup";
+  const hideChrome = isExamRoute || isAuthPage;
+
+  // Remember the real previous non-exam page so "Back to Previous Page" works reliably
+  // even after submitting inside iframes or refreshing.
+  useEffect(() => {
+    if (!isExamRoute && !isAuthPage) {
+      try {
+        sessionStorage.setItem("ielts-prev-page", location.pathname + location.search);
+      } catch {
+        // ignore storage errors
+      }
+    }
+  }, [isExamRoute, isAuthPage, location.pathname, location.search]);
+
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
       if (event.data?.type === "IELTS_TEST_BACK") {
-        if (window.history.length > 1) {
-          navigate(-1);
-        } else {
-          navigate("/practice");
+        let target = "/practice";
+        try {
+          const prev = sessionStorage.getItem("ielts-prev-page");
+          if (prev && prev.startsWith("/") && prev !== location.pathname) {
+            target = prev;
+          }
+        } catch {
+          // fallback to /practice
         }
+        navigate(target);
       }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [navigate]);
-  const isExamRoute = HIDE_CHROME_ROUTES.includes(location.pathname) || ["/listening-test-10", "/reading-test-9"].includes(location.pathname);
-  const isAuthPage = location.pathname === "/login" || location.pathname === "/setup";
-  const hideChrome = isExamRoute || isAuthPage;
+  }, [navigate, location.pathname]);
 
   return (
     <>

@@ -29,11 +29,27 @@
     panel.innerHTML =
       '<div class="rr-head" data-rr>' +
         '<h2 class="rr-title" data-rr>Test Results</h2>' +
-        '<button type="button" class="rr-close" data-rr>Close</button>' +
+        '<div style="display:flex;align-items:center;gap:8px;" data-rr>' +
+          '<button type="button" class="rr-back" data-rr style="padding:8px 14px;border-radius:8px;border:none;background:#dc2626;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">&#8592; Back to Previous Page</button>' +
+          '<button type="button" class="rr-close" data-rr>Close</button>' +
+        '</div>' +
       '</div>' +
       '<div class="rr-body" data-rr></div>';
     document.body.appendChild(panel);
     panel.querySelector(".rr-close").addEventListener("click", closePanel);
+    panel.querySelector(".rr-back").addEventListener("click", function () {
+      if (typeof window.__ieltsGoBack === "function") {
+        window.__ieltsGoBack();
+        return;
+      }
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "IELTS_TEST_BACK" }, window.location.origin);
+          return;
+        }
+      } catch (e) {}
+      window.location.href = "/practice";
+    });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && !panel.hidden) closePanel();
     });

@@ -67,7 +67,16 @@ const TestViewer = ({ src, topic, allowAutoplay = false }: TestViewerProps) => {
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
-            onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/practice"))}
+            onClick={() => {
+              let target = "/practice";
+              try {
+                const prev = sessionStorage.getItem("ielts-prev-page");
+                if (prev && prev.startsWith("/")) target = prev;
+              } catch {
+                // fallback to /practice
+              }
+              navigate(target);
+            }}
             className="p-2 rounded-md hover:bg-black/10 dark:hover:bg-white/10 shrink-0"
             aria-label="Back to previous page"
             title="Back to previous page"

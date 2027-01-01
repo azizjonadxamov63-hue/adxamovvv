@@ -12,7 +12,7 @@ export interface MistakeHighlight {
   question: string;
   userAnswer: string;
   correctAnswer: string;
-  reason: "Skipped" | "Close spelling" | "Incorrect";
+  reason: "Skipped" | "Plural / form" | "Close spelling" | "TFNG / YNNG" | "Incorrect";
 }
 
 export interface AttemptFeedback {
@@ -27,6 +27,8 @@ export interface AttemptFeedback {
   advice: string[];
   skippedCount: number;
   nearMissCount: number;
+  wordFormCount: number;
+  tfngCount: number;
 }
 
 const levenshtein = (a: string, b: string): number => {
@@ -47,6 +49,16 @@ const levenshtein = (a: string, b: string): number => {
   return dp[m][n];
 };
 
+const norm = (s: string) => s.trim().toLowerCase().replace(/^the\s+|^a\s+|^an\s+/i, "");
+
+const isWordFormMiss = (user: string, correct: string): boolean => {
+  const u = norm(user);
+  const c = norm(correct);
+  if (!u || !c || u === c) return false;
+  if (c.includes("/") && c.split("/").some((alt) => isWordFormMiss(user, alt))) return true;
+  return `${u}s` === c || `${c}s` === u || `${u}es` === c || `${c}es` === u || u.replace(/ies$/, "y") === c || c.replace(/ies$/, "y") === u;
+};
+
 const isCloseSpelling = (user: string, correct: string): boolean => {
   const u = user.trim().toLowerCase();
   const c = correct.trim().toLowerCase();
@@ -57,9 +69,33 @@ const isCloseSpelling = (user: string, correct: string): boolean => {
   return dist > 0 && dist <= 2;
 };
 
+const TFNG_SET = new Set(["true", "false", "not given", "yes", "no"]);
+const isTfng = (user: string, correct: string): boolean =>
+  TFNG_SET.has(correct.trim().toLowerCase()) || TFNG_SET.has(user.trim().toLowerCase());
+
 const extractQNum = (raw: string, fallback: number): number => {
   const m = raw.match(/\d+/);
   return m ? Number(m[0]) : fallback;
+};
+
+const detectLongestMissStreak = (wrongNums: number[]): { start: number; end: number; length: number } | null => {
+  if (wrongNums.length < 3) return null;
+  const sorted = [...wrongNums].sort((a, b) => a - b);
+  let best = { start: sorted[0], end: sorted[0], length: 1 };
+  let curStart = sorted[0];
+  let curLen = 1;
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i] === sorted[i - 1] + 1) {
+      curLen += 1;
+      if (curLen > best.length) {
+        best = { start: curStart, end: sorted[i], length: curLen };
+      }
+    } else if (sorted[i] !== sorted[i - 1]) {
+      curStart = sorted[i];
+      curLen = 1;
+    }
+  }
+  return best.length >= 3 ? best : null;
 };
 
 export const generateAttemptFeedback = (attempt: TestAttempt): AttemptFeedback => {
@@ -83,6 +119,9 @@ export const generateAttemptFeedback = (attempt: TestAttempt): AttemptFeedback =
   const sectionTotals = buckets.map((b) => ({ label: b.label, correct: 0, total: 0 }));
   let skippedCount = 0;
   let nearMissCount = 0;
+  let wordFormCount = 0;
+  let tfngCount = 0;
+  const wrongNums: number[] = [];
   const keyMistakes: MistakeHighlight[] = [];
 
   attempt.results.forEach((r, idx) => {
@@ -94,19 +133,35 @@ export const generateAttemptFeedback = (attempt: TestAttempt): AttemptFeedback =
     }
 
     if (!r.isCorrect) {
+      wrongNums.push(qn);
       const userAns = (r.userAnswer || "").trim();
       const correctAns = (r.correctAnswer || "").trim();
       const skipped = !userAns || userAns === "(No answer)";
-      const close = !skipped && isCloseSpelling(userAns, correctAns);
-      if (skipped) skippedCount += 1;
-      if (close) nearMissCount += 1;
+      const wordForm = !skipped && isWordFormMiss(userAns, correctAns);
+      const close = !skipped && !wordForm && isCloseSpelling(userAns, correctAns);
+      const tfng = !skipped && isTfng(userAns, correctAns);
 
-      if (keyMistakes.length < 8) {
+      if (skipped) skippedCount += 1;
+      if (wordForm) wordFormCount += 1;
+      if (close) nearMissCount += 1;
+      if (tfng) tfngCount += 1;
+
+      const reason: MistakeHighlight["reason"] = skipped
+        ? "Skipped"
+        : wordForm
+        ? "Plural / form"
+        : close
+        ? "Close spelling"
+        : tfng
+        ? "TFNG / YNNG"
+        : "Incorrect";
+
+      if (keyMistakes.length < 10) {
         keyMistakes.push({
           question: r.question || String(qn),
           userAnswer: skipped ? "(Skipped)" : userAns,
           correctAnswer: correctAns || "—",
-          reason: skipped ? "Skipped" : close ? "Close spelling" : "Incorrect",
+          reason,
         });
       }
     }
@@ -116,81 +171,113 @@ export const generateAttemptFeedback = (attempt: TestAttempt): AttemptFeedback =
     .filter((s) => s.total > 0)
     .map((s) => ({ ...s, pct: Math.round((s.correct / s.total) * 100) }));
 
-  // Time management note
+  const missStreak = detectLongestMissStreak(wrongNums);
+  const weakSections = sections.filter((s) => s.pct < 65).sort((a, b) => a.pct - b.pct);
+  const strongSections = sections.filter((s) => s.pct >= 75).sort((a, b) => b.pct - a.pct);
+
+  // Time management analysis
   let timeNote: string | null = null;
   if (attempt.timeSpent && attempt.timeSpent > 0) {
     const mins = Math.round(attempt.timeSpent / 60);
     const targetMins = isListening ? 30 : 60;
     if (mins < targetMins * 0.55) {
-      timeNote = `Finished quickly (${mins} min vs. ${targetMins} min exam limit). Slowing down slightly to double-check tricky questions can lift your score.`;
+      timeNote = `You finished in ${mins} min (limit: ${targetMins} min). Using extra time to double-check answers could recover lost points.`;
     } else if (mins > targetMins) {
-      timeNote = `Took ${mins} min (over the ${targetMins} min limit). Practice stricter pacing to finish comfortably on exam day.`;
+      timeNote = `You took ${mins} min (${mins - targetMins} min over the ${targetMins} min exam limit). Tighten pacing on the hardest passage/section.`;
     } else {
-      timeNote = `Good pacing (${mins} min of ${targetMins} min allowed).`;
+      timeNote = `Solid pacing: ${mins} min out of ${targetMins} min allowed.`;
     }
   }
 
   // Strengths
   const strengths: string[] = [];
-  const strongSections = sections.filter((s) => s.pct >= 75);
   strongSections.forEach((s) => {
     strengths.push(`${s.label}: strong accuracy (${s.correct}/${s.total}, ${s.pct}%).`);
   });
   if (attempt.results.length > 0 && skippedCount === 0) {
-    strengths.push("You attempted every recorded question without leaving blanks.");
+    strengths.push("Zero blank answers — great exam discipline.");
+  }
+  if (wordFormCount === 0 && nearMissCount === 0 && attempt.incorrect > 0 && attempt.results.length > 0) {
+    strengths.push("Clean spelling and word forms across your attempted answers.");
   }
   if (estimatedBand >= 7.5) {
-    strengths.push(`Solid Band ${estimatedBand} pace — ready to push for 8.0–9.0 precision.`);
+    strengths.push(`Operating at ~Band ${estimatedBand} level — focus on small error patterns to hit Band 8.0+.`);
   } else if (strengths.length === 0) {
-    strengths.push(`Completed ${attempt.correct} of ${attempt.total} questions correctly (${attempt.percentage}%).`);
+    strengths.push(`Answered ${attempt.correct} of ${attempt.total} correctly (${attempt.percentage}%).`);
   }
 
-  // Weaknesses
+  // Weaknesses & exact mistake patterns
   const weaknesses: string[] = [];
-  const weakSections = sections
-    .filter((s) => s.pct < 65)
-    .sort((a, b) => a.pct - b.pct);
   weakSections.forEach((s) => {
-    weaknesses.push(`${s.label}: needs attention (${s.correct}/${s.total}, ${s.pct}%).`);
+    weaknesses.push(`${s.label}: lowest score (${s.correct}/${s.total}, ${s.pct}%).`);
   });
-  if (skippedCount > 0) {
-    weaknesses.push(`${skippedCount} skipped/blank answer${skippedCount > 1 ? "s" : ""} — never leave blanks in IELTS (there is no negative marking).`);
+  if (missStreak) {
+    weaknesses.push(
+      isListening
+        ? `Lost focus streak on Q${missStreak.start}–Q${missStreak.end} (${missStreak.length} consecutive misses) — likely lost place in the audio.`
+        : `Cluster of ${missStreak.length} consecutive misses on Q${missStreak.start}–Q${missStreak.end} — likely time pressure or misunderstanding one paragraph.`,
+    );
+  }
+  if (wordFormCount > 0) {
+    weaknesses.push(`${wordFormCount} plural/article/word-form miss${wordFormCount > 1 ? "es" : ""} — easily recoverable with grammar checks.`);
   }
   if (nearMissCount > 0) {
-    weaknesses.push(`${nearMissCount} near-miss spelling/word-form error${nearMissCount > 1 ? "s" : ""} cost avoidable marks.`);
+    weaknesses.push(`${nearMissCount} close spelling error${nearMissCount > 1 ? "s" : ""} lost avoidable points.`);
+  }
+  if (tfngCount > 0) {
+    weaknesses.push(`${tfngCount} TRUE/FALSE/NOT GIVEN or YES/NO/NOT GIVEN mistake${tfngCount > 1 ? "s" : ""} detected.`);
+  }
+  if (skippedCount > 0) {
+    weaknesses.push(`${skippedCount} skipped question${skippedCount > 1 ? "s" : ""} — IELTS has no negative marking, so never leave blanks.`);
   }
   if (weaknesses.length === 0 && attempt.incorrect > 0) {
-    weaknesses.push(`${attempt.incorrect} missed question${attempt.incorrect > 1 ? "s" : ""} scattered across the test — review distractors and exact wording.`);
+    weaknesses.push(`${attempt.incorrect} isolated miss${attempt.incorrect > 1 ? "es" : ""} — review distractors on those specific questions.`);
   }
 
-  // Personalized summary
+  // Tailored summary
+  const nextBand = Math.min(9, estimatedBand + 0.5);
   const summary =
-    estimatedBand >= 8
-      ? `Excellent performance! You scored ${attempt.correct}/${attempt.total} (${attempt.percentage}%), approximately Band ${estimatedBand}.`
-      : estimatedBand >= 6.5
-      ? `Good job! You scored ${attempt.correct}/${attempt.total} (${attempt.percentage}%), approximately Band ${estimatedBand}. Focused review of your weak sections can push you higher.`
-      : `You scored ${attempt.correct}/${attempt.total} (${attempt.percentage}%), approximately Band ${estimatedBand}. Target the patterns below for the fastest score jump.`;
+    estimatedBand >= 8.5
+      ? `Outstanding ${attempt.testName}: ${attempt.correct}/${attempt.total} (${attempt.percentage}%), ~Band ${estimatedBand}. Only minor precision tweaks remain.`
+      : `${attempt.testName}: ${attempt.correct}/${attempt.total} (${attempt.percentage}%), ~Band ${estimatedBand}. ${
+          weakSections[0]
+            ? `Improving ${weakSections[0].label} (${weakSections[0].pct}%) is your fastest path toward Band ${nextBand}.`
+            : `Reviewing your ${attempt.incorrect} missed question${attempt.incorrect === 1 ? "" : "s"} can lift you toward Band ${nextBand}.`
+        }`;
 
-  // Personalized actionable advice
+  // Specific, actionable next-practice plan
   const advice: string[] = [];
-  if (nearMissCount > 0) {
-    advice.push("Always reserve 2–3 minutes to check spelling, plural '-s', and word limits on every gap-fill answer.");
+  if (weakSections.length > 0) {
+    advice.push(
+      `Next drill: redo ${weakSections[0].label} untimed first, writing down the exact keyword/paraphrase pair for every wrong answer.`,
+    );
+  }
+  if (wordFormCount > 0 || nearMissCount > 0) {
+    advice.push(
+      `Check grammar fit (singular/plural, article) and spelling in the final 2–3 minutes — this alone can recover up to ${wordFormCount + nearMissCount} mark${wordFormCount + nearMissCount > 1 ? "s" : ""}.`,
+    );
+  }
+  if (tfngCount > 0) {
+    advice.push(
+      "For TRUE/FALSE/NOT GIVEN: verify every word of the statement. If it contradicts the text → FALSE; if one detail is missing/unconfirmed → NOT GIVEN.",
+    );
+  }
+  if (missStreak) {
+    advice.push(
+      isListening
+        ? `When you miss a question (like Q${missStreak.start}), immediately move your eyes to the next question so you don't lose a chain of answers.`
+        : `Avoid getting stuck on one hard block (like Q${missStreak.start}–Q${missStreak.end}); mark it and return with fresh eyes.`,
+    );
   }
   if (skippedCount > 0) {
-    advice.push("In the final 2 minutes, fill every blank with an educated guess based on context and grammar.");
+    advice.push("Always submit an educated guess for any blank question before time runs out.");
   }
-  if (weakSections.length > 0) {
-    advice.push(`Prioritize timed drills on ${weakSections[0].label}, since it offers the biggest immediate band gain.`);
-  }
-  if (isListening) {
-    advice.push("Underline keywords before each recording starts and listen carefully for distractors (self-corrections like 'actually' or 'sorry, I meant').");
-    advice.push("Re-listen to the timestamps of your missed answers with the transcript to train your ear for paraphrased phrases.");
-  } else {
-    advice.push("For TRUE/FALSE/NOT GIVEN and Matching Headings, match exact meaning against the passage rather than isolated matching words.");
-    advice.push("Follow a 17–20–23 minute split across Passages 1, 2, and 3 so Passage 3 gets enough focused time.");
-  }
-  if (estimatedBand < 6.5) {
-    advice.push("Build core paraphrase vocabulary from every wrong answer — write the question keyword beside the passage synonym.");
+  if (advice.length < 3) {
+    advice.push(
+      isListening
+        ? "Re-listen to your missed questions with the transcript and notice self-corrections and synonym traps."
+        : "Use the 17–20–23 min timing split across Passages 1, 2, and 3 and verify exact wording from the passage.",
+    );
   }
 
   return {
@@ -200,10 +287,12 @@ export const generateAttemptFeedback = (attempt: TestAttempt): AttemptFeedback =
     timeNote,
     sections,
     strengths: strengths.slice(0, 4),
-    weaknesses: weaknesses.slice(0, 4),
+    weaknesses: weaknesses.slice(0, 5),
     keyMistakes,
     advice: advice.slice(0, 5),
     skippedCount,
     nearMissCount,
+    wordFormCount,
+    tfngCount,
   };
 };
