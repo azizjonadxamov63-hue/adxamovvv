@@ -2,15 +2,17 @@ import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   Users, UserPlus, Trash2, Ban, CheckCircle, Shield, ShieldCheck,
-  KeyRound, Pencil, X, RefreshCw, Search,
+  KeyRound, Pencil, X, RefreshCw, Search, FileCode2,
 } from "lucide-react";
 import { useUser } from "@/contexts/UserContext";
 import {
   listUsers, createUser, updateUser, deleteUser, type AdminUserRow,
 } from "@/lib/adminApi";
+import ManagePracticeMaterials from "@/components/ManagePracticeMaterials";
 
 const AdminPanel = () => {
   const { user: me } = useUser();
+  const [tab, setTab] = useState<"users" | "materials">("users");
   const [users, setUsers] = useState<AdminUserRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -122,21 +124,53 @@ const AdminPanel = () => {
               <h1 className="font-heading font-bold text-3xl flex items-center gap-3">
                 <ShieldCheck className="w-8 h-8 text-primary" /> Admin Panel
               </h1>
-              <p className="text-sm text-muted-foreground mt-1">Manage who can access the platform.</p>
+              <p className="text-sm text-muted-foreground mt-1">Manage accounts and uploaded practice materials.</p>
             </div>
-            <div className="flex items-center gap-2">
-              <button onClick={refresh} className="p-2.5 rounded-xl border border-border hover:bg-muted transition-colors" title="Refresh">
-                <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-              </button>
-              <button
-                onClick={() => { setShowCreate(!showCreate); setCreateError(""); }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
-              >
-                {showCreate ? <X className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}
-                {showCreate ? "Cancel" : "Create user"}
-              </button>
-            </div>
+            {tab === "users" && (
+              <div className="flex items-center gap-2">
+                <button onClick={refresh} className="p-2.5 rounded-xl border border-border hover:bg-muted transition-colors" title="Refresh">
+                  <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+                </button>
+                <button
+                  onClick={() => { setShowCreate(!showCreate); setCreateError(""); }}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+                >
+                  {showCreate ? <X className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}
+                  {showCreate ? "Cancel" : "Create user"}
+                </button>
+              </div>
+            )}
           </div>
+
+          <div className="flex gap-2 mb-6 border-b border-border pb-3">
+            <button
+              type="button"
+              onClick={() => setTab("users")}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
+                tab === "users"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Users className="w-4 h-4" /> Users
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("materials")}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
+                tab === "materials"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <FileCode2 className="w-4 h-4" /> Manage Practice Materials
+            </button>
+          </div>
+
+          {tab === "materials" ? (
+            <ManagePracticeMaterials />
+          ) : (
+            <>
 
           {showCreate && (
             <form onSubmit={handleCreate} className="mb-6 p-6 rounded-2xl border border-border bg-card space-y-4">
@@ -308,6 +342,8 @@ const AdminPanel = () => {
           <p className="text-xs text-muted-foreground mt-6">
             Deactivated users cannot sign in. Deleted users lose access permanently. You cannot deactivate or delete your own account.
           </p>
+            </>
+          )}
         </motion.div>
       </div>
     </div>

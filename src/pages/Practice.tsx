@@ -13,6 +13,7 @@ import { useTestProgress, statusLabel, type TestStatus } from "@/hooks/useTestPr
 import EssayWriter from "@/components/EssayWriter";
 import MyAttempts from "@/components/MyAttempts";
 import TestCatalog from "@/components/practice/TestCatalog";
+import UploadedMaterialsList from "@/components/practice/UploadedMaterialsList";
 import { useUser } from "@/contexts/UserContext";
 import LockedSection, { TELEGRAM_URL } from "@/components/LockedOverlay";
 
@@ -1298,8 +1299,18 @@ const Practice = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
           >
-            {activeTab === "listening" && <ListeningTab isGuest={isGuest} />}
-            {activeTab === "reading" && <ReadingTab isGuest={isGuest} />}
+            {activeTab === "listening" && (
+              <div className="space-y-8">
+                <ListeningTab isGuest={isGuest} />
+                {!isGuest && <UploadedMaterialsList category="listening" />}
+              </div>
+            )}
+            {activeTab === "reading" && (
+              <div className="space-y-8">
+                <ReadingTab isGuest={isGuest} />
+                {!isGuest && <UploadedMaterialsList category="reading" />}
+              </div>
+            )}
             {activeTab === "writing" && (
               isGuest ? (
                 <LockedSection>
@@ -1313,7 +1324,10 @@ const Practice = () => {
                   </div>
                 </LockedSection>
               ) : (
-                <WritingTab />
+                <div className="space-y-8">
+                  <WritingTab />
+                  <UploadedMaterialsList category="writing" />
+                </div>
               )
             )}
             {activeTab === "articles" && (
@@ -1345,7 +1359,10 @@ const Practice = () => {
                   </div>
                 </LockedSection>
               ) : (
-                <SpeakingTab />
+                <div className="space-y-8">
+                  <SpeakingTab />
+                  <UploadedMaterialsList category="speaking" />
+                </div>
               )
             )}
             {activeTab === "mock" && (

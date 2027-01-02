@@ -55,6 +55,7 @@ import RealExamSpeaking from "./pages/RealExamSpeaking";
 import FullMock from "./pages/FullMock";
 import ListeningTest10 from "./pages/ListeningTest10";
 import ReadingTest9 from "./pages/ReadingTest9";
+import MaterialViewer from "./pages/MaterialViewer";
 
 const queryClient = new QueryClient();
 
@@ -71,7 +72,10 @@ const AppLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const isExamRoute = HIDE_CHROME_ROUTES.includes(location.pathname) || ["/listening-test-10", "/reading-test-9"].includes(location.pathname);
+  const isExamRoute =
+    HIDE_CHROME_ROUTES.includes(location.pathname) ||
+    ["/listening-test-10", "/reading-test-9"].includes(location.pathname) ||
+    location.pathname.startsWith("/materials/");
   const isAuthPage = location.pathname === "/login" || location.pathname === "/setup";
   const hideChrome = isExamRoute || isAuthPage;
 
@@ -164,6 +168,7 @@ const AppLayout = () => {
               <Route path="/real-exam-speaking" element={<RealExamSpeaking />} />
               <Route path="/mock" element={<FullMock />} />
               <Route path="/mock/test-1" element={<FullMock />} />
+              <Route path="/materials/:id" element={<MaterialViewer />} />
               <Route path="/admin" element={<RequireAdmin><AdminPanel /></RequireAdmin>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
